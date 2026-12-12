@@ -1128,7 +1128,7 @@ class RasterAnalysisTool {
   }
 
   /**
-   * Contour 범례 HTML (주곡선/계곡선)
+   * Contour 범례 HTML (굵은 계곡선, 기본 주곡선)
    */
   getContourLegendHTML(layerName, metadata = {}) {
     const interval = metadata.interval || 100;
@@ -1138,11 +1138,11 @@ class RasterAnalysisTool {
       <div class="raster-legend-content">
         <div class="contour-legend-row">
           <span class="contour-legend-line major"></span>
-          <span>${tr('주곡선 ({n}m 간격)', { n: majorInterval })}</span>
+          <span>${tr('계곡선 ({n}m 간격)', { n: majorInterval })}</span>
         </div>
         <div class="contour-legend-row">
           <span class="contour-legend-line minor"></span>
-          <span>${tr('계곡선 ({n}m 간격)', { n: interval })}</span>
+          <span>${tr('주곡선 ({n}m 간격)', { n: interval })}</span>
         </div>
       </div>
     `;

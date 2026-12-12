@@ -272,7 +272,7 @@ class RasterAnalysisPanel {
   getContourHTML(layerOptions) {
     return `
       <div class="analysis-description">
-        <p>${t('DEM에서 등고선을 생성합니다. 5배 간격마다 굵은 주곡선이 표시됩니다.')}</p>
+        <p>${t('DEM에서 등고선을 생성합니다. 5배 간격마다 굵은 계곡선이 표시됩니다.')}</p>
       </div>
       <div class="form-group">
         <label for="raster-layer">${t('입력 DEM 레이어')}</label>
@@ -291,9 +291,9 @@ class RasterAnalysisPanel {
       </div>
       <div class="contour-preview">
         <div class="contour-line major"></div>
-        <span>${t('주곡선 (5배 간격)')}</span>
+        <span>${t('계곡선 (5배 간격)')}</span>
         <div class="contour-line minor"></div>
-        <span>${t('계곡선 (기본 간격)')}</span>
+        <span>${t('주곡선 (기본 간격)')}</span>
       </div>
     `;
   }

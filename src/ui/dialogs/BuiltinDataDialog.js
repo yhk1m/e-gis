@@ -50,6 +50,9 @@ const GROUP_ICON = {
   'point-data': 'pin', 'line-data': 'line', 'area-data': 'area',
   'raster-data': 'mountain', 'flow-data': 'flow', 'attribute-data': 'table'
 };
+// 실습 자료 폴더 이름(practice_catalog.json 의 folder 값)을 화면 언어로. 값 자체는 묶는 열쇠라 그대로 둔다
+const FOLDER_NAMES = { '행정경계': () => t('행정경계') };
+const folderName = (name) => (FOLDER_NAMES[name] ? FOLDER_NAMES[name]() : name);
 const groupIcon = (g) => svg(ICON[GROUP_ICON[g.id] || (g.type === 'raster' ? 'mountain' : 'folder')]);
 /** 성공과 실패 한 줄 (기호 대신 아이콘) */
 const okLine = (text) => `<span class="bd-result ok">${svg(ICON.check, 14)}${text}</span>`;
@@ -217,7 +220,7 @@ class BuiltinDataDialog {
         <div class="builtin-folder-header">
           <button type="button" class="builtin-folder-name" data-toggle-group="${name}">
             <svg class="builtin-folder-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-            ${svg(ICON.folder, 14)}${name}
+            ${svg(ICON.folder, 14)}${folderName(name)}
             <span class="builtin-badge">${items.length}</span>
           </button>
         </div>
