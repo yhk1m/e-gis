@@ -1519,8 +1519,10 @@ function pasteFromClipboard() {
   showStatusMessage(`${featureClipboard.length}개 피처가 붙여넣기 되었습니다.`);
 }
 
-// DOM 로드 완료 후 앱 초기화
-document.addEventListener('DOMContentLoaded', initApp);
+// DOM 로드 완료 후 앱 초기화. boot.js 가 언어 표를 불러온 뒤 이 파일을 늦게 불러오므로
+// 이미 DOMContentLoaded 가 지나갔을 수 있다.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
 
 // 진단용 훅 — 헤드리스 재현 테스트(버그 리포트 검증)에서 내부 상태 접근용.
 // 클라이언트 앱이라 보안 경계 아님(모든 코드·키가 이미 번들에 공개).
