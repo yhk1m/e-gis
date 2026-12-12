@@ -1,4 +1,5 @@
 // © 2026 김용현
+
 /**
  * layerSelect - 패널 레이어 드롭다운 공통 규칙
  *
@@ -8,8 +9,9 @@
  *
  * layerManager를 import하지 않는 순수 모듈이다. 호출부에서 선택 레이어 id를 넘긴다.
  */
+import { t } from '../i18n/index.js';
 
-export const LAYER_PLACEHOLDER = '-- 레이어 선택 --';
+export const LAYER_PLACEHOLDER = t('-- 레이어 선택 --');
 
 /**
  * 피처를 다룰 수 있는 벡터 레이어인지 판별한다.
@@ -91,7 +93,7 @@ export function buildLayerOptions(layers, options = {}) {
   const multi = multiIds
     ? '<option value="' + MULTI_LAYER_VALUE + '"' +
       (selectedId === MULTI_LAYER_VALUE ? ' selected' : '') + '>' +
-      '선택한 레이어 ' + multiIds.length + '개 모두</option>'
+      t('선택한 레이어 {n}개 모두', { n: multiIds.length }) + '</option>'
     : '';
 
   const head = multi + '<option value=""' + (selectedId ? '' : ' selected') + '>' +

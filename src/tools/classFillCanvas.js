@@ -13,6 +13,7 @@
  * 2D 컨텍스트가 없는 환경(jsdom)에서는 예외 없이 기준색 문자열로 물러선다.
  */
 import { planFill, normalizeFill, IMAGE_MAX_SIDE } from './classFill.js';
+import { t } from '../i18n/index.js';
 
 const PATTERN_CACHE_MAX = 200;
 
@@ -235,7 +236,7 @@ export function tileDataUrl(spec, baseColor, size = 24) {
 export function reencodeImageFile(file, maxSide = IMAGE_MAX_SIDE) {
   return new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type || '')) {
-      reject(new Error('이미지 파일이 아닙니다.'));
+      reject(new Error(t('이미지 파일이 아닙니다.')));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -245,7 +246,7 @@ export function reencodeImageFile(file, maxSide = IMAGE_MAX_SIDE) {
       const nw = img.naturalWidth || img.width;
       const nh = img.naturalHeight || img.height;
       if (!(nw > 0) || !(nh > 0)) {
-        reject(new Error('이미지 크기를 알 수 없습니다.'));
+        reject(new Error(t('이미지 크기를 알 수 없습니다.')));
         return;
       }
       const ratio = Math.min(1, maxSide / Math.max(nw, nh));
@@ -254,19 +255,19 @@ export function reencodeImageFile(file, maxSide = IMAGE_MAX_SIDE) {
       const canvas = defaultCreateCanvas(width, height);
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        reject(new Error('캔버스를 쓸 수 없습니다.'));
+        reject(new Error(t('캔버스를 쓸 수 없습니다.')));
         return;
       }
       ctx.drawImage(img, 0, 0, width, height);
       try {
         resolve({ dataUrl: canvas.toDataURL('image/png'), width, height });
       } catch (e) {
-        reject(new Error('이미지를 변환할 수 없습니다.'));
+        reject(new Error(t('이미지를 변환할 수 없습니다.')));
       }
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('이미지를 읽을 수 없습니다.'));
+      reject(new Error(t('이미지를 읽을 수 없습니다.')));
     };
     img.src = url;
   });

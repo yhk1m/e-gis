@@ -15,12 +15,13 @@ import { mapManager } from '../core/MapManager.js';
 import { layerManager } from '../core/LayerManager.js';
 import { buildRouteGeoJSON, toLocalProfile } from '../core/localRouting.js';
 import { eventBus, Events } from '../utils/EventBus.js';
+import { t } from '../i18n/index.js';
 
 // 이동 수단
 const TRAVEL_PROFILES = {
-  'driving-car': '자동차',
-  'cycling-regular': '자전거',
-  'foot-walking': '도보'
+  'driving-car': t('자동차'),
+  'cycling-regular': t('자전거'),
+  'foot-walking': t('도보')
 };
 
 // 마커 색상
@@ -276,7 +277,7 @@ class RoutingTool {
     const { profile = 'driving-car', engine = 'ors' } = options;
 
     if (!this.startPoint || !this.endPoint) {
-      throw new Error('출발지와 도착지를 모두 선택해주세요.');
+      throw new Error(t('출발지와 도착지를 모두 선택해주세요.'));
     }
 
     // 좌표 배열 생성 (출발지 -> 경유지들 -> 도착지)
@@ -302,7 +303,7 @@ class RoutingTool {
     }
 
     if (!this.apiKey) {
-      throw new Error('OpenRouteService API 키가 설정되지 않았습니다.');
+      throw new Error(t('OpenRouteService API 키가 설정되지 않았습니다.'));
     }
 
     const requestBody = {
@@ -321,7 +322,7 @@ class RoutingTool {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error?.message || `API 오류: ${response.status}`);
+        throw new Error(errorData.error?.message || t('API 오류: {status}', { status: response.status }));
       }
 
       const data = await response.json();
@@ -357,7 +358,7 @@ class RoutingTool {
     // LayerManager에 레이어 등록 (스타일은 LayerManager가 관리)
     // 출발·도착 표시도 이 레이어에 함께 싣는다 — 지도에 직접 얹으면 레이어 순서를
     // 무시하고 늘 맨 위에 뜨고, 저장 대상이 아니라 새로고침하면 사라진다.
-    const layerName = `최단경로 ${profileName} (${routeInfo.distanceText})`;
+    const layerName = t('최단경로 {profile} ({dist})', { profile: profileName, dist: routeInfo.distanceText });
     this.routeLayerId = layerManager.addLayer({
       name: layerName,
       type: 'vector',
@@ -397,9 +398,9 @@ class RoutingTool {
 
     let durationText;
     if (durationHour > 0) {
-      durationText = `${durationHour}시간 ${durationRemainMin}분`;
+      durationText = t('{h}시간 {m}분', { h: durationHour, m: durationRemainMin });
     } else {
-      durationText = `${durationMin}분`;
+      durationText = t('{m}분', { m: durationMin });
     }
 
     // 경로 안내 (segments)
@@ -444,9 +445,9 @@ class RoutingTool {
   /**
    * 레이어로 저장 (이미 자동으로 레이어 추가됨)
    */
-  saveAsLayer(name = '최단경로 분석 결과') {
+  saveAsLayer(name = t('최단경로 분석 결과')) {
     if (!this.routeLayerId) {
-      throw new Error('저장할 경로 결과가 없습니다.');
+      throw new Error(t('저장할 경로 결과가 없습니다.'));
     }
 
     // 이미 LayerManager에 등록되어 있으므로 ID 반환

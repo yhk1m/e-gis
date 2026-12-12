@@ -10,6 +10,7 @@
  */
 
 import Papa from 'papaparse';
+import { t } from '../i18n/index.js';
 
 class GoogleSheetLoader {
   /**
@@ -18,7 +19,7 @@ class GoogleSheetLoader {
    */
   parseUrl(url) {
     const trimmed = String(url || '').trim();
-    if (!trimmed) throw new Error('스프레드시트 링크를 입력하세요.');
+    if (!trimmed) throw new Error(t('스프레드시트 링크를 입력하세요.'));
 
     // gid 추출 (해시 또는 쿼리)
     let gid = null;
@@ -37,7 +38,7 @@ class GoogleSheetLoader {
       return { kind: 'doc', id: docMatch[1], gid };
     }
 
-    throw new Error('구글 스프레드시트 링크 형식이 아닙니다.');
+    throw new Error(t('구글 스프레드시트 링크 형식이 아닙니다.'));
   }
 
   /**
@@ -67,13 +68,13 @@ class GoogleSheetLoader {
       try {
         const resp = await fetch(csvUrl);
         if (!resp.ok) {
-          lastError = new Error(`응답 오류 (HTTP ${resp.status})`);
+          lastError = new Error(t('응답 오류 (HTTP {status})', { status: resp.status }));
           continue;
         }
         const text = await resp.text();
         // 비공개 시트는 HTML 로그인 페이지가 반환됨
         if (text.trimStart().startsWith('<')) {
-          lastError = new Error('시트에 접근할 수 없습니다.');
+          lastError = new Error(t('시트에 접근할 수 없습니다.'));
           continue;
         }
         return this.parseCsv(text);
@@ -83,9 +84,8 @@ class GoogleSheetLoader {
     }
 
     throw new Error(
-      '스프레드시트를 불러오지 못했습니다. 시트가 공개 상태인지 확인하세요.\n' +
-      '(공유 → "링크가 있는 모든 사용자" 보기 권한)' +
-      (lastError ? `\n상세: ${lastError.message}` : '')
+      t('스프레드시트를 불러오지 못했습니다. 시트가 공개 상태인지 확인하세요.\n(공유 → "링크가 있는 모든 사용자" 보기 권한)') +
+      (lastError ? t('\n상세: {msg}', { msg: lastError.message }) : '')
     );
   }
 
@@ -100,12 +100,12 @@ class GoogleSheetLoader {
     });
 
     if (!result.data || result.data.length === 0) {
-      throw new Error('시트에 데이터가 없습니다. 첫 행은 머리글이어야 합니다.');
+      throw new Error(t('시트에 데이터가 없습니다. 첫 행은 머리글이어야 합니다.'));
     }
 
     const headers = (result.meta.fields || []).map(h => String(h).trim()).filter(h => h);
     if (headers.length === 0) {
-      throw new Error('머리글(첫 행)을 찾을 수 없습니다.');
+      throw new Error(t('머리글(첫 행)을 찾을 수 없습니다.'));
     }
 
     const data = result.data.map(rawRow => {

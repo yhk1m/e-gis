@@ -70,7 +70,9 @@ function findUnwrapped(files) {
       let s = line;
       if (inBlock) { const e = s.indexOf('*/'); if (e < 0) return; s = s.slice(e + 2); inBlock = false; }
       s = s.replace(/\/\*.*?\*\//g, '').replace(/<!--.*?-->/g, '');
-      const b = s.indexOf('/*'); if (b >= 0) { s = s.slice(0, b); inBlock = true; }
+      // 'image/*' 같은 문자열 속 /* 는 주석이 아니다: 줄 처음이나 공백, 괄호 뒤의 /* 만 주석으로 본다
+      const bm = s.match(/(^|[\s;{}()])\/\*/);
+      if (bm) { s = s.slice(0, bm.index + bm[1].length); inBlock = true; }
       s = s.replace(/(^|[^:'"`\\])\/\/.*$/, '$1');
       if (/console\.(log|warn|error|info|debug)\(/.test(s)) return;
       if (!/[가-힣]/.test(s)) return;

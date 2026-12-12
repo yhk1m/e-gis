@@ -12,6 +12,7 @@ import { fromLonLat, transform } from 'ol/proj.js';
 import { layerManager } from '../../core/LayerManager.js';
 import { heatmapTool } from '../../tools/HeatmapTool.js';
 import { createGridLayer, GRID_CELL_LIMIT } from '../../tools/gridLayer.js';
+import { t } from '../../i18n/index.js';
 
 export { GRID_CELL_LIMIT };
 
@@ -37,7 +38,7 @@ function renderOptions(options) {
   }
 
   return groups.map(group =>
-    `<optgroup label="${group.name}">${group.items.map(one).join('')}</optgroup>`
+    `<optgroup label="${group.name === '기타' ? t('기타') : group.name}">${group.items.map(one).join('')}</optgroup>`
   ).join('');
 }
 
@@ -76,7 +77,7 @@ export function collectParams(root, entry) {
 /** 불러온 결과를 눈으로 확인할 수 있게 요약한다 */
 export function renderPreview(result, entry) {
   if (!result || result.count === 0) {
-    return `<div class="public-data-notice">조건에 맞는 자료가 없습니다. 다른 지역을 골라 보세요.</div>`;
+    return `<div class="public-data-notice">${t('조건에 맞는 자료가 없습니다. 다른 지역을 골라 보세요.')}</div>`;
   }
 
   const rows = result.items.slice(0, PREVIEW_ROWS);
@@ -88,11 +89,11 @@ export function renderPreview(result, entry) {
   ).join('');
 
   const skippedText = result.skipped > 0
-    ? ` <span class="public-data-skipped">(좌표가 없는 ${result.skipped}건 제외)</span>`
+    ? ` <span class="public-data-skipped">${t('(좌표가 없는 {n}건 제외)', { n: result.skipped })}</span>`
     : '';
 
   return `
-    <div class="public-data-summary"><strong>${result.count}건</strong>${skippedText}</div>
+    <div class="public-data-summary"><strong>${t('{n}건', { n: result.count })}</strong>${skippedText}</div>
     <div class="public-data-table-wrap">
       <table class="public-data-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
     </div>
@@ -167,7 +168,7 @@ function toMapPoints(items, epsg) {
 export function addPointLayer(name, result) {
   const features = toFeatures(result.items, result.epsg);
   if (features.length === 0) {
-    throw new Error('지도에 표시할 수 있는 좌표가 없습니다.');
+    throw new Error(t('지도에 표시할 수 있는 좌표가 없습니다.'));
   }
 
   return layerManager.addLayer({ name, features, geometryType: 'Point' });

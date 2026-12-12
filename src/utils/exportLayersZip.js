@@ -10,6 +10,7 @@
 import GeoJSON from 'ol/format/GeoJSON.js';
 import JSZip from 'jszip';
 import { isVectorLayer } from './layerSelect.js';
+import { t } from '../i18n/index.js';
 
 /** 파일 이름에 못 쓰는 글자를 _ 로 (단일 내보내기와 같은 규칙) */
 export function safeFileBase(name) {
@@ -28,7 +29,7 @@ export function buildGeoJsonFiles(layerInfos) {
   for (const info of layerInfos || []) {
     if (!info) continue;
     if (!isVectorLayer(info)) {
-      skipped.push(String(info.name || info.id || '레이어'));
+      skipped.push(String(info.name || info.id || t('레이어')));
       continue;
     }
 
@@ -79,7 +80,7 @@ export async function exportLayersZip(layerIds) {
   const count = Object.keys(files).length;
 
   if (count === 0) {
-    await showAlert('내보낼 수 있는 레이어가 없습니다.\n(점, 선, 면 같은 벡터 레이어만 GeoJSON 으로 내보낼 수 있습니다)');
+    await showAlert(t('내보낼 수 있는 레이어가 없습니다.\n(점, 선, 면 같은 벡터 레이어만 GeoJSON 으로 내보낼 수 있습니다)'));
     return { saved: 0, skipped };
   }
 
@@ -88,8 +89,7 @@ export async function exportLayersZip(layerIds) {
 
   if (skipped.length > 0) {
     await showAlert(
-      `레이어 ${count}개를 zip 파일로 저장했습니다.\n` +
-      `벡터 레이어가 아닌 ${skipped.length}개는 GeoJSON 으로 바꿀 수 없어 뺐습니다.\n\n` +
+      t('레이어 {count}개를 zip 파일로 저장했습니다.\n벡터 레이어가 아닌 {skipped}개는 GeoJSON 으로 바꿀 수 없어 뺐습니다.', { count, skipped: skipped.length }) + '\n\n' +
       skipped.join('\n')
     );
   }

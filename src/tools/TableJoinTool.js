@@ -7,6 +7,7 @@ import { layerManager } from "../core/LayerManager.js";
 import { eventBus, Events } from "../utils/EventBus.js";
 import { isVectorLayer, collectFieldNames } from "../utils/layerSelect.js";
 import * as XLSX from 'xlsx';
+import { t } from '../i18n/index.js';
 
 class TableJoinTool {
   constructor() {
@@ -19,7 +20,7 @@ class TableJoinTool {
   parseCSV(csvText) {
     const lines = csvText.trim().split(/\r?\n/);
     if (lines.length < 2) {
-      throw new Error("CSV 파일에 데이터가 없습니다.");
+      throw new Error(t("CSV 파일에 데이터가 없습니다."));
     }
 
     // 헤더 파싱 (쉼표 또는 탭 구분)
@@ -88,7 +89,7 @@ class TableJoinTool {
     const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
     if (jsonData.length < 2) {
-      throw new Error("XLSX 파일에 데이터가 없습니다.");
+      throw new Error(t("XLSX 파일에 데이터가 없습니다."));
     }
 
     // 첫 번째 행을 헤더로 사용
@@ -209,7 +210,7 @@ class TableJoinTool {
   join(layerId, layerField, csvData, csvField, selectedFields) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) {
-      throw new Error("레이어를 찾을 수 없습니다.");
+      throw new Error(t("레이어를 찾을 수 없습니다."));
     }
 
     const features = layerInfo.source.getFeatures();

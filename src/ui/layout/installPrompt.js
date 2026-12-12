@@ -8,6 +8,7 @@
  * - 터치 기기는 "홈 화면에 추가", 데스크톱은 "바탕화면에 추가"라고 부른다.
  * 메뉴·서랍은 항목을 누르면 닫히므로, 안내 카드는 body 에 붙는다.
  */
+import { t as tr } from '../../i18n/index.js';
 
 /** 'ios' | 'android' | 'mac' | 'other' — iPadOS 는 기본이 데스크톱 모드라 Mac 인 척하므로 터치 여부로 가린다 */
 export function detectPlatform(nav = navigator) {
@@ -32,21 +33,20 @@ const SHARE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" 
 
 /** 기기·브라우저별 안내. touch 면 "홈 화면", 아니면 "바탕화면" */
 export function tipHtml(platform, browser, touch) {
-  const where = touch ? '홈 화면' : '바탕화면';
-  const head = `<strong>${where}에 추가하면 앱처럼 주소창 없이 열립니다</strong>`;
+  const head = `<strong>${touch ? tr('홈 화면에 추가하면 앱처럼 주소창 없이 열립니다') : tr('바탕화면에 추가하면 앱처럼 주소창 없이 열립니다')}</strong>`;
   let steps;
   if (platform === 'ios') {
-    steps = [`주소창 옆 공유 버튼 <span class="install-tip-icon">${SHARE_ICON}</span> 을 누릅니다.`, '목록에서 <b>홈 화면에 추가</b>를 고릅니다.'];
+    steps = [tr('주소창 옆 공유 버튼 {icon} 을 누릅니다.', { icon: `<span class="install-tip-icon">${SHARE_ICON}</span>` }), tr('목록에서 <b>홈 화면에 추가</b>를 고릅니다.')];
   } else if (platform === 'android') {
-    steps = ['브라우저 메뉴(⋮)를 엽니다.', '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 고릅니다.'];
+    steps = [tr('브라우저 메뉴(⋮)를 엽니다.'), tr('<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 고릅니다.')];
   } else if (browser === 'edge') {
-    steps = ['오른쪽 위 메뉴(…)를 엽니다.', '<b>앱</b> → <b>이 사이트를 앱으로 설치</b>를 고릅니다.', '설치 뒤 나오는 창에서 <b>바탕 화면에 고정</b>을 켭니다.'];
+    steps = [tr('오른쪽 위 메뉴(…)를 엽니다.'), tr('<b>앱</b> → <b>이 사이트를 앱으로 설치</b>를 고릅니다.'), tr('설치 뒤 나오는 창에서 <b>바탕 화면에 고정</b>을 켭니다.')];
   } else if (browser === 'chrome') {
-    steps = ['오른쪽 위 메뉴(⋮)를 엽니다.', '<b>전송, 저장, 공유</b> → <b>바로가기 만들기</b>를 고릅니다.', '<b>창으로 열기</b>를 켜고 <b>만들기</b>를 누릅니다.'];
+    steps = [tr('오른쪽 위 메뉴(⋮)를 엽니다.'), tr('<b>전송, 저장, 공유</b> → <b>바로가기 만들기</b>를 고릅니다.'), tr('<b>창으로 열기</b>를 켜고 <b>만들기</b>를 누릅니다.')];
   } else if (browser === 'safari') {
-    steps = ['메뉴 막대의 <b>파일</b> → <b>Dock에 추가</b>를 고릅니다.'];
+    steps = [tr('메뉴 막대의 <b>파일</b> → <b>Dock에 추가</b>를 고릅니다.')];
   } else {
-    steps = ['이 브라우저는 앱 설치를 지원하지 않습니다.', '주소창 왼쪽 자물쇠 아이콘을 바탕화면으로 끌어다 놓으면 바로가기가 생깁니다.'];
+    steps = [tr('이 브라우저는 앱 설치를 지원하지 않습니다.'), tr('주소창 왼쪽 자물쇠 아이콘을 바탕화면으로 끌어다 놓으면 바로가기가 생깁니다.')];
   }
   return `${head}<ol>${steps.map((t) => `<li>${t}</li>`).join('')}</ol>`;
 }
@@ -60,7 +60,7 @@ export function initInstallPrompt(root = document, win = window) {
   const platform = detectPlatform(win.navigator);
   const browser = detectBrowser(win.navigator);
   const touch = win.matchMedia('(pointer: coarse)').matches;
-  const label = touch ? '홈 화면에 추가' : '바탕화면에 추가';
+  const label = touch ? tr('홈 화면에 추가') : tr('바탕화면에 추가');
   let deferred = null;
   let tip = null;
 
@@ -73,8 +73,8 @@ export function initInstallPrompt(root = document, win = window) {
     tip = document.createElement('div');
     tip.className = 'install-tip';
     tip.setAttribute('role', 'dialog');
-    tip.setAttribute('aria-label', `${label}하는 방법`);
-    tip.innerHTML = `${tipHtml(platform, browser, touch)}<button type="button" class="install-tip-close">확인</button>`;
+    tip.setAttribute('aria-label', touch ? tr('홈 화면에 추가하는 방법') : tr('바탕화면에 추가하는 방법'));
+    tip.innerHTML = `${tipHtml(platform, browser, touch)}<button type="button" class="install-tip-close">${tr('확인')}</button>`;
     tip.querySelector('.install-tip-close').addEventListener('click', closeTip);
     document.body.appendChild(tip);
   };
@@ -92,7 +92,7 @@ export function initInstallPrompt(root = document, win = window) {
     btn.hidden = false;
     const text = btn.querySelector('.install-label');
     if (text) text.textContent = label;
-    btn.title = `${label} — 앱처럼 주소창 없이 열기`;
+    btn.title = tr('{label} — 앱처럼 주소창 없이 열기', { label });
     // 전파는 막지 않는다 — 메뉴·서랍이 평소처럼 닫혀야 한다
     btn.addEventListener('click', () => {
       if (deferred) {

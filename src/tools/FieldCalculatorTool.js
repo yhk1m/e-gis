@@ -9,33 +9,34 @@ import { eventBus, Events } from '../utils/EventBus.js';
 import { isVectorLayer, collectFieldNames } from '../utils/layerSelect.js';
 import { getArea, getLength } from 'ol/sphere';
 import LineString from 'ol/geom/LineString';
+import { t } from '../i18n/index.js';
 
 class FieldCalculatorTool {
   constructor() {
     // 사용 가능한 함수 목록
     this.functions = [
-      { name: 'round(x)', desc: '반올림' },
-      { name: 'floor(x)', desc: '내림' },
-      { name: 'ceil(x)', desc: '올림' },
-      { name: 'abs(x)', desc: '절댓값' },
-      { name: 'sqrt(x)', desc: '제곱근' },
-      { name: 'pow(x, n)', desc: '거듭제곱' },
-      { name: 'log(x)', desc: '자연로그' },
-      { name: 'log10(x)', desc: '상용로그' },
-      { name: 'sin(x)', desc: '사인' },
-      { name: 'cos(x)', desc: '코사인' },
-      { name: 'tan(x)', desc: '탄젠트' },
-      { name: 'min(a, b, ...)', desc: '최솟값' },
-      { name: 'max(a, b, ...)', desc: '최댓값' }
+      { name: 'round(x)', desc: t('반올림') },
+      { name: 'floor(x)', desc: t('내림') },
+      { name: 'ceil(x)', desc: t('올림') },
+      { name: 'abs(x)', desc: t('절댓값') },
+      { name: 'sqrt(x)', desc: t('제곱근') },
+      { name: 'pow(x, n)', desc: t('거듭제곱') },
+      { name: 'log(x)', desc: t('자연로그') },
+      { name: 'log10(x)', desc: t('상용로그') },
+      { name: 'sin(x)', desc: t('사인') },
+      { name: 'cos(x)', desc: t('코사인') },
+      { name: 'tan(x)', desc: t('탄젠트') },
+      { name: 'min(a, b, ...)', desc: t('최솟값') },
+      { name: 'max(a, b, ...)', desc: t('최댓값') }
     ];
 
     // 지오메트리 함수
     // 면적 단위는 ㎡와 ㎢만 쓴다 (헥타르는 쓰지 않는다)
     this.geoFunctions = [
-      { name: '$area', desc: '면적 (㎡)' },
-      { name: '$area_km2', desc: '면적 (㎢)' },
-      { name: '$length', desc: '길이 (m)' },
-      { name: '$perimeter', desc: '둘레 (m)' }
+      { name: '$area', desc: t('면적 (㎡)') },
+      { name: '$area_km2', desc: t('면적 (㎢)') },
+      { name: '$length', desc: t('길이 (m)') },
+      { name: '$perimeter', desc: t('둘레 (m)') }
     ];
   }
 
@@ -49,14 +50,14 @@ class FieldCalculatorTool {
   calculate(layerId, fieldName, expression, isNewField = true) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     const source = layerInfo.olLayer.getSource();
     const features = source.getFeatures();
 
     if (features.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     let successCount = 0;
@@ -132,7 +133,7 @@ class FieldCalculatorTool {
       const result = math.evaluate(processedExpr);
       return typeof result === 'number' ? Math.round(result * 1000) / 1000 : result;
     } catch (error) {
-      throw new Error(`계산 오류: ${error.message}`);
+      throw new Error(t('계산 오류: {msg}', { msg: error.message }));
     }
   }
 

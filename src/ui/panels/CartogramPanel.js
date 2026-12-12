@@ -7,6 +7,7 @@ import { cartogramTool } from '../../tools/CartogramTool.js';
 import { eventBus, Events } from '../../utils/EventBus.js';
 import { buildLayerOptions, resolveInitialLayerId } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class CartogramPanel {
   constructor() {
@@ -24,7 +25,7 @@ class CartogramPanel {
     );
 
     if (layers.length === 0) {
-      showAlert('카토그램을 생성하려면 폴리곤 레이어가 필요합니다.');
+      showAlert(t('카토그램을 생성하려면 폴리곤 레이어가 필요합니다.'));
       return;
     }
 
@@ -47,24 +48,24 @@ class CartogramPanel {
       <div class="modal-overlay active" id="cartogram-modal">
         <div class="modal" style="width: 420px;">
           <div class="modal-header">
-            <h3>카토그램 생성</h3>
+            <h3>${t('카토그램 생성')}</h3>
             <button class="modal-close" id="cartogram-close">&times;</button>
           </div>
           <div class="modal-body" style="padding: var(--spacing-lg);">
             <div class="form-group">
-              <label class="form-label">레이어 선택</label>
+              <label class="form-label">${t('레이어 선택')}</label>
               <select class="form-select" id="cartogram-layer">${layerOptions}</select>
             </div>
 
             <div class="form-group">
-              <label class="form-label">속성 선택 (크기 결정)</label>
+              <label class="form-label">${t('속성 선택 (크기 결정)')}</label>
               <select class="form-select" id="cartogram-attribute" disabled>
-                <option value="">-- 먼저 레이어를 선택하세요 --</option>
+                <option value="">${t('-- 먼저 레이어를 선택하세요 --')}</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label class="form-label">카토그램 유형</label>
+              <label class="form-label">${t('카토그램 유형')}</label>
               <div class="cartogram-type-options">
                 <label class="cartogram-type-option">
                   <input type="radio" name="cartogram-type" value="dorling" checked>
@@ -77,8 +78,8 @@ class CartogramPanel {
                       </svg>
                     </div>
                     <div class="type-info">
-                      <strong>Dorling (원형)</strong>
-                      <small>지역을 원으로 대체, 값에 따라 원 크기 조절</small>
+                      <strong>${t('Dorling (원형)')}</strong>
+                      <small>${t('지역을 원으로 대체, 값에 따라 원 크기 조절')}</small>
                     </div>
                   </div>
                 </label>
@@ -93,8 +94,8 @@ class CartogramPanel {
                       </svg>
                     </div>
                     <div class="type-info">
-                      <strong>Contiguous (연속)</strong>
-                      <small>모양·인접 유지하며 면적을 값에 비례하게 변형 (Dougenik)</small>
+                      <strong>${t('Contiguous (연속)')}</strong>
+                      <small>${t('모양·인접 유지하며 면적을 값에 비례하게 변형 (Dougenik)')}</small>
                     </div>
                   </div>
                 </label>
@@ -102,16 +103,16 @@ class CartogramPanel {
             </div>
 
             <div class="form-group">
-              <label class="form-label">분류 방법</label>
+              <label class="form-label">${t('분류 방법')}</label>
               <select class="form-select" id="cartogram-method">
-                <option value="quantile" selected>분위수 (Quantile)</option>
-                <option value="naturalBreaks">자연 분류 (Jenks)</option>
-                <option value="equalInterval">동일 간격</option>
+                <option value="quantile" selected>${t('분위수 (Quantile)')}</option>
+                <option value="naturalBreaks">${t('자연 분류 (Jenks)')}</option>
+                <option value="equalInterval">${t('동일 간격')}</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label class="form-label">색상 스키마</label>
+              <label class="form-label">${t('색상 스키마')}</label>
               <div class="color-scheme-options" id="color-schemes">
                 <label class="color-scheme-option">
                   <input type="radio" name="color-scheme" value="blues" checked>
@@ -142,8 +143,8 @@ class CartogramPanel {
 
           </div>
           <div class="modal-footer" style="padding: var(--spacing-md) var(--spacing-lg); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: var(--spacing-sm);">
-            <button class="btn btn-secondary btn-sm" id="cartogram-cancel">취소</button>
-            <button class="btn btn-primary btn-sm" id="cartogram-create" disabled>생성</button>
+            <button class="btn btn-secondary btn-sm" id="cartogram-cancel">${t('취소')}</button>
+            <button class="btn btn-primary btn-sm" id="cartogram-create" disabled>${t('생성')}</button>
           </div>
         </div>
       </div>
@@ -198,7 +199,7 @@ class CartogramPanel {
     const createBtn = document.getElementById('cartogram-create');
 
     if (!this.selectedLayerId) {
-      attributeSelect.innerHTML = '<option value="">-- 먼저 레이어를 선택하세요 --</option>';
+      attributeSelect.innerHTML = '<option value="">' + t('-- 먼저 레이어를 선택하세요 --') + '</option>';
       attributeSelect.disabled = true;
       createBtn.disabled = true;
       return;
@@ -207,7 +208,7 @@ class CartogramPanel {
     const attributes = cartogramTool.getNumericAttributes(this.selectedLayerId);
 
     if (attributes.length === 0) {
-      attributeSelect.innerHTML = '<option value="">숫자 속성이 없습니다</option>';
+      attributeSelect.innerHTML = '<option value="">' + t('숫자 속성이 없습니다') + '</option>';
       attributeSelect.disabled = true;
       createBtn.disabled = true;
       return;
@@ -217,7 +218,7 @@ class CartogramPanel {
       `<option value="${attr}">${attr}</option>`
     );
 
-    attributeSelect.innerHTML = '<option value="">-- 속성 선택 --</option>' + options.join('');
+    attributeSelect.innerHTML = '<option value="">' + t('-- 속성 선택 --') + '</option>' + options.join('');
     attributeSelect.disabled = false;
     this.selectedAttribute = null;
     createBtn.disabled = true;
@@ -228,7 +229,7 @@ class CartogramPanel {
    */
   createCartogram() {
     if (!this.selectedLayerId || !this.selectedAttribute) {
-      showAlert('레이어와 속성을 선택해주세요.');
+      showAlert(t('레이어와 속성을 선택해주세요.'));
       return;
     }
 
@@ -275,7 +276,7 @@ class CartogramPanel {
       eventBus.on(Events.LAYER_VISIBILITY_CHANGED, visibilityHandler);
 
     } catch (error) {
-      showAlert('카토그램 생성 실패: ' + error.message);
+      showAlert(t('카토그램 생성 실패: {msg}', { msg: error.message }));
     }
   }
 

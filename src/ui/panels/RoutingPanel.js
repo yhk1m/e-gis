@@ -9,6 +9,7 @@ import { LOCAL_MODES } from '../../core/localRouting.js';
 import { initialNetworkOptions, parseNetworkValue, populateNetworkSelect } from '../roadNetworkSelect.js';
 import { transform } from 'ol/proj';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class RoutingPanel {
   constructor() {
@@ -65,28 +66,28 @@ class RoutingPanel {
     const selectedId = resolveInitialLayerId(pointLayers, layerManager.getSelectedLayerId());
     const layerOptions = pointLayers.length > 0
       ? buildLayerOptions(pointLayers, { selectedId, showCount: true })
-      : '<option value="">포인트 레이어 없음</option>';
+      : '<option value="">' + t('포인트 레이어 없음') + '</option>';
 
     return `<div class="modal-content routing-content">
       <div class="modal-header">
-        <h3>최단경로 분석</h3>
+        <h3>${t('최단경로 분석')}</h3>
         <button class="modal-close" id="routing-close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="routing-engine">도로망</label>
+          <label for="routing-engine">${t('도로망')}</label>
           <select id="routing-engine">${initialNetworkOptions()}</select>
-          <small class="form-hint">주요도로만 쓰면 가볍고 빠릅니다. 전체 도로는 골목까지 반영합니다.</small>
+          <small class="form-hint">${t('주요도로만 쓰면 가볍고 빠릅니다. 전체 도로는 골목까지 반영합니다.')}</small>
         </div>
         <div class="form-group" id="routing-apikey-group" style="display:none">
-          <label for="routing-api-key">OpenRouteService API 키</label>
+          <label for="routing-api-key">${t('OpenRouteService API 키')}</label>
           <div class="api-key-input-group">
-            <input type="password" id="routing-api-key" value="${apiKey}" placeholder="API 키 입력">
-            <button type="button" class="btn btn-sm" id="routing-toggle-api-key">보기</button>
-            <button type="button" class="btn btn-sm btn-primary" id="routing-save-api-key">저장</button>
+            <input type="password" id="routing-api-key" value="${apiKey}" placeholder="${t('API 키 입력')}">
+            <button type="button" class="btn btn-sm" id="routing-toggle-api-key">${t('보기')}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="routing-save-api-key">${t('저장')}</button>
           </div>
           <small class="form-hint">
-            <a href="https://openrouteservice.org/dev/#/signup" target="_blank">openrouteservice.org</a>에서 무료 API 키를 발급받으세요
+            ${t('{site}에서 무료 API 키를 발급받으세요', { site: '<a href="https://openrouteservice.org/dev/#/signup" target="_blank">openrouteservice.org</a>' })}
           </small>
         </div>
 
@@ -94,12 +95,12 @@ class RoutingPanel {
           <div class="routing-point-group start-point">
             <div class="routing-point-header">
               <span class="routing-point-marker start">S</span>
-              <span class="routing-point-label">출발지</span>
+              <span class="routing-point-label">${t('출발지')}</span>
             </div>
             <div class="routing-point-selects">
               <select id="routing-start-layer" class="routing-layer-select">${layerOptions}</select>
               <select id="routing-start-feature" class="routing-feature-select">
-                <option value="">피처 선택...</option>
+                <option value="">${t('피처 선택...')}</option>
               </select>
             </div>
           </div>
@@ -109,67 +110,67 @@ class RoutingPanel {
           </div>
 
           <div class="add-waypoint-container">
-            <button type="button" class="btn btn-sm" id="add-waypoint-btn">+ 경유지 추가</button>
+            <button type="button" class="btn btn-sm" id="add-waypoint-btn">${t('+ 경유지 추가')}</button>
           </div>
 
           <div class="routing-point-group end-point">
             <div class="routing-point-header">
               <span class="routing-point-marker end">E</span>
-              <span class="routing-point-label">도착지</span>
-              <button type="button" class="btn btn-sm btn-icon swap-btn" id="routing-swap" title="출발/도착 교환">⇅</button>
+              <span class="routing-point-label">${t('도착지')}</span>
+              <button type="button" class="btn btn-sm btn-icon swap-btn" id="routing-swap" title="${t('출발/도착 교환')}">⇅</button>
             </div>
             <div class="routing-point-selects">
               <select id="routing-end-layer" class="routing-layer-select">${layerOptions}</select>
               <select id="routing-end-feature" class="routing-feature-select">
-                <option value="">피처 선택...</option>
+                <option value="">${t('피처 선택...')}</option>
               </select>
             </div>
           </div>
         </div>
 
         <div class="form-group" id="routing-profile-group" style="display:none">
-          <label for="routing-profile">이동 수단</label>
+          <label for="routing-profile">${t('이동 수단')}</label>
           <select id="routing-profile">${profileOptions}</select>
         </div>
 
         <div id="routing-speed-group">
           <div class="form-group">
-            <label for="routing-mode">이동 수단</label>
+            <label for="routing-mode">${t('이동 수단')}</label>
             <select id="routing-mode">
-              <option value="foot">도보 — 자동차전용도로 제외</option>
-              <option value="bike">자전거 — 자동차전용도로 제외</option>
-              <option value="car" selected>자동차 — 모든 도로</option>
+              <option value="foot">${t('도보 — 자동차전용도로 제외')}</option>
+              <option value="bike">${t('자전거 — 자동차전용도로 제외')}</option>
+              <option value="car" selected>${t('자동차 — 모든 도로')}</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="routing-speed">이동 속도 (km/h)</label>
+            <label for="routing-speed">${t('이동 속도 (km/h)')}</label>
             <input type="number" id="routing-speed" value="40" min="1" max="200" step="1">
-            <small class="form-hint">이동 수단은 지날 수 있는 도로를, 속도는 걸리는 시간을 정합니다.</small>
+            <small class="form-hint">${t('이동 수단은 지날 수 있는 도로를, 속도는 걸리는 시간을 정합니다.')}</small>
           </div>
         </div>
 
         <div class="route-result" id="route-result" style="display:none;">
-          <div class="route-result-title">경로 정보</div>
+          <div class="route-result-title">${t('경로 정보')}</div>
           <div class="route-result-content">
             <div class="route-stat">
-              <span class="route-stat-label">거리</span>
+              <span class="route-stat-label">${t('거리')}</span>
               <span class="route-stat-value" id="route-distance">-</span>
             </div>
             <div class="route-stat">
-              <span class="route-stat-label">예상 시간</span>
+              <span class="route-stat-label">${t('예상 시간')}</span>
               <span class="route-stat-value" id="route-duration">-</span>
             </div>
           </div>
         </div>
 
         <div class="routing-info">
-          <p>OpenStreetMap 도로 데이터를 기반으로 실제 도로를 따라 최단 경로를 계산합니다.</p>
+          <p>${t('OpenStreetMap 도로 데이터를 기반으로 실제 도로를 따라 최단 경로를 계산합니다.')}</p>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="routing-clear">결과 지우기</button>
-        <button class="btn btn-secondary" id="routing-cancel">취소</button>
-        <button class="btn btn-primary" id="routing-analyze" disabled>경로 검색</button>
+        <button class="btn btn-secondary" id="routing-clear">${t('결과 지우기')}</button>
+        <button class="btn btn-secondary" id="routing-cancel">${t('취소')}</button>
+        <button class="btn btn-primary" id="routing-analyze" disabled>${t('경로 검색')}</button>
       </div>
     </div>`;
   }
@@ -232,10 +233,10 @@ class RoutingPanel {
     toggleApiKeyBtn.addEventListener('click', () => {
       if (apiKeyInput.type === 'password') {
         apiKeyInput.type = 'text';
-        toggleApiKeyBtn.textContent = '숨김';
+        toggleApiKeyBtn.textContent = t('숨김');
       } else {
         apiKeyInput.type = 'password';
-        toggleApiKeyBtn.textContent = '보기';
+        toggleApiKeyBtn.textContent = t('보기');
       }
     });
 
@@ -244,9 +245,9 @@ class RoutingPanel {
       const key = apiKeyInput.value.trim();
       if (key) {
         routingTool.setApiKey(key);
-        showAlert('API 키가 저장되었습니다.');
+        showAlert(t('API 키가 저장되었습니다.'));
       } else {
-        showAlert('API 키를 입력해주세요.');
+        showAlert(t('API 키를 입력해주세요.'));
       }
     });
 
@@ -277,7 +278,7 @@ class RoutingPanel {
 
     const layerOptions = pointLayers.length > 0
       ? pointLayers.map(l => `<option value="${l.id}">${l.name}</option>`).join('')
-      : '<option value="">포인트 레이어 없음</option>';
+      : '<option value="">' + t('포인트 레이어 없음') + '</option>';
 
     const waypointDiv = document.createElement('div');
     waypointDiv.className = 'routing-point-group waypoint';
@@ -285,13 +286,13 @@ class RoutingPanel {
     waypointDiv.innerHTML = `
       <div class="routing-point-header">
         <span class="routing-point-marker waypoint">${waypointIndex + 1}</span>
-        <span class="routing-point-label">경유지 ${waypointIndex + 1}</span>
-        <button type="button" class="btn btn-sm btn-icon remove-waypoint-btn" title="경유지 제거">×</button>
+        <span class="routing-point-label">${t('경유지 {n}', { n: waypointIndex + 1 })}</span>
+        <button type="button" class="btn btn-sm btn-icon remove-waypoint-btn" title="${t('경유지 제거')}">×</button>
       </div>
       <div class="routing-point-selects">
         <select class="routing-layer-select waypoint-layer">${layerOptions}</select>
         <select class="routing-feature-select waypoint-feature">
-          <option value="">피처 선택...</option>
+          <option value="">${t('피처 선택...')}</option>
         </select>
       </div>
     `;
@@ -345,7 +346,7 @@ class RoutingPanel {
     waypoints.forEach((wp, index) => {
       wp.dataset.index = index;
       wp.querySelector('.routing-point-marker').textContent = index + 1;
-      wp.querySelector('.routing-point-label').textContent = `경유지 ${index + 1}`;
+      wp.querySelector('.routing-point-label').textContent = t('경유지 {n}', { n: index + 1 });
     });
   }
 
@@ -400,7 +401,7 @@ class RoutingPanel {
    * 피처 셀렉트 업데이트
    */
   updateFeatureSelect(layerId, selectElement) {
-    selectElement.innerHTML = '<option value="">피처 선택...</option>';
+    selectElement.innerHTML = '<option value="">' + t('피처 선택...') + '</option>';
 
     if (!layerId) return;
 
@@ -411,10 +412,10 @@ class RoutingPanel {
 
     features.forEach((feature, index) => {
       const props = feature.getProperties();
-      let featureName = props.name || props.NAME || props.id || props.ID || `피처 ${index + 1}`;
+      let featureName = props.name || props.NAME || props.id || props.ID || t('피처 {n}', { n: index + 1 });
 
       if (typeof featureName === 'object') {
-        featureName = `피처 ${index + 1}`;
+        featureName = t('피처 {n}', { n: index + 1 });
       }
 
       const option = document.createElement('option');
@@ -556,13 +557,13 @@ class RoutingPanel {
     const engine = network.engine;
     const apiKey = document.getElementById('routing-api-key').value;
     if (engine === 'ors' && !apiKey) {
-      showAlert('API 키를 입력해주세요.');
+      showAlert(t('API 키를 입력해주세요.'));
       return;
     }
 
     const state = routingTool.getState();
     if (!state.startPoint || !state.endPoint) {
-      showAlert('출발지와 도착지를 모두 선택해주세요.');
+      showAlert(t('출발지와 도착지를 모두 선택해주세요.'));
       return;
     }
 
@@ -570,12 +571,12 @@ class RoutingPanel {
 
     const analyzeBtn = document.getElementById('routing-analyze');
     analyzeBtn.disabled = true;
-    analyzeBtn.textContent = '검색 중...';
+    analyzeBtn.textContent = t('검색 중...');
 
     // 도로망을 처음 받을 때만 잠깐 걸린다 — 진행률을 버튼에 보여 준다
     const onProgress = (loaded, total) => {
       const pct = total ? Math.round(loaded / total * 100) : 0;
-      analyzeBtn.textContent = total ? `도로망 받는 중 ${pct}%` : '도로망 받는 중…';
+      analyzeBtn.textContent = total ? t('도로망 받는 중 {pct}%', { pct }) : t('도로망 받는 중…');
     };
 
     try {
@@ -597,13 +598,13 @@ class RoutingPanel {
       document.getElementById('route-distance').textContent = result.distanceText;
       document.getElementById('route-duration').textContent = result.durationText;
 
-      showAlert(`경로 검색 완료!\n거리: ${result.distanceText}\n예상 시간: ${result.durationText}`);
+      showAlert(t('경로 검색 완료!\n거리: {distance}\n예상 시간: {duration}', { distance: result.distanceText, duration: result.durationText }));
 
     } catch (error) {
-      showAlert('경로 검색 실패: ' + error.message);
+      showAlert(t('경로 검색 실패: {msg}', { msg: error.message }));
     } finally {
       analyzeBtn.disabled = false;
-      analyzeBtn.textContent = '경로 검색';
+      analyzeBtn.textContent = t('경로 검색');
       this.updateUI();
     }
   }

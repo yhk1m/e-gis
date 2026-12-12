@@ -10,13 +10,14 @@ import { mapManager } from '../core/MapManager.js';
 import { flowTool } from './FlowTool.js';
 import { planFill, isSolid } from './classFill.js';
 import { renderFillCanvas, getCachedImage, loadImage } from './classFillCanvas.js';
+import { t } from '../i18n/index.js';
 
 class ExportTool {
   constructor() {
     this.formats = [
-      { value: 'png', label: 'PNG 이미지' },
-      { value: 'jpg', label: 'JPG 이미지' },
-      { value: 'pdf', label: 'PDF 문서' }
+      { value: 'png', label: t('PNG 이미지') },
+      { value: 'jpg', label: t('JPG 이미지') },
+      { value: 'pdf', label: t('PDF 문서') }
     ];
   }
 
@@ -35,7 +36,7 @@ class ExportTool {
 
     const mapElement = document.getElementById('map');
     if (!mapElement) {
-      throw new Error('지도 요소를 찾을 수 없습니다.');
+      throw new Error(t('지도 요소를 찾을 수 없습니다.'));
     }
 
     const map = mapManager.getMap();
@@ -75,7 +76,7 @@ class ExportTool {
           this.downloadAsPDF(finalCanvas, filename);
           break;
         default:
-          throw new Error('지원하지 않는 형식입니다.');
+          throw new Error(t('지원하지 않는 형식입니다.'));
       }
 
       return { success: true, format, filename };
@@ -555,7 +556,7 @@ class ExportTool {
   drawLegend(ctx, options, width, height, scale) {
     const {
       models,
-      headerText = '범례',
+      headerText = t('범례'),
       showHeader = true,
       fontSize = 12,
       fontFamily = 'Malgun Gothic',
@@ -844,7 +845,7 @@ class ExportTool {
 
     const mapElement = document.getElementById('map');
     if (!mapElement) {
-      throw new Error('지도 요소를 찾을 수 없습니다.');
+      throw new Error(t('지도 요소를 찾을 수 없습니다.'));
     }
 
     const map = mapManager.getMap();
@@ -888,7 +889,7 @@ class ExportTool {
           this.downloadAsPDF(canvas, filename);
           break;
         default:
-          throw new Error('지원하지 않는 형식입니다.');
+          throw new Error(t('지원하지 않는 형식입니다.'));
       }
 
       return { success: true, format, filename };

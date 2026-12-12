@@ -12,6 +12,7 @@
  */
 import { geoPath, geoGraticule10 } from 'd3';
 import { featureStyle, rgba } from './layerStyles.js';
+import { t as tr } from '../i18n/index.js';
 
 const SPHERE = { type: 'Sphere' };
 const GRATICULE = geoGraticule10();
@@ -30,14 +31,14 @@ const DEFAULT_COLORS = {
  * 래스터·DEM·히트맵·도형표현도·흐름도·라벨은 스펙에서 뺐다.
  */
 export function unsupportedReason(layerInfo) {
-  if (!layerInfo) return '없음';
+  if (!layerInfo) return tr('없음');
   if (layerInfo.demData) return 'DEM';
-  if (layerInfo.type === 'raster' || layerInfo.geometryType === 'Raster') return '래스터';
-  if (layerInfo.type === 'heatmap') return '히트맵';
-  if (layerInfo.type === 'chartmap') return '도형표현도';
-  if (layerInfo.type === 'flow' || layerInfo.geometryType === 'Flow') return '흐름도';
+  if (layerInfo.type === 'raster' || layerInfo.geometryType === 'Raster') return tr('래스터');
+  if (layerInfo.type === 'heatmap') return tr('히트맵');
+  if (layerInfo.type === 'chartmap') return tr('도형표현도');
+  if (layerInfo.type === 'flow' || layerInfo.geometryType === 'Flow') return tr('흐름도');
   const hasSource = Boolean(layerInfo.source) || typeof layerInfo.olLayer?.getSource === 'function';
-  if (!hasSource) return '벡터 아님';
+  if (!hasSource) return tr('벡터 아님');
   return null;
 }
 
@@ -60,7 +61,7 @@ export function buildDrawList(layers) {
 /** 컨트롤 박스에 보일 한 줄 */
 export function skippedSummary(skipped) {
   if (!skipped || skipped.length === 0) return '';
-  return '지구본에 표시되지 않음: ' + skipped.map((s) => `${s.name}(${s.reason})`).join(', ');
+  return tr('지구본에 표시되지 않음: {list}', { list: skipped.map((s) => `${s.name}(${s.reason})`).join(', ') });
 }
 
 /** 'point' | 'line' | 'polygon' | null(그릴 수 없음). 채움은 polygon 에만. */

@@ -10,6 +10,7 @@ import GPX from 'ol/format/GPX';
 import WKB from 'ol/format/WKB';
 import shpwrite from '@mapbox/shp-write';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class LayerExportPanel {
   constructor() {
@@ -25,19 +26,19 @@ class LayerExportPanel {
     const targetLayerId = layerId || layerManager.selectedLayerId;
 
     if (!targetLayerId) {
-      showAlert('내보낼 레이어를 먼저 선택해주세요.');
+      showAlert(t('내보낼 레이어를 먼저 선택해주세요.'));
       return;
     }
 
     const layer = layerManager.getLayer(targetLayerId);
     if (!layer) {
-      showAlert('레이어를 찾을 수 없습니다.');
+      showAlert(t('레이어를 찾을 수 없습니다.'));
       return;
     }
 
     // 래스터 레이어는 내보내기 불가
     if (layer.type === 'raster') {
-      showAlert('래스터 레이어는 내보내기가 지원되지 않습니다.');
+      showAlert(t('래스터 레이어는 내보내기가 지원되지 않습니다.'));
       return;
     }
 
@@ -58,77 +59,77 @@ class LayerExportPanel {
       <div class="modal-overlay active" id="layer-export-modal">
         <div class="modal" style="width: 380px;">
           <div class="modal-header">
-            <h3>레이어 내보내기</h3>
+            <h3>${t('레이어 내보내기')}</h3>
             <button class="modal-close" id="export-modal-close">&times;</button>
           </div>
           <div class="modal-body" style="padding: var(--spacing-lg);">
             <div class="form-group">
-              <label class="form-label">레이어</label>
+              <label class="form-label">${t('레이어')}</label>
               <div class="export-layer-info">
                 <span class="layer-name">${layer.name}</span>
-                <span class="feature-count">(${featureCount}개 객체)</span>
+                <span class="feature-count">(${t('{n}개 객체', { n: featureCount })})</span>
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">내보내기 형식</label>
+              <label class="form-label">${t('내보내기 형식')}</label>
               <div class="export-format-options">
                 <label class="export-format-option">
                   <input type="radio" name="export-format" value="geojson" checked>
                   <span class="format-label">
                     <strong>GeoJSON</strong>
-                    <small>웹 지도, JavaScript 호환</small>
+                    <small>${t('웹 지도, JavaScript 호환')}</small>
                   </span>
                 </label>
                 <label class="export-format-option">
                   <input type="radio" name="export-format" value="kml">
                   <span class="format-label">
                     <strong>KML</strong>
-                    <small>Google Earth 호환</small>
+                    <small>${t('Google Earth 호환')}</small>
                   </span>
                 </label>
                 <label class="export-format-option">
                   <input type="radio" name="export-format" value="gpx">
                   <span class="format-label">
                     <strong>GPX</strong>
-                    <small>GPS 장치 호환</small>
+                    <small>${t('GPS 장치 호환')}</small>
                   </span>
                 </label>
                 <label class="export-format-option">
                   <input type="radio" name="export-format" value="csv">
                   <span class="format-label">
                     <strong>CSV</strong>
-                    <small>스프레드시트 (속성만)</small>
+                    <small>${t('스프레드시트 (속성만)')}</small>
                   </span>
                 </label>
                 <label class="export-format-option">
                   <input type="radio" name="export-format" value="shp">
                   <span class="format-label">
                     <strong>Shapefile</strong>
-                    <small>ArcGIS, QGIS 호환 (ZIP)</small>
+                    <small>${t('ArcGIS, QGIS 호환 (ZIP)')}</small>
                   </span>
                 </label>
                 <label class="export-format-option">
                   <input type="radio" name="export-format" value="gpkg">
                   <span class="format-label">
                     <strong>GeoPackage</strong>
-                    <small>OGC 표준, QGIS 호환</small>
+                    <small>${t('OGC 표준, QGIS 호환')}</small>
                   </span>
                 </label>
               </div>
             </div>
 
             <div class="form-group" id="csv-options" style="display: none;">
-              <label class="form-label">CSV 옵션</label>
+              <label class="form-label">${t('CSV 옵션')}</label>
               <label class="checkbox-label">
                 <input type="checkbox" id="csv-include-coords" checked>
-                <span>좌표 포함 (경도, 위도)</span>
+                <span>${t('좌표 포함 (경도, 위도)')}</span>
               </label>
             </div>
           </div>
           <div class="modal-footer" style="padding: var(--spacing-md) var(--spacing-lg); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: var(--spacing-sm);">
-            <button class="btn btn-secondary btn-sm" id="export-cancel">취소</button>
-            <button class="btn btn-primary btn-sm" id="export-confirm">내보내기</button>
+            <button class="btn btn-secondary btn-sm" id="export-cancel">${t('취소')}</button>
+            <button class="btn btn-primary btn-sm" id="export-confirm">${t('내보내기')}</button>
           </div>
         </div>
       </div>
@@ -179,7 +180,7 @@ class LayerExportPanel {
     const features = layer.source ? layer.source.getFeatures() : [];
 
     if (features.length === 0) {
-      showAlert('내보낼 객체가 없습니다.');
+      showAlert(t('내보낼 객체가 없습니다.'));
       return;
     }
 
@@ -488,7 +489,7 @@ ${waypoints}${tracks}</gpx>`;
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Shapefile 내보내기 실패:', error);
-      showAlert('Shapefile 내보내기에 실패했습니다. ' + error.message);
+      showAlert(t('Shapefile 내보내기에 실패했습니다. {msg}', { msg: error.message }));
     }
   }
 
@@ -657,7 +658,7 @@ ${waypoints}${tracks}</gpx>`;
       db.close();
     } catch (error) {
       console.error('GeoPackage 내보내기 실패:', error);
-      showAlert('GeoPackage 내보내기에 실패했습니다. ' + error.message);
+      showAlert(t('GeoPackage 내보내기에 실패했습니다. {msg}', { msg: error.message }));
     }
   }
 

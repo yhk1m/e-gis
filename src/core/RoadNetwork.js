@@ -1,4 +1,5 @@
 // © 2026 김용현
+import { t } from '../i18n/index.js';
 /**
  * RoadNetwork - 도로망 그래프 로더 (표준노드링크 기반)
  *
@@ -29,7 +30,7 @@ class RoadNetwork {
   async getCatalog() {
     if (this.catalog) return this.catalog;
     const resp = await fetch(ROADNET_BASE + 'catalog.json');
-    if (!resp.ok) throw new Error('도로망 목록을 불러올 수 없습니다.');
+    if (!resp.ok) throw new Error(t('도로망 목록을 불러올 수 없습니다.'));
     this.catalog = await resp.json();
     return this.catalog;
   }
@@ -63,7 +64,7 @@ class RoadNetwork {
   async _loadChunk(name, onProgress) {
     const catalog = await this.getCatalog();
     const meta = (catalog.chunks || []).find(c => c.name === name);
-    if (!meta) throw new Error(`도로망 '${name}'을 찾을 수 없습니다.`);
+    if (!meta) throw new Error(t("도로망 '{name}'을 찾을 수 없습니다.", { name }));
 
     const buf = await this._fetchBuffer(ROADNET_BASE + meta.graph, onProgress);
     const chunk = this._parseGraph(buf);
@@ -76,7 +77,7 @@ class RoadNetwork {
   /** 진행률을 알 수 있게 스트림으로 받는다 (Content-Length가 없으면 총량 0으로 통지) */
   async _fetchBuffer(url, onProgress) {
     const resp = await fetch(url);
-    if (!resp.ok) throw new Error(`${url} 를 불러올 수 없습니다 (${resp.status})`);
+    if (!resp.ok) throw new Error(t('{url} 를 불러올 수 없습니다 ({status})', { url, status: resp.status }));
 
     const total = Number(resp.headers.get('Content-Length')) || 0;
     if (!onProgress || !resp.body) return resp.arrayBuffer();
@@ -101,10 +102,10 @@ class RoadNetwork {
   _parseGraph(buf) {
     const head = new DataView(buf);
     const magic = String.fromCharCode(head.getUint8(0), head.getUint8(1), head.getUint8(2), head.getUint8(3));
-    if (magic !== 'EGRN') throw new Error('도로망 파일 형식이 아닙니다.');
+    if (magic !== 'EGRN') throw new Error(t('도로망 파일 형식이 아닙니다.'));
 
     const version = head.getUint32(4, true);
-    if (version !== 3) throw new Error(`지원하지 않는 도로망 버전입니다: ${version}`);
+    if (version !== 3) throw new Error(t('지원하지 않는 도로망 버전입니다: {version}', { version }));
 
     const nodeCount = head.getUint32(8, true);
     const edgeCount = head.getUint32(12, true);
@@ -221,15 +222,15 @@ class RoadNetwork {
   /** 형상(geom.bin) 지연 로드 — 경로를 그릴 때만 필요하다 */
   async ensureGeometry(onProgress) {
     if (this.geometry) return this.geometry;
-    if (!this.chunk) throw new Error('도로망이 로드되지 않았습니다.');
+    if (!this.chunk) throw new Error(t('도로망이 로드되지 않았습니다.'));
 
     const buf = await this._fetchBuffer(ROADNET_BASE + this.chunk.meta.geom, onProgress);
     const head = new DataView(buf);
     const magic = String.fromCharCode(head.getUint8(0), head.getUint8(1), head.getUint8(2), head.getUint8(3));
-    if (magic !== 'EGRG') throw new Error('도로 형상 파일 형식이 아닙니다.');
+    if (magic !== 'EGRG') throw new Error(t('도로 형상 파일 형식이 아닙니다.'));
     const count = head.getUint32(8, true);
     if (count !== this.chunk.geomVertexCount) {
-      throw new Error('도로망과 형상 파일이 짝이 맞지 않습니다.');
+      throw new Error(t('도로망과 형상 파일이 짝이 맞지 않습니다.'));
     }
     this.geometry = new Int32Array(buf, 16, count * 2);
     return this.geometry;

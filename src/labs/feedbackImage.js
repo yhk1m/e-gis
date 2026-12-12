@@ -4,6 +4,7 @@
  * (원본 스크린샷은 수 MB 라 Apps Script 로 보내기엔 크다)
  */
 import { fitSize } from './feedbackPayload.js';
+import { t } from '../i18n/index.js';
 
 export const MAX_IMAGE_SIDE = 1600;
 
@@ -26,13 +27,13 @@ export function encodeImage(source, name = 'capture.jpg') {
 /** File/Blob(이미지) → encodeImage 결과 */
 export function encodeImageFile(file) {
   return new Promise((resolve, reject) => {
-    if (!file || !/^image\//.test(file.type)) { reject(new Error('이미지 파일만 붙일 수 있습니다.')); return; }
+    if (!file || !/^image\//.test(file.type)) { reject(new Error(t('이미지 파일만 붙일 수 있습니다.'))); return; }
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       try { resolve(encodeImage(img, file.name || 'image.jpg')); } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했습니다.')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(t('이미지를 읽지 못했습니다.'))); };
     img.src = url;
   });
 }

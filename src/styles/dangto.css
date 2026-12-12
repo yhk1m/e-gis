@@ -822,7 +822,7 @@ input[type="radio"] {
   color: var(--text-inverse);
 }
 
-/* ===== 언어 버튼과 단계 슬라이더 (헤더 왼쪽, 로고 자리) ===== */
+/* ===== 언어 버튼과 언어 드롭다운 (헤더 왼쪽, 로고 자리) ===== */
 .lang-menu {
   position: relative;
   margin-right: var(--spacing-lg);
@@ -853,6 +853,11 @@ input[type="radio"] {
 
 .lang-button-caret {
   color: var(--text-muted);
+  transition: transform 150ms ease-out;
+}
+
+.lang-button[aria-expanded="true"] .lang-button-caret {
+  transform: rotate(180deg);
 }
 
 @media (pointer: coarse) {
@@ -864,128 +869,110 @@ input[type="radio"] {
   top: calc(100% + 6px);
   left: 0;
   z-index: 3000;
-  width: 340px;
+  width: 260px;
   max-width: calc(100vw - 24px);
-  padding: 16px 16px 18px;
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+  padding: 6px;
   border: 1px solid var(--border-color);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--bg-panel);
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+  animation: lang-pop-in 150ms ease-out;
 }
 
 .lang-pop[hidden] {
   display: none;
 }
 
-.lang-label {
-  margin-bottom: 12px;
-  text-align: center;
-  font-size: 18px;
-  line-height: 1.4;
-  letter-spacing: -0.3px;
-  color: var(--text-primary);
-}
-
-.lang-label b {
-  font-weight: 700;
-}
-
-.lang-label span {
-  margin-left: 2px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.lang-frame {
-  padding: 6px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-app);
-}
-
-.lang-track {
-  --lang-t: 0;
-  --knob: 36px;
-  position: relative;
-  height: 44px;
-  border-radius: 999px;
-  background: var(--bg-hover);
-  cursor: pointer;
-  touch-action: none;
-  outline: none;
-  user-select: none;
-}
-
-.lang-track:focus-visible {
-  box-shadow: 0 0 0 3px var(--color-primary-light);
-}
-
-.lang-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: calc(var(--knob) + 8px + (100% - var(--knob) - 8px) * var(--lang-t));
-  border-radius: 999px;
-  background: var(--color-primary);
-}
-
-.lang-dot {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--knob) / 2 + 4px + (100% - var(--knob) - 8px) * var(--t));
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text-disabled);
-  cursor: pointer;
-}
-
-.lang-dot.on {
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.lang-knob {
-  position: absolute;
-  top: 4px;
-  left: calc(var(--knob) / 2 + 4px + (100% - var(--knob) - 8px) * var(--lang-t));
-  width: var(--knob);
-  height: var(--knob);
-  margin-left: calc(var(--knob) / -2);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.12);
-  pointer-events: none;
-}
-
-.lang-knob,
-.lang-fill {
-  transition: left 150ms ease-out, width 150ms ease-out;
+@keyframes lang-pop-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lang-knob,
-  .lang-fill { transition: none; }
+  .lang-pop { animation: none; }
+  .lang-button-caret { transition: none; }
 }
 
-[data-theme="dark"] .lang-knob {
-  background: #e6e8ec;
+.lang-group + .lang-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-color);
 }
 
-[data-theme="dark"] .lang-dot.on {
-  background: rgba(18, 20, 24, 0.35);
+.lang-group-name {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.lang-option:hover,
+.lang-option:focus-visible {
+  background: var(--bg-hover);
+}
+
+.lang-option.on {
+  background: var(--color-primary-light);
+  font-weight: 600;
+}
+
+.lang-option-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.lang-check {
+  margin-left: auto;
+  color: var(--color-primary);
+}
+
+@media (pointer: coarse) {
+  .lang-option { min-height: 44px; }
 }
 
 .drawer-lang {
-  padding: 12px 16px 4px;
+  padding: 8px 12px 4px;
 }
 
-.drawer-lang .lang-track {
-  --knob: 40px;
+/* 서랍에서는 버튼이 한 줄 전체, 목록은 그 아래로 펼친다 */
+.drawer-lang .lang-menu {
+  margin: 0;
+}
+
+.drawer-lang .lang-button {
+  width: 100%;
   height: 48px;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.drawer-lang .lang-button-caret {
+  margin-left: auto;
+}
+
+.drawer-lang .lang-pop {
+  position: static;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin-top: 4px;
+  box-shadow: none;
 }
 
 @media (min-width: 769px) {

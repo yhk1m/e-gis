@@ -14,6 +14,7 @@
 import { labs as defaultLabs } from '../../labs/labs.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { isStaleModuleError } from '../../view3d/staleModule.js';
+import { t } from '../../i18n/index.js';
 
 export const GLOBE_LAB_ID = 'globe';
 
@@ -127,14 +128,14 @@ export class GlobePanel {
       this.box.hidden = false;
       this.toggleButton.classList.add('active');
       this.toggleButton.setAttribute('aria-pressed', 'true');
-      this.toggleButton.title = '2D로 돌아가기';
+      this.toggleButton.title = t('2D로 돌아가기');
     } catch (error) {
       console.error('지구본을 열지 못했습니다', error);
       this.controller = null;
       if (isStaleModuleError(error)) {
-        this.onMessage('새 버전이 배포되어 지구본 모듈을 불러오지 못했습니다. 새로고침이 필요합니다.');
+        this.onMessage(t('새 버전이 배포되어 지구본 모듈을 불러오지 못했습니다. 새로고침이 필요합니다.'));
       } else {
-        this.onMessage('지구본을 열지 못했습니다.');
+        this.onMessage(t('지구본을 열지 못했습니다.'));
       }
     } finally {
       this.entering = false;
@@ -152,7 +153,7 @@ export class GlobePanel {
       this.box.hidden = true;
       this.toggleButton.classList.remove('active');
       this.toggleButton.setAttribute('aria-pressed', 'false');
-      this.toggleButton.title = '지구본으로 보기';
+      this.toggleButton.title = t('지구본으로 보기');
     }
   }
 
@@ -188,7 +189,7 @@ export class GlobePanel {
       link.remove();
     } catch (error) {
       console.error('지구본을 저장하지 못했습니다', error);
-      this.onMessage('지구본을 저장하지 못했습니다.');
+      this.onMessage(t('지구본을 저장하지 못했습니다.'));
     }
   }
 }

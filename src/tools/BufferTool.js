@@ -7,6 +7,7 @@ import * as turf from '@turf/turf';
 import { layerManager } from '../core/LayerManager.js';
 import { isVectorLayer } from '../utils/layerSelect.js';
 import GeoJSON from 'ol/format/GeoJSON';
+import { t } from '../i18n/index.js';
 
 class BufferTool {
   constructor() {
@@ -24,14 +25,14 @@ class BufferTool {
   createBuffer(layerId, distance, unit = 'meters', options = {}) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     const source = layerInfo.olLayer.getSource();
     const features = source.getFeatures();
 
     if (features.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     // OpenLayers 피처를 GeoJSON으로 변환
@@ -54,7 +55,7 @@ class BufferTool {
     }).filter(f => f !== null);
 
     if (bufferedFeatures.length === 0) {
-      throw new Error('버퍼 생성에 실패했습니다.');
+      throw new Error(t('버퍼 생성에 실패했습니다.'));
     }
 
     // FeatureCollection 생성
@@ -113,8 +114,8 @@ class BufferTool {
    */
   getUnits() {
     return [
-      { value: 'meters', label: '미터 (m)' },
-      { value: 'kilometers', label: '킬로미터 (km)' }
+      { value: 'meters', label: t('미터 (m)') },
+      { value: 'kilometers', label: t('킬로미터 (km)') }
     ];
   }
 }

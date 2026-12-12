@@ -5,6 +5,7 @@
 
 import { supabaseManager } from './SupabaseManager.js';
 import { PRIVACY_POLICY_VERSION } from '../ui/panels/PrivacyPolicyPanel.js';
+import { t } from '../i18n/index.js';
 
 class ConsentManager {
   constructor() {
@@ -58,7 +59,7 @@ class ConsentManager {
    */
   async saveUserConsent() {
     if (!supabaseManager.isLoggedIn()) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const consentData = this.createConsentData();
@@ -128,7 +129,7 @@ class ConsentManager {
    */
   async withdrawConsent() {
     if (!supabaseManager.isLoggedIn()) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     try {

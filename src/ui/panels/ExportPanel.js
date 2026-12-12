@@ -10,6 +10,7 @@ import { layerManager } from '../../core/LayerManager.js';
 import { buildLegendModel } from '../../tools/legendModel.js';
 import { applyLegendVisibility } from '../../tools/legendVisibility.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class ExportPanel {
   constructor() {
@@ -33,7 +34,7 @@ class ExportPanel {
     this.elements = {
       title: {
         enabled: false,
-        text: '지도 제목',
+        text: t('지도 제목'),
         x: 0.5,
         y: 0.08,
         fontSize: 24,
@@ -64,7 +65,7 @@ class ExportPanel {
         // 방위표(0.92, 0.12)와 겹치지 않는 오른쪽 중간. 박스 왼쪽 위 모서리 기준.
         x: 0.78,
         y: 0.5,
-        headerText: '범례',
+        headerText: t('범례'),
         showHeader: true,
         // 범례에 넣을 레이어 id. null이면 "아직 고른 적 없음" → 보이는 레이어를 기본값으로.
         selectedLayerIds: null,
@@ -95,8 +96,8 @@ class ExportPanel {
     };
 
     this.fonts = [
-      { value: 'Malgun Gothic', label: '맑은 고딕' },
-      { value: 'Nanum Gothic', label: '나눔고딕' },
+      { value: 'Malgun Gothic', label: t('맑은 고딕') },
+      { value: 'Nanum Gothic', label: t('나눔고딕') },
       { value: 'Noto Sans KR', label: 'Noto Sans' },
       { value: 'Arial', label: 'Arial' },
       { value: 'Georgia', label: 'Georgia' },
@@ -200,55 +201,55 @@ class ExportPanel {
     return `
       <div class="export-content export-content-large">
         <div class="export-header">
-          <h3>지도 내보내기</h3>
+          <h3>${t('지도 내보내기')}</h3>
           <button class="export-close" id="export-close">&times;</button>
         </div>
         <div class="export-body-grid">
           <!-- 왼쪽: 옵션 -->
           <div class="export-options">
             <div class="export-section">
-              <h4>기본 설정</h4>
+              <h4>${t('기본 설정')}</h4>
               <div class="export-form-group">
-                <label for="export-filename">파일 이름</label>
-                <input type="text" id="export-filename" value="e-GIS_map" placeholder="파일 이름">
+                <label for="export-filename">${t('파일 이름')}</label>
+                <input type="text" id="export-filename" value="e-GIS_map" placeholder="${t('파일 이름')}">
               </div>
               <div class="export-form-group">
-                <label for="export-format">파일 형식</label>
+                <label for="export-format">${t('파일 형식')}</label>
                 <select id="export-format">${formatOptions}</select>
               </div>
               <div class="export-form-group" id="quality-group" style="display:none;">
-                <label for="export-quality">이미지 품질</label>
+                <label for="export-quality">${t('이미지 품질')}</label>
                 <input type="range" id="export-quality" min="0.5" max="1" step="0.1" value="0.92">
                 <span id="export-quality-value">92%</span>
               </div>
               <div class="export-form-group">
-                <label for="export-scale">해상도 배율</label>
+                <label for="export-scale">${t('해상도 배율')}</label>
                 <select id="export-scale">
-                  <option value="1">1x (기본)</option>
-                  <option value="2" selected>2x (고해상도)</option>
-                  <option value="3">3x (초고해상도)</option>
+                  <option value="1">${t('1x (기본)')}</option>
+                  <option value="2" selected>${t('2x (고해상도)')}</option>
+                  <option value="3">${t('3x (초고해상도)')}</option>
                 </select>
               </div>
               <div class="export-form-group basemap-toggle-group">
                 <label class="basemap-toggle">
                   <input type="checkbox" id="opt-basemap" checked>
-                  <span>웹 배경지도 포함</span>
+                  <span>${t('웹 배경지도 포함')}</span>
                 </label>
-                <p class="basemap-hint">해제하면 OSM/카토 등 타일 배경 없이 업로드한 레이어만 내보냅니다.</p>
+                <p class="basemap-hint">${t('해제하면 OSM/카토 등 타일 배경 없이 업로드한 레이어만 내보냅니다.')}</p>
               </div>
             </div>
 
             <div class="export-section">
-              <h4>지도 요소 <span class="help-text">(미리보기에서 드래그하여 위치 조정)</span></h4>
+              <h4>${t('지도 요소')} <span class="help-text">(${t('미리보기에서 드래그하여 위치 조정')})</span></h4>
 
               <!-- 제목 -->
               <div class="export-element-group">
                 <label class="export-toggle">
                   <input type="checkbox" id="opt-title">
-                  <span>제목</span>
+                  <span>${t('제목')}</span>
                 </label>
                 <div class="element-options" id="title-options" style="display:none;">
-                  <input type="text" id="title-text" placeholder="제목 입력">
+                  <input type="text" id="title-text" placeholder="${t('제목 입력')}">
                   ${this.getStyleOptionsHTML('title')}
                 </div>
               </div>
@@ -257,28 +258,28 @@ class ExportPanel {
               <div class="export-element-group">
                 <label class="export-toggle">
                   <input type="checkbox" id="opt-compass" checked>
-                  <span>방위표</span>
+                  <span>${t('방위표')}</span>
                 </label>
                 <div class="element-options" id="compass-options">
                   <div class="style-row">
-                    <label>스타일</label>
+                    <label>${t('스타일')}</label>
                     <select id="compass-style">
-                      <option value="basic">기본 (N/S 화살표)</option>
-                      <option value="arrow">간단 화살표</option>
-                      <option value="rose">8방위 별</option>
-                      <option value="classic">고전 나침반</option>
-                      <option value="custom">커스텀 이미지</option>
+                      <option value="basic">${t('기본 (N/S 화살표)')}</option>
+                      <option value="arrow">${t('간단 화살표')}</option>
+                      <option value="rose">${t('8방위 별')}</option>
+                      <option value="classic">${t('고전 나침반')}</option>
+                      <option value="custom">${t('커스텀 이미지')}</option>
                     </select>
                   </div>
                   <div class="style-row" id="compass-image-row" style="display:none;">
-                    <label>이미지</label>
+                    <label>${t('이미지')}</label>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
-                      <button type="button" class="btn btn-sm" id="compass-image-btn">이미지 선택</button>
+                      <button type="button" class="btn btn-sm" id="compass-image-btn">${t('이미지 선택')}</button>
                       <span id="compass-image-name" class="help-text" style="overflow:hidden;text-overflow:ellipsis;max-width:140px;white-space:nowrap;"></span>
                     </div>
                   </div>
                   <div class="style-row">
-                    <label>크기</label>
+                    <label>${t('크기')}</label>
                     <input type="number" id="compass-size" min="30" max="100">
                   </div>
                 </div>
@@ -288,17 +289,17 @@ class ExportPanel {
               <div class="export-element-group">
                 <label class="export-toggle">
                   <input type="checkbox" id="opt-legend">
-                  <span>범례</span>
+                  <span>${t('범례')}</span>
                 </label>
                 <div class="element-options" id="legend-options" style="display:none;">
                   <div class="style-row">
                     <label class="checkbox-inline">
                       <input type="checkbox" id="legend-show-header">
-                      <span>제목</span>
+                      <span>${t('제목')}</span>
                     </label>
-                    <input type="text" id="legend-header-text" placeholder="범례" style="flex:1; margin:0;">
+                    <input type="text" id="legend-header-text" placeholder="${t('범례')}" style="flex:1; margin:0;">
                   </div>
-                  <p class="help-text" id="legend-layers-hint" style="margin:6px 0 4px;">범례에 넣을 레이어</p>
+                  <p class="help-text" id="legend-layers-hint" style="margin:6px 0 4px;">${t('범례에 넣을 레이어')}</p>
                   <div class="legend-layers" id="legend-layers"></div>
                   ${this.getBasicStyleHTML('legend')}
                 </div>
@@ -307,24 +308,24 @@ class ExportPanel {
               <!-- 지도 위 범례 / 축척바 -->
               <div class="export-element-group">
                 <label class="export-toggle">
-                  <span>지도 위 범례 · 축척바</span>
+                  <span>${t('지도 위 범례 · 축척바')}</span>
                 </label>
-                <p class="help-text" style="margin: 0 0 6px; font-weight: normal;">범례와 축척바는 지도 위에서 직접 드래그해 위치를 옮길 수 있습니다.</p>
+                <p class="help-text" style="margin: 0 0 6px; font-weight: normal;">${t('범례와 축척바는 지도 위에서 직접 드래그해 위치를 옮길 수 있습니다.')}</p>
                 <div class="element-options" id="map-elements-options">
                   <div class="style-row">
                     <label class="checkbox-inline">
                       <input type="checkbox" id="opt-map-legend" checked>
-                      <span>범례 표시</span>
+                      <span>${t('범례 표시')}</span>
                     </label>
                   </div>
                   <div class="style-row">
                     <label class="checkbox-inline">
                       <input type="checkbox" id="opt-map-scalebar" checked>
-                      <span>축척바 표시</span>
+                      <span>${t('축척바 표시')}</span>
                     </label>
                   </div>
                   <div class="style-row">
-                    <label>범례 글자</label>
+                    <label>${t('범례 글자')}</label>
                     <input type="number" id="map-legend-fontsize" min="8" max="24">
                   </div>
                 </div>
@@ -334,10 +335,10 @@ class ExportPanel {
               <div class="export-element-group">
                 <label class="export-toggle">
                   <input type="checkbox" id="opt-textbox">
-                  <span>텍스트 박스</span>
+                  <span>${t('텍스트 박스')}</span>
                 </label>
                 <div class="element-options" id="textbox-options" style="display:none;">
-                  <textarea id="textbox-content" rows="3" placeholder="추가할 텍스트 입력"></textarea>
+                  <textarea id="textbox-content" rows="3" placeholder="${t('추가할 텍스트 입력')}"></textarea>
                   ${this.getStyleOptionsHTML('textbox')}
                 </div>
               </div>
@@ -346,21 +347,21 @@ class ExportPanel {
 
           <!-- 오른쪽: 미리보기 -->
           <div class="export-preview-container">
-            <h4>미리보기 <span class="help-text">(요소를 드래그하여 이동)</span></h4>
+            <h4>${t('미리보기')} <span class="help-text">(${t('요소를 드래그하여 이동')})</span></h4>
             <div class="export-preview" id="export-preview">
               <canvas id="preview-canvas"></canvas>
             </div>
             <div class="preview-actions">
-              <button class="btn btn-secondary btn-sm" id="preview-expand" title="크게 보기">🔍 크게 보기</button>
+              <button class="btn btn-secondary btn-sm" id="preview-expand" title="${t('크게 보기')}">🔍 ${t('크게 보기')}</button>
               <span style="flex:1;"></span>
-              <button class="btn btn-secondary btn-sm" id="reset-positions">위치 초기화</button>
-              <button class="btn btn-secondary btn-sm" id="refresh-preview">새로고침</button>
+              <button class="btn btn-secondary btn-sm" id="reset-positions">${t('위치 초기화')}</button>
+              <button class="btn btn-secondary btn-sm" id="refresh-preview">${t('새로고침')}</button>
             </div>
           </div>
         </div>
         <div class="export-footer">
-          <button class="btn btn-secondary" id="export-cancel">취소</button>
-          <button class="btn btn-primary" id="export-apply">내보내기</button>
+          <button class="btn btn-secondary" id="export-cancel">${t('취소')}</button>
+          <button class="btn btn-primary" id="export-apply">${t('내보내기')}</button>
         </div>
       </div>
     `;
@@ -374,28 +375,28 @@ class ExportPanel {
     return `
       <div class="style-options">
         <div class="style-row">
-          <label>글꼴</label>
+          <label>${t('글꼴')}</label>
           <select id="${prefix}-font">${fontOptions}</select>
         </div>
         <div class="style-row">
-          <label>크기</label>
+          <label>${t('크기')}</label>
           <input type="number" id="${prefix}-size" min="8" max="72">
         </div>
         <div class="style-row">
-          <label>굵기</label>
+          <label>${t('굵기')}</label>
           <select id="${prefix}-weight">
-            <option value="normal">보통</option>
-            <option value="bold">굵게</option>
+            <option value="normal">${t('보통')}</option>
+            <option value="bold">${t('굵게')}</option>
           </select>
         </div>
         <div class="style-row">
-          <label>색상</label>
+          <label>${t('색상')}</label>
           <input type="color" id="${prefix}-color">
         </div>
         <div class="style-row">
           <label class="checkbox-inline">
             <input type="checkbox" id="${prefix}-background">
-            <span>배경</span>
+            <span>${t('배경')}</span>
           </label>
           <input type="color" id="${prefix}-background-color" style="width:30px;">
           <input type="range" id="${prefix}-background-opacity" min="0" max="1" step="0.05" style="flex:1;">
@@ -404,14 +405,14 @@ class ExportPanel {
         <div class="style-row">
           <label class="checkbox-inline">
             <input type="checkbox" id="${prefix}-shadow">
-            <span>그림자</span>
+            <span>${t('그림자')}</span>
           </label>
           <input type="color" id="${prefix}-shadow-color" style="width:40px;">
         </div>
         <div class="style-row">
           <label class="checkbox-inline">
             <input type="checkbox" id="${prefix}-stroke">
-            <span>테두리</span>
+            <span>${t('테두리')}</span>
           </label>
           <input type="color" id="${prefix}-stroke-color" style="width:40px;">
           <input type="number" id="${prefix}-stroke-width" min="1" max="5" style="width:50px;">
@@ -428,21 +429,21 @@ class ExportPanel {
     return `
       <div class="style-options">
         <div class="style-row">
-          <label>글꼴</label>
+          <label>${t('글꼴')}</label>
           <select id="${prefix}-font">${fontOptions}</select>
         </div>
         <div class="style-row">
-          <label>크기</label>
+          <label>${t('크기')}</label>
           <input type="number" id="${prefix}-size" min="8" max="24">
         </div>
         <div class="style-row">
-          <label>색상</label>
+          <label>${t('색상')}</label>
           <input type="color" id="${prefix}-color">
         </div>
         <div class="style-row">
           <label class="checkbox-inline">
             <input type="checkbox" id="${prefix}-background">
-            <span>배경</span>
+            <span>${t('배경')}</span>
           </label>
           <input type="color" id="${prefix}-background-color" style="width:30px;">
           <input type="range" id="${prefix}-background-opacity" min="0" max="1" step="0.05" style="flex:1;">
@@ -536,8 +537,8 @@ class ExportPanel {
     const excluded = layerManager.getAllLayers().length - candidates.length;
 
     if (candidates.length === 0) {
-      listEl.innerHTML = '<p class="no-layers">범례에 넣을 레이어가 없습니다.</p>';
-      if (hintEl) hintEl.textContent = '범례에 넣을 레이어';
+      listEl.innerHTML = '<p class="no-layers">' + t('범례에 넣을 레이어가 없습니다.') + '</p>';
+      if (hintEl) hintEl.textContent = t('범례에 넣을 레이어');
       return;
     }
 
@@ -547,7 +548,7 @@ class ExportPanel {
       const swatch = model.grouped
         ? (model.items[0].symbol.fillColor || layerInfo.color)
         : (layerInfo.fillColor || layerInfo.color);
-      const suffix = model.grouped ? ` <span class="help-text">(${model.items.length}구간)</span>` : '';
+      const suffix = model.grouped ? ` <span class="help-text">(${t('{n}구간', { n: model.items.length })})</span>` : '';
       return `
         <label class="legend-layer-item">
           <input type="checkbox" data-legend-layer="${layerInfo.id}" ${checked}>
@@ -558,8 +559,8 @@ class ExportPanel {
 
     if (hintEl) {
       hintEl.textContent = excluded > 0
-        ? `범례에 넣을 레이어 (래스터·히트맵·도형표현도 ${excluded}개는 지도 위 자체 범례를 씁니다)`
-        : '범례에 넣을 레이어';
+        ? t('범례에 넣을 레이어 (래스터·히트맵·도형표현도 {n}개는 지도 위 자체 범례를 씁니다)', { n: excluded })
+        : t('범례에 넣을 레이어');
     }
 
     listEl.querySelectorAll('[data-legend-layer]').forEach(cb => {
@@ -954,13 +955,13 @@ class ExportPanel {
     modal.innerHTML = `
       <div class="export-zoom-content">
         <div class="export-zoom-header">
-          <span>미리보기 크게 보기</span>
+          <span>${t('미리보기 크게 보기')}</span>
           <div class="export-zoom-controls">
             <button class="btn btn-secondary btn-sm" data-zoom="out">−</button>
             <span id="zoom-modal-value">100%</span>
             <button class="btn btn-secondary btn-sm" data-zoom="in">+</button>
             <button class="btn btn-secondary btn-sm" data-zoom="reset">↺</button>
-            <button class="btn btn-secondary btn-sm" id="zoom-modal-close">닫기</button>
+            <button class="btn btn-secondary btn-sm" id="zoom-modal-close">${t('닫기')}</button>
           </div>
         </div>
         <div class="export-zoom-body" id="zoom-modal-body">
@@ -1138,7 +1139,7 @@ class ExportPanel {
       ctx.font = '12px "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('지도 캡처 중...', mapX + mapW / 2, mapY + mapH / 2);
+      ctx.fillText(t('지도 캡처 중...'), mapX + mapW / 2, mapY + mapH / 2);
     }
 
     // 요소 그리기 (내보내기와 동일한 지도 기준 위치·배율로)
@@ -1218,7 +1219,7 @@ class ExportPanel {
     ctx.save();
 
     ctx.font = `${el.fontWeight} ${fontSize}px "${el.fontFamily}", sans-serif`;
-    const textWidth = ctx.measureText(el.text || '지도 제목').width + 20;
+    const textWidth = ctx.measureText(el.text || t('지도 제목')).width + 20;
 
     // 배경
     if (el.background) {
@@ -1239,11 +1240,11 @@ class ExportPanel {
     if (el.stroke) {
       ctx.strokeStyle = el.strokeColor;
       ctx.lineWidth = el.strokeWidth * fontScale;
-      ctx.strokeText(el.text || '지도 제목', x, y);
+      ctx.strokeText(el.text || t('지도 제목'), x, y);
     }
 
     ctx.fillStyle = el.color;
-    ctx.fillText(el.text || '지도 제목', x, y);
+    ctx.fillText(el.text || t('지도 제목'), x, y);
 
     ctx.restore();
   }
@@ -1294,7 +1295,7 @@ class ExportPanel {
     const nameEl = document.getElementById('compass-image-name');
     if (nameEl) {
       nameEl.textContent = this.elements.compass.imageName ||
-        (this.elements.compass.imageSrc ? '이미지 설정됨' : '이미지를 선택하세요');
+        (this.elements.compass.imageSrc ? t('이미지 설정됨') : t('이미지를 선택하세요'));
     }
   }
 
@@ -1325,7 +1326,7 @@ class ExportPanel {
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      showAlert('이미지 파일만 사용할 수 있습니다.');
+      showAlert(t('이미지 파일만 사용할 수 있습니다.'));
       return;
     }
 
@@ -1343,10 +1344,10 @@ class ExportPanel {
         this.updateCompassImageRow();
         this.updatePreview();
       };
-      img.onerror = () => showAlert('이미지를 불러오지 못했습니다.');
+      img.onerror = () => showAlert(t('이미지를 불러오지 못했습니다.'));
       img.src = dataUrl;
     };
-    reader.onerror = () => showAlert('파일을 읽지 못했습니다.');
+    reader.onerror = () => showAlert(t('파일을 읽지 못했습니다.'));
     reader.readAsDataURL(file);
   }
 
@@ -1420,7 +1421,7 @@ class ExportPanel {
 
     const applyBtn = document.getElementById('export-apply');
     applyBtn.disabled = true;
-    applyBtn.textContent = '내보내는 중...';
+    applyBtn.textContent = t('내보내는 중...');
 
     try {
       await exportTool.exportMapWithOverlays({
@@ -1435,9 +1436,9 @@ class ExportPanel {
       this.close();
     } catch (error) {
       console.error('Export error:', error);
-      showAlert('내보내기 실패: ' + error.message);
+      showAlert(t('내보내기 실패: {msg}', { msg: error.message }));
       applyBtn.disabled = false;
-      applyBtn.textContent = '내보내기';
+      applyBtn.textContent = t('내보내기');
     }
   }
 

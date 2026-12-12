@@ -13,6 +13,8 @@
  * Enter = 확인, Esc = 취소(알림은 닫기), 바깥 클릭 = 취소. 여러 개가 겹치면 나중 것이 위에 뜨고 키도 그것만 받는다.
  */
 
+import { t } from '../i18n/index.js';
+
 const stack = []; // 열린 창 (마지막이 맨 위)
 
 function el(tag, className, text) {
@@ -101,18 +103,18 @@ function openDialog(spec) {
 }
 
 /** 알림 — 확인 버튼 하나. 닫힐 때 풀린다. */
-export async function showAlert(message, { title = '', okText = '확인' } = {}) {
+export async function showAlert(message, { title = '', okText = t('확인') } = {}) {
   await openDialog({ message, title, okText });
 }
 
 /** 확인 — 확인이면 true, 취소·Esc·바깥 클릭이면 false. danger:true 면 확인 버튼이 빨간색. */
-export async function showConfirm(message, { title = '', okText = '확인', cancelText = '취소', danger = false } = {}) {
+export async function showConfirm(message, { title = '', okText = t('확인'), cancelText = t('취소'), danger = false } = {}) {
   const r = await openDialog({ message, title, okText, cancelText, danger });
   return r.ok;
 }
 
 /** 입력 — 확인이면 입력한 글자, 취소면 null (window.prompt 와 같은 약속). */
-export async function showPrompt(message, defaultValue = '', { title = '', okText = '확인', cancelText = '취소' } = {}) {
+export async function showPrompt(message, defaultValue = '', { title = '', okText = t('확인'), cancelText = t('취소') } = {}) {
   const r = await openDialog({ message, title, okText, cancelText, inputValue: defaultValue ?? '' });
   return r.ok ? r.value : null;
 }

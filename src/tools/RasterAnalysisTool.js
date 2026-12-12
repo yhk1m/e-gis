@@ -14,6 +14,7 @@ import { layerManager } from '../core/LayerManager.js';
 import { mapManager } from '../core/MapManager.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { makeDraggable } from '../utils/DraggableElement.js';
+import { t as tr } from '../i18n/index.js';
 
 class RasterAnalysisTool {
   constructor() {
@@ -78,7 +79,7 @@ class RasterAnalysisTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -144,7 +145,7 @@ class RasterAnalysisTool {
   createElevation(layerId) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -191,7 +192,7 @@ class RasterAnalysisTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -257,7 +258,7 @@ class RasterAnalysisTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -337,6 +338,13 @@ class RasterAnalysisTool {
     return '해발고도';
   }
 
+  /** 범례 표시용 지표 이름 (번역). 레이어 이름에는 getMetricLabel을 쓴다. */
+  getMetricDisplay(metric) {
+    if (metric === 'slope') return tr('경사도');
+    if (metric === 'aspect') return tr('향');
+    return tr('해발고도');
+  }
+
   hexToRgb(hex) {
     const h = (hex || '#e3170a').replace('#', '');
     const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
@@ -360,7 +368,7 @@ class RasterAnalysisTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -427,7 +435,7 @@ class RasterAnalysisTool {
   createAspect(layerId) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -502,7 +510,7 @@ class RasterAnalysisTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !layerInfo.demData) {
-      throw new Error('DEM 레이어를 찾을 수 없습니다.');
+      throw new Error(tr('DEM 레이어를 찾을 수 없습니다.'));
     }
 
     const demData = layerInfo.demData;
@@ -1024,8 +1032,8 @@ class RasterAnalysisTool {
       <div class="raster-legend-content">
         <div class="hillshade-gradient"></div>
         <div class="raster-legend-labels">
-          <span>어두움</span>
-          <span>밝음</span>
+          <span>${tr('어두움')}</span>
+          <span>${tr('밝음')}</span>
         </div>
       </div>
     `;
@@ -1056,7 +1064,7 @@ class RasterAnalysisTool {
    */
   getFilterLegendHTML(layerName, metadata) {
     const { color = '#e3170a', metric = 'elevation', min, max } = metadata;
-    const label = this.getMetricLabel(metric);
+    const label = this.getMetricDisplay(metric);
     const unit = metric === 'elevation' ? 'm' : '°';
     const lo = (min === null || min === undefined) ? '-∞' : min;
     const hi = (max === null || max === undefined) ? '∞' : max;
@@ -1088,8 +1096,8 @@ class RasterAnalysisTool {
           <span>${maxVal.toFixed(1)}${unitLabel}</span>
         </div>
         <div class="slope-legend-desc">
-          <span class="gentle">완만</span>
-          <span class="steep">급경사</span>
+          <span class="gentle">${tr('완만')}</span>
+          <span class="steep">${tr('급경사')}</span>
         </div>
       </div>
     `;
@@ -1110,10 +1118,10 @@ class RasterAnalysisTool {
           <div class="aspect-compass-ring"></div>
         </div>
         <div class="aspect-legend-items">
-          <div class="aspect-item"><span class="aspect-color" style="background:hsl(0,70%,50%)"></span>북 (0°)</div>
-          <div class="aspect-item"><span class="aspect-color" style="background:hsl(90,70%,50%)"></span>동 (90°)</div>
-          <div class="aspect-item"><span class="aspect-color" style="background:hsl(180,70%,50%)"></span>남 (180°)</div>
-          <div class="aspect-item"><span class="aspect-color" style="background:hsl(270,70%,50%)"></span>서 (270°)</div>
+          <div class="aspect-item"><span class="aspect-color" style="background:hsl(0,70%,50%)"></span>${tr('북 (0°)')}</div>
+          <div class="aspect-item"><span class="aspect-color" style="background:hsl(90,70%,50%)"></span>${tr('동 (90°)')}</div>
+          <div class="aspect-item"><span class="aspect-color" style="background:hsl(180,70%,50%)"></span>${tr('남 (180°)')}</div>
+          <div class="aspect-item"><span class="aspect-color" style="background:hsl(270,70%,50%)"></span>${tr('서 (270°)')}</div>
         </div>
       </div>
     `;
@@ -1130,11 +1138,11 @@ class RasterAnalysisTool {
       <div class="raster-legend-content">
         <div class="contour-legend-row">
           <span class="contour-legend-line major"></span>
-          <span>주곡선 (${majorInterval}m 간격)</span>
+          <span>${tr('주곡선 ({n}m 간격)', { n: majorInterval })}</span>
         </div>
         <div class="contour-legend-row">
           <span class="contour-legend-line minor"></span>
-          <span>계곡선 (${interval}m 간격)</span>
+          <span>${tr('계곡선 ({n}m 간격)', { n: interval })}</span>
         </div>
       </div>
     `;

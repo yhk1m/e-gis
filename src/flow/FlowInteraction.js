@@ -10,6 +10,7 @@
  * 제품(FlowTool)과 시연 페이지가 같이 쓴다. 렌더러 목록은 getRenderers() 로 매번 받는다.
  */
 import { escapeHtml } from '../utils/escapeHtml.js';
+import { t as tr } from '../i18n/index.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
 
@@ -21,7 +22,7 @@ export function formatFlowTip(hit, renderer, unit = '') {
   }
   const t = hit.totals;
   const sign = t.net > 0 ? '+' : '';
-  return `<b>${escapeHtml(hit.location.name)}</b>  유입 ${fmt(t.inflow)} · 유출 ${fmt(t.outflow)} · 순이동 ${sign}${fmt(t.net)}${escapeHtml(unit)}`;
+  return `<b>${escapeHtml(hit.location.name)}</b>  ${tr('유입 {inflow} · 유출 {outflow} · 순이동 {net}', { inflow: fmt(t.inflow), outflow: fmt(t.outflow), net: sign + fmt(t.net) })}${escapeHtml(unit)}`;
 }
 
 export class FlowInteraction {

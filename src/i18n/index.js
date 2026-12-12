@@ -31,17 +31,15 @@ function readSaved() {
   try { return localStorage.getItem(STORE_KEY); } catch { return null; }
 }
 
-const loaders = import.meta.glob('./locales/*.json', { import: 'default' });
-
-// 앱 시작 전에 한 번 부른다 (src/boot.js)
-export async function loadLocale() {
+// 앱 시작 전에 한 번 부른다 (src/boot.js). loadDict(code) 는 그 언어 표를 돌려주는 함수.
+// import.meta.glob 은 boot.js 에 두어, 이 파일은 Node 스크립트에서도 그대로 불러올 수 있다.
+export async function loadLocale(loadDict) {
   const langs = typeof navigator !== 'undefined' ? (navigator.languages || [navigator.language]) : [];
   lang = pickLang(readSaved(), langs);
   if (typeof document !== 'undefined') document.documentElement.lang = lang;
-  if (lang === 'ko') { dict = null; return lang; }
+  if (lang === 'ko' || !loadDict) { dict = null; return lang; }
   try {
-    const load = loaders[`./locales/${lang}.json`];
-    dict = load ? await load() : null;
+    dict = (await loadDict(lang)) || null;
   } catch {
     dict = null;
   }
@@ -52,4 +50,10 @@ export function setLang(code) {
   if (!LANG_CODES.includes(code) || code === lang) return;
   try { localStorage.setItem(STORE_KEY, code); } catch { /* 저장 못 해도 이번만 바꾼다 */ }
   location.reload();
+}
+
+// 자료 목록(JSON)의 항목에 든 언어별 값: item.i18n.en.name 처럼 두고, 없으면 원래 값
+export function pickLocalized(item, field) {
+  if (!item) return '';
+  return (item.i18n && item.i18n[lang] && item.i18n[lang][field]) || item[field] || '';
 }

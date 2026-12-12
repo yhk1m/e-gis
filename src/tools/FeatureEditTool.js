@@ -19,6 +19,7 @@ import { layerManager } from '../core/LayerManager.js';
 import { selectTool } from './SelectTool.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { showAlert } from '../utils/dialogs.js';
+import { t as tr } from '../i18n/index.js';
 import {
   mergeGeoJSON,
   mergedLayerName,
@@ -54,7 +55,7 @@ class FeatureEditTool {
   mergeSelected() {
     const selected = selectTool.getSelectedFeatures();
     if (selected.length < 2) {
-      showAlert('합칠 피처를 2개 이상 선택하세요.\n(선택 도구로 Shift+클릭 또는 드래그)');
+      showAlert(tr('합칠 피처를 2개 이상 선택하세요.\n(선택 도구로 Shift+클릭 또는 드래그)'));
       return;
     }
 
@@ -63,7 +64,7 @@ class FeatureEditTool {
     for (const f of selected) {
       const layerInfo = this.getLayerOfFeature(f);
       if (!layerInfo) {
-        showAlert('피처가 속한 레이어를 찾을 수 없습니다.');
+        showAlert(tr('피처가 속한 레이어를 찾을 수 없습니다.'));
         return;
       }
       if (!layers.includes(layerInfo)) layers.push(layerInfo);
@@ -74,11 +75,11 @@ class FeatureEditTool {
     // 타입 호환성 검사 (폴리곤끼리 또는 라인끼리)
     const family = this.geometryFamily(gjs[0]);
     if (family === 'point') {
-      showAlert('포인트는 합칠 수 없습니다. 폴리곤 또는 라인을 선택하세요.');
+      showAlert(tr('포인트는 합칠 수 없습니다. 폴리곤 또는 라인을 선택하세요.'));
       return;
     }
     if (!gjs.every((g) => this.geometryFamily(g) === family)) {
-      showAlert('같은 종류의 피처(폴리곤끼리 또는 라인끼리)만 합칠 수 있습니다.');
+      showAlert(tr('같은 종류의 피처(폴리곤끼리 또는 라인끼리)만 합칠 수 있습니다.'));
       return;
     }
 
@@ -92,7 +93,7 @@ class FeatureEditTool {
         this.addMergedLayer(layers, newFeature, selected.length);
       }
     } catch (e) {
-      showAlert('합치기 실패: ' + e.message);
+      showAlert(tr('합치기 실패: {msg}', { msg: e.message }));
     }
   }
 
@@ -116,7 +117,7 @@ class FeatureEditTool {
       removed: selected,
       created: newFeature
     });
-    this.status(`피처 ${selected.length}개를 1개로 합쳤습니다.`);
+    this.status(tr('피처 {n}개를 1개로 합쳤습니다.', { n: selected.length }));
   }
 
   /**
@@ -152,7 +153,7 @@ class FeatureEditTool {
     // 원본이 남아 있으므로 선택을 풀어 둔다 (합쳐진 것처럼 보이면 헷갈린다)
     if (selectTool.selectedFeatures) selectTool.selectedFeatures.clear();
 
-    this.status(`레이어 ${layers.length}개의 피처 ${featureCount}개를 합쳐 '${name}' 레이어를 만들었습니다.`);
+    this.status(tr("레이어 {layers}개의 피처 {n}개를 합쳐 '{name}' 레이어를 만들었습니다.", { layers: layers.length, n: featureCount, name }));
   }
 
   // ==================== 자르기 ====================
@@ -186,7 +187,7 @@ class FeatureEditTool {
     this.addSnap(map);
 
     this.isSplitActive = true;
-    this.status('자를 선을 그리세요. 꼭짓점·경계에 자석처럼 달라붙습니다. (더블클릭으로 완료)');
+    this.status(tr('자를 선을 그리세요. 꼭짓점·경계에 자석처럼 달라붙습니다. (더블클릭으로 완료)'));
     eventBus.emit(Events.TOOL_ACTIVATED, { tool: 'edit-split' });
   }
 
@@ -275,11 +276,11 @@ class FeatureEditTool {
     });
 
     if (splitCount === 0) {
-      this.status('자를 선이 어떤 피처와도 교차하지 않았습니다.');
+      this.status(tr('자를 선이 어떤 피처와도 교차하지 않았습니다.'));
     } else {
       if (selectTool.clearSelection) selectTool.clearSelection();
       eventBus.emit(Events.FEATURE_MODIFIED, {});
-      this.status(`${splitCount}개 피처를 분할했습니다.`);
+      this.status(tr('{n}개 피처를 분할했습니다.', { n: splitCount }));
     }
   }
 
@@ -339,7 +340,7 @@ class FeatureEditTool {
     if (!el) return;
     el.textContent = message;
     setTimeout(() => {
-      if (el.textContent === message) el.textContent = '피처를 클릭하여 선택하세요';
+      if (el.textContent === message) el.textContent = tr('피처를 클릭하여 선택하세요');
     }, 3000);
   }
 }

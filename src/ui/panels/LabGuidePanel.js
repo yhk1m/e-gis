@@ -9,27 +9,28 @@
  */
 import { EXPERIMENTS } from '../../labs/registry.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
+import { t as tr } from '../../i18n/index.js';
 
 const OVERVIEW_ID = '_overview';
 
 /** 「실험실이란?」 — 실험실 창 자체를 쓰는 법 */
 const OVERVIEW = {
-  name: '실험실이란?',
-  summary: '아직 검증 중인 기능을 먼저 써 보는 곳입니다.',
+  name: tr('실험실이란?'),
+  summary: tr('아직 검증 중인 기능을 먼저 써 보는 곳입니다.'),
   details: {
     intro: [
-      '실험실에는 정식 기능이 되기 전에 수업에서 먼저 써 보고 의견을 모으는 기능이 모여 있습니다. 스위치를 켜면 그 기능이 원래 있어야 할 자리(범례·툴바·메뉴)에 나타나고, 끄면 사라집니다.',
-      '왼쪽 목록에서 기능을 고르면 소개와 사용 방법을 볼 수 있습니다.'
+      tr('실험실에는 정식 기능이 되기 전에 수업에서 먼저 써 보고 의견을 모으는 기능이 모여 있습니다. 스위치를 켜면 그 기능이 원래 있어야 할 자리(범례·툴바·메뉴)에 나타나고, 끄면 사라집니다.'),
+      tr('왼쪽 목록에서 기능을 고르면 소개와 사용 방법을 볼 수 있습니다.')
     ],
     steps: [
-      '툴바 오른쪽의 플라스크 버튼을 눌러 실험실 창을 엽니다.',
-      '써 보고 싶은 기능의 스위치를 켭니다. 켜진 실험 수가 플라스크 버튼에 숫자로 표시됩니다.',
-      '켠 상태는 이 브라우저에 저장되어, 다음에 접속해도 그대로입니다.',
-      '학생들에게도 같은 기능을 켜 주고 싶다면 창 아래 「켜진 상태로 여는 링크」를 복사해 나눠 줍니다.'
+      tr('툴바 오른쪽의 플라스크 버튼을 눌러 실험실 창을 엽니다.'),
+      tr('써 보고 싶은 기능의 스위치를 켭니다. 켜진 실험 수가 플라스크 버튼에 숫자로 표시됩니다.'),
+      tr('켠 상태는 이 브라우저에 저장되어, 다음에 접속해도 그대로입니다.'),
+      tr('학생들에게도 같은 기능을 켜 주고 싶다면 창 아래 「켜진 상태로 여는 링크」를 복사해 나눠 줍니다.')
     ],
     notes: [
-      '주소 뒤에 ?lab=glass 처럼 붙여 열면 그 실험이 켜진 채로 열립니다. ?lab=all 은 전부 켜기, ?lab=none 은 전부 끄기입니다.',
-      '실험 기능은 예고 없이 바뀌거나 사라질 수 있습니다. 써 본 소감은 실험실 창 아래 「의견 보내기」로 알려 주세요.'
+      tr('주소 뒤에 ?lab=glass 처럼 붙여 열면 그 실험이 켜진 채로 열립니다. ?lab=all 은 전부 켜기, ?lab=none 은 전부 끄기입니다.'),
+      tr('실험 기능은 예고 없이 바뀌거나 사라질 수 있습니다. 써 본 소감은 실험실 창 아래 「의견 보내기」로 알려 주세요.')
     ]
   }
 };
@@ -41,11 +42,11 @@ export function guideBodyHtml(item) {
   const d = item.details || {};
   const intro = (d.intro || []).map((t) => `<p>${escapeHtml(t)}</p>`).join('');
   return `
-    <h3 class="labs-guide-title">${escapeHtml(item.name)}</h3>
+    <h3 class="labs-guide-title">${escapeHtml(item.label || item.name)}</h3>
     <p class="labs-guide-summary">${escapeHtml(item.summary || '')}</p>
-    ${intro ? `<h4>소개</h4>${intro}` : ''}
-    ${d.steps?.length ? `<h4>사용 방법</h4>${list(d.steps, 'ol')}` : ''}
-    ${d.notes?.length ? `<h4>알아 두기</h4>${list(d.notes, 'ul')}` : ''}`;
+    ${intro ? `<h4>${tr('소개')}</h4>${intro}` : ''}
+    ${d.steps?.length ? `<h4>${tr('사용 방법')}</h4>${list(d.steps, 'ol')}` : ''}
+    ${d.notes?.length ? `<h4>${tr('알아 두기')}</h4>${list(d.notes, 'ul')}` : ''}`;
 }
 
 export class LabGuidePanel {
@@ -73,13 +74,13 @@ export class LabGuidePanel {
     this.modal.innerHTML = `
       <div class="modal-content labs-guide-content" role="dialog" aria-labelledby="labs-guide-heading">
         <div class="modal-header">
-          <h3 id="labs-guide-heading">실험실 사용 안내</h3>
-          <button class="modal-close" id="labs-guide-close" aria-label="닫기">&times;</button>
+          <h3 id="labs-guide-heading">${tr('실험실 사용 안내')}</h3>
+          <button class="modal-close" id="labs-guide-close" aria-label="${tr('닫기')}">&times;</button>
         </div>
         <div class="labs-guide-layout">
-          <nav class="labs-guide-nav" aria-label="안내 목록">
+          <nav class="labs-guide-nav" aria-label="${tr('안내 목록')}">
             ${this.items().map((i) => `
-              <button type="button" class="labs-guide-tab" data-id="${escapeHtml(i.id)}">${escapeHtml(i.name)}</button>`).join('')}
+              <button type="button" class="labs-guide-tab" data-id="${escapeHtml(i.id)}">${escapeHtml(i.label || i.name)}</button>`).join('')}
           </nav>
           <article class="labs-guide-body" tabindex="-1"></article>
         </div>

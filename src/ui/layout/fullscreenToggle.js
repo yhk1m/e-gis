@@ -5,6 +5,8 @@
  * 옛 iPad Safari(16.4 전)는 webkit 접두사만 있어 둘 다 본다.
  * 아이콘 모양은 CSS 가 .is-fullscreen 으로 바꾼다.
  */
+import { t } from '../../i18n/index.js';
+
 export function fullscreenApi(doc = document) {
   const el = doc.documentElement || {};
   if (doc.fullscreenEnabled && el.requestFullscreen) {
@@ -38,7 +40,7 @@ export function initFullscreenToggle(root = document, doc = document) {
     const on = api.isActive();
     btn.classList.toggle('is-fullscreen', on);
     btn.setAttribute('aria-pressed', String(on));
-    btn.title = on ? '전체화면 끝내기' : '전체화면';
+    btn.title = on ? t('전체화면 끝내기') : t('전체화면');
   };
 
   btn.hidden = false;

@@ -7,6 +7,7 @@
  */
 
 import * as turf from '@turf/turf';
+import { t } from '../i18n/index.js';
 
 /**
  * 여러 피처의 속성을 하나로 합친다.
@@ -73,7 +74,7 @@ export function mergeAttributes(propsArray) {
  */
 export function mergeGeoJSON(features) {
   if (!features || features.length < 2) {
-    throw new Error('합칠 피처가 2개 이상 필요합니다.');
+    throw new Error(t('합칠 피처가 2개 이상 필요합니다.'));
   }
 
   const props = mergeAttributes(features.map((f) => f.properties || {}));
@@ -83,7 +84,7 @@ export function mergeGeoJSON(features) {
     let merged = features[0];
     for (let i = 1; i < features.length; i++) {
       merged = turf.union(turf.featureCollection([merged, features[i]]));
-      if (!merged) throw new Error('폴리곤 합치기에 실패했습니다.');
+      if (!merged) throw new Error(t('폴리곤 합치기에 실패했습니다.'));
     }
     return turf.feature(merged.geometry, props);
   }
@@ -98,7 +99,7 @@ export function mergeGeoJSON(features) {
     return turf.multiLineString(coords, props);
   }
 
-  throw new Error('합치기는 폴리곤 또는 라인 피처만 지원합니다.');
+  throw new Error(t('합치기는 폴리곤 또는 라인 피처만 지원합니다.'));
 }
 
 /**
@@ -160,10 +161,10 @@ export function mergedLayerName(layerNames) {
   const names = (layerNames || [])
     .map((n) => (n === null || n === undefined ? '' : String(n).trim()))
     .filter((n) => n !== '');
-  if (names.length === 0) return '병합';
-  if (names.length === 1) return `${names[0]} 병합`;
-  if (names.length === 2) return `${names[0]} + ${names[1]} 병합`;
-  return `${names[0]} 외 ${names.length - 1}개 병합`;
+  if (names.length === 0) return t('병합');
+  if (names.length === 1) return t('{name} 병합', { name: names[0] });
+  if (names.length === 2) return t('{a} + {b} 병합', { a: names[0], b: names[1] });
+  return t('{name} 외 {n}개 병합', { name: names[0], n: names.length - 1 });
 }
 
 // ==================== 내부 헬퍼 ====================

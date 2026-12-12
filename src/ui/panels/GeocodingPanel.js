@@ -9,6 +9,7 @@
  * 설계: docs/superpowers/specs/2026-09-14-geocoding-button-design.md
  */
 import { builtinDataDialog } from '../dialogs/BuiltinDataDialog.js';
+import { t } from '../../i18n/index.js';
 
 /** 선생님이 배포한 지오코딩 시트 (링크가 있는 모든 사용자: 뷰어) */
 export const GEOCODING_SHEET_ID = '1nW24wsVc_6RKL-rBxlUb5iS24MebZaQtAj4qYdlPmgw';
@@ -43,21 +44,21 @@ class GeocodingPanel {
           <button class="modal-close" id="geocoding-close">&times;</button>
         </div>
         <div class="modal-body">
-          <p class="geocoding-intro">주소나 장소명 목록을 위도·경도로 바꿔 지도에 올리는 순서입니다.</p>
+          <p class="geocoding-intro">${t('주소나 장소명 목록을 위도·경도로 바꿔 지도에 올리는 순서입니다.')}</p>
           <ol class="geocoding-steps">
             <li>
-              <div class="geocoding-step-title">지오코딩 시트 사본 만들기</div>
-              <p>구글 계정으로 로그인한 뒤 "사본 만들기"를 누르면 내 드라이브에 복사됩니다.</p>
-              <button type="button" class="btn btn-primary btn-sm" id="geocoding-copy">사본 만들기 ${EXTERNAL_ICON}</button>
+              <div class="geocoding-step-title">${t('지오코딩 시트 사본 만들기')}</div>
+              <p>${t('구글 계정으로 로그인한 뒤 "사본 만들기"를 누르면 내 드라이브에 복사됩니다.')}</p>
+              <button type="button" class="btn btn-primary btn-sm" id="geocoding-copy">${t('사본 만들기')} ${EXTERNAL_ICON}</button>
             </li>
             <li>
-              <div class="geocoding-step-title">주소 넣고 좌표 채우기</div>
-              <p><code>template</code> 시트 B열에 주소나 장소명을 넣고, C열에 <code>=GEOCODE(B2)</code>를 입력하면 위도·경도가 자동으로 채워집니다. 자세한 사용법은 시트 첫 장의 설명서를 보세요.</p>
+              <div class="geocoding-step-title">${t('주소 넣고 좌표 채우기')}</div>
+              <p>${t('{sheet} 시트 B열에 주소나 장소명을 넣고, C열에 {formula}를 입력하면 위도·경도가 자동으로 채워집니다. 자세한 사용법은 시트 첫 장의 설명서를 보세요.', { sheet: '<code>template</code>', formula: '<code>=GEOCODE(B2)</code>' })}</p>
             </li>
             <li>
-              <div class="geocoding-step-title">e-GIS로 가져오기</div>
-              <p>완성된 시트를 "링크가 있는 모든 사용자"로 공유한 뒤 시트 주소를 붙여 넣으면 포인트 레이어가 됩니다.</p>
-              <button type="button" class="btn btn-outline btn-sm" id="geocoding-import">구글 시트 불러오기</button>
+              <div class="geocoding-step-title">${t('e-GIS로 가져오기')}</div>
+              <p>${t('완성된 시트를 "링크가 있는 모든 사용자"로 공유한 뒤 시트 주소를 붙여 넣으면 포인트 레이어가 됩니다.')}</p>
+              <button type="button" class="btn btn-outline btn-sm" id="geocoding-import">${t('구글 시트 불러오기')}</button>
             </li>
           </ol>
         </div>

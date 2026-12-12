@@ -7,6 +7,7 @@ import { rasterAnalysisTool } from '../../tools/RasterAnalysisTool.js';
 import { layerManager } from '../../core/LayerManager.js';
 import { buildLayerOptions, resolveInitialLayerId } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class RasterAnalysisPanel {
   constructor() {
@@ -63,7 +64,7 @@ class RasterAnalysisPanel {
     const demLayers = rasterAnalysisTool.getDEMLayers();
 
     if (demLayers.length === 0) {
-      showAlert('DEM 레이어가 없습니다. GeoTIFF 파일을 먼저 불러와주세요.');
+      showAlert(t('DEM 레이어가 없습니다. GeoTIFF 파일을 먼저 불러와주세요.'));
       return;
     }
 
@@ -81,33 +82,33 @@ class RasterAnalysisPanel {
   getModalHTML(demLayers) {
     // 선택 중인 레이어가 DEM이면 미리 골라 준다.
     const selectedId = resolveInitialLayerId(demLayers, layerManager.getSelectedLayerId());
-    const layerOptions = buildLayerOptions(demLayers, { selectedId, placeholder: '-- DEM 레이어 선택 --' });
+    const layerOptions = buildLayerOptions(demLayers, { selectedId, placeholder: t('-- DEM 레이어 선택 --') });
 
     let title, bodyHTML;
 
     switch (this.currentAnalysis) {
       case 'terrain':
-        title = '해발고도 (지형음영)';
+        title = t('해발고도 (지형음영)');
         bodyHTML = this.getTerrainHTML(layerOptions);
         break;
       case 'filter':
-        title = '래스터 계산기 (값 필터)';
+        title = t('래스터 계산기 (값 필터)');
         bodyHTML = this.getRasterFilterHTML(layerOptions);
         break;
       case 'slope':
-        title = '경사도 (Slope)';
+        title = t('경사도 (Slope)');
         bodyHTML = this.getSlopeHTML(layerOptions);
         break;
       case 'aspect':
-        title = '경사방향 (Aspect)';
+        title = t('경사방향 (Aspect)');
         bodyHTML = this.getAspectHTML(layerOptions);
         break;
       case 'contour':
-        title = '등고선 생성';
+        title = t('등고선 생성');
         bodyHTML = this.getContourHTML(layerOptions);
         break;
       default:
-        title = '래스터 분석';
+        title = t('래스터 분석');
         bodyHTML = '';
     }
 
@@ -121,8 +122,8 @@ class RasterAnalysisPanel {
           ${bodyHTML}
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" id="raster-cancel">취소</button>
-          <button class="btn btn-primary" id="raster-apply">분석 실행</button>
+          <button class="btn btn-secondary" id="raster-cancel">${t('취소')}</button>
+          <button class="btn btn-primary" id="raster-apply">${t('분석 실행')}</button>
         </div>
       </div>
     `;
@@ -134,33 +135,33 @@ class RasterAnalysisPanel {
   getTerrainHTML(layerOptions) {
     return `
       <div class="analysis-description">
-        <p>해발고도를 색으로(저지대 녹색 → 고지대 갈색·흰색), 지형 입체감을 음영으로 함께 표현합니다. 범례에는 실제 고도값(m)이 표시됩니다.</p>
+        <p>${t('해발고도를 색으로(저지대 녹색 → 고지대 갈색·흰색), 지형 입체감을 음영으로 함께 표현합니다. 범례에는 실제 고도값(m)이 표시됩니다.')}</p>
       </div>
       <div class="form-group">
-        <label for="raster-layer">입력 DEM 레이어</label>
+        <label for="raster-layer">${t('입력 DEM 레이어')}</label>
         <select id="raster-layer">${layerOptions}</select>
       </div>
       <div class="form-group">
         <label for="hillshade-azimuth">
-          광원 방위각 (Azimuth): <span id="azimuth-value">315</span>°
+          ${t('광원 방위각 (Azimuth):')} <span id="azimuth-value">315</span>°
         </label>
         <input type="range" id="hillshade-azimuth" min="0" max="360" value="315" step="1">
         <div class="range-labels">
-          <span>북(0°)</span>
-          <span>동(90°)</span>
-          <span>남(180°)</span>
-          <span>서(270°)</span>
+          <span>${t('북(0°)')}</span>
+          <span>${t('동(90°)')}</span>
+          <span>${t('남(180°)')}</span>
+          <span>${t('서(270°)')}</span>
         </div>
       </div>
       <div class="form-group">
         <label for="hillshade-altitude">
-          광원 고도각 (Altitude): <span id="altitude-value">45</span>°
+          ${t('광원 고도각 (Altitude):')} <span id="altitude-value">45</span>°
         </label>
         <input type="range" id="hillshade-altitude" min="0" max="90" value="45" step="1">
       </div>
       <div class="form-group">
         <label for="hillshade-zfactor">
-          Z 인자 (음영 과장): <span id="zfactor-value">1</span>
+          ${t('Z 인자 (음영 과장):')} <span id="zfactor-value">1</span>
         </label>
         <input type="range" id="hillshade-zfactor" min="0.1" max="10" value="1" step="0.1">
       </div>
@@ -173,32 +174,32 @@ class RasterAnalysisPanel {
   getRasterFilterHTML(layerOptions) {
     return `
       <div class="analysis-description">
-        <p>선택한 기준이 지정 범위에 드는 셀만 색칠해 표시합니다. (예: 해발 500~1000m, 향 북~동)</p>
+        <p>${t('선택한 기준이 지정 범위에 드는 셀만 색칠해 표시합니다. (예: 해발 500~1000m, 향 북~동)')}</p>
       </div>
       <div class="form-group">
-        <label for="raster-layer">입력 DEM 레이어</label>
+        <label for="raster-layer">${t('입력 DEM 레이어')}</label>
         <select id="raster-layer">${layerOptions}</select>
       </div>
       <div class="form-group">
-        <label for="filter-metric">기준</label>
+        <label for="filter-metric">${t('기준')}</label>
         <select id="filter-metric">
-          <option value="elevation">해발고도 (m)</option>
-          <option value="slope">경사도 (°)</option>
-          <option value="aspect">경사방향/향 (°)</option>
+          <option value="elevation">${t('해발고도 (m)')}</option>
+          <option value="slope">${t('경사도 (°)')}</option>
+          <option value="aspect">${t('경사방향/향 (°)')}</option>
         </select>
       </div>
       <div class="form-group">
-        <label>값 범위</label>
+        <label>${t('값 범위')}</label>
         <div class="filter-range-inputs">
-          <input type="number" id="filter-min" placeholder="최소" step="any">
+          <input type="number" id="filter-min" placeholder="${t('최소')}" step="any">
           <span>~</span>
-          <input type="number" id="filter-max" placeholder="최대" step="any">
+          <input type="number" id="filter-max" placeholder="${t('최대')}" step="any">
           <span id="filter-unit">m</span>
         </div>
-        <div class="filter-hint">비워두면 제한 없음. 향은 0(북)~360이며, 최소&gt;최대로 두면 북향(예: 315~45)처럼 0°를 가로질러 선택됩니다.</div>
+        <div class="filter-hint">${t('비워두면 제한 없음. 향은 0(북)~360이며, 최소&gt;최대로 두면 북향(예: 315~45)처럼 0°를 가로질러 선택됩니다.')}</div>
       </div>
       <div class="form-group">
-        <label for="filter-color">표시 색상</label>
+        <label for="filter-color">${t('표시 색상')}</label>
         <input type="color" id="filter-color" value="#e3170a">
       </div>
     `;
@@ -210,31 +211,31 @@ class RasterAnalysisPanel {
   getSlopeHTML(layerOptions) {
     return `
       <div class="analysis-description">
-        <p>지형의 경사도를 계산합니다. 완만한 지역은 녹색, 급경사는 빨간색으로 표시됩니다.</p>
+        <p>${t('지형의 경사도를 계산합니다. 완만한 지역은 녹색, 급경사는 빨간색으로 표시됩니다.')}</p>
       </div>
       <div class="form-group">
-        <label for="raster-layer">입력 DEM 레이어</label>
+        <label for="raster-layer">${t('입력 DEM 레이어')}</label>
         <select id="raster-layer">${layerOptions}</select>
       </div>
       <div class="form-group">
-        <label for="slope-unit">경사 단위</label>
+        <label for="slope-unit">${t('경사 단위')}</label>
         <select id="slope-unit">
-          <option value="degree" selected>도 (Degrees)</option>
-          <option value="percent">퍼센트 (%)</option>
+          <option value="degree" selected>${t('도 (Degrees)')}</option>
+          <option value="percent">${t('퍼센트 (%)')}</option>
         </select>
       </div>
       <div class="form-group">
         <label for="slope-zfactor">
-          Z 인자: <span id="zfactor-value">1</span>
+          ${t('Z 인자:')} <span id="zfactor-value">1</span>
         </label>
         <input type="range" id="slope-zfactor" min="0.1" max="10" value="1" step="0.1">
       </div>
       <div class="slope-legend">
-        <div class="legend-title">범례</div>
+        <div class="legend-title">${t('범례')}</div>
         <div class="legend-gradient slope-gradient"></div>
         <div class="legend-labels">
-          <span>완만</span>
-          <span>급경사</span>
+          <span>${t('완만')}</span>
+          <span>${t('급경사')}</span>
         </div>
       </div>
     `;
@@ -246,14 +247,14 @@ class RasterAnalysisPanel {
   getAspectHTML(layerOptions) {
     return `
       <div class="analysis-description">
-        <p>지형이 향하는 방향(경사방향)을 계산합니다. 북=0°, 동=90°, 남=180°, 서=270°</p>
+        <p>${t('지형이 향하는 방향(경사방향)을 계산합니다. 북=0°, 동=90°, 남=180°, 서=270°')}</p>
       </div>
       <div class="form-group">
-        <label for="raster-layer">입력 DEM 레이어</label>
+        <label for="raster-layer">${t('입력 DEM 레이어')}</label>
         <select id="raster-layer">${layerOptions}</select>
       </div>
       <div class="aspect-legend">
-        <div class="legend-title">방향별 색상</div>
+        <div class="legend-title">${t('방향별 색상')}</div>
         <div class="aspect-compass">
           <div class="compass-n">N</div>
           <div class="compass-e">E</div>
@@ -271,14 +272,14 @@ class RasterAnalysisPanel {
   getContourHTML(layerOptions) {
     return `
       <div class="analysis-description">
-        <p>DEM에서 등고선을 생성합니다. 5배 간격마다 굵은 주곡선이 표시됩니다.</p>
+        <p>${t('DEM에서 등고선을 생성합니다. 5배 간격마다 굵은 주곡선이 표시됩니다.')}</p>
       </div>
       <div class="form-group">
-        <label for="raster-layer">입력 DEM 레이어</label>
+        <label for="raster-layer">${t('입력 DEM 레이어')}</label>
         <select id="raster-layer">${layerOptions}</select>
       </div>
       <div class="form-group">
-        <label for="contour-interval">등고선 간격 (미터)</label>
+        <label for="contour-interval">${t('등고선 간격 (미터)')}</label>
         <select id="contour-interval">
           <option value="10">10m</option>
           <option value="20">20m</option>
@@ -290,9 +291,9 @@ class RasterAnalysisPanel {
       </div>
       <div class="contour-preview">
         <div class="contour-line major"></div>
-        <span>주곡선 (5배 간격)</span>
+        <span>${t('주곡선 (5배 간격)')}</span>
         <div class="contour-line minor"></div>
-        <span>계곡선 (기본 간격)</span>
+        <span>${t('계곡선 (기본 간격)')}</span>
       </div>
     `;
   }
@@ -351,12 +352,12 @@ class RasterAnalysisPanel {
     const applyBtn = document.getElementById('raster-apply');
 
     if (!layerId) {
-      showAlert('먼저 DEM 레이어를 선택해주세요.');
+      showAlert(t('먼저 DEM 레이어를 선택해주세요.'));
       return;
     }
 
     applyBtn.disabled = true;
-    applyBtn.textContent = '분석 중...';
+    applyBtn.textContent = t('분석 중...');
 
     try {
       let resultLayerId;
@@ -377,7 +378,7 @@ class RasterAnalysisPanel {
           const fmax = maxRaw === '' ? null : parseFloat(maxRaw);
           const fcolor = document.getElementById('filter-color').value;
           if (fmin === null && fmax === null) {
-            throw new Error('최소 또는 최대값을 하나 이상 입력하세요.');
+            throw new Error(t('최소 또는 최대값을 하나 이상 입력하세요.'));
           }
           resultLayerId = rasterAnalysisTool.createRasterFilter(layerId, { metric, min: fmin, max: fmax, color: fcolor });
           break;
@@ -398,13 +399,13 @@ class RasterAnalysisPanel {
           break;
       }
 
-      showAlert('분석 완료! 새 레이어가 생성되었습니다.');
+      showAlert(t('분석 완료! 새 레이어가 생성되었습니다.'));
       this.close();
     } catch (error) {
       console.error('분석 실패:', error);
-      showAlert('분석 실패: ' + error.message);
+      showAlert(t('분석 실패: {msg}', { msg: error.message }));
       applyBtn.disabled = false;
-      applyBtn.textContent = '분석 실행';
+      applyBtn.textContent = t('분석 실행');
     }
   }
 

@@ -12,6 +12,7 @@ import { mapManager } from '../core/MapManager.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { syncLegendVisibility } from './legendVisibility.js';
 import { makeDraggable } from '../utils/DraggableElement.js';
+import { t } from '../i18n/index.js';
 
 class HeatmapTool {
   constructor() {
@@ -68,19 +69,19 @@ class HeatmapTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     // 포인트 레이어만 지원
     if (layerInfo.geometryType !== 'Point' && layerInfo.geometryType !== 'MultiPoint') {
-      throw new Error('히트맵은 포인트 레이어에서만 생성할 수 있습니다.');
+      throw new Error(t('히트맵은 포인트 레이어에서만 생성할 수 있습니다.'));
     }
 
     const source = layerInfo.olLayer.getSource();
     const features = source.getFeatures();
 
     if (features.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     // 새로운 VectorSource 생성 (원본 복사)
@@ -260,11 +261,11 @@ class HeatmapTool {
     const gradientCSS = `linear-gradient(to right, ${gradient.join(', ')})`;
 
     legendEl.innerHTML = `
-      <div class="heatmap-legend-title">${escapeHtml(layerName)} 히트맵</div>
+      <div class="heatmap-legend-title">${escapeHtml(t('{name} 히트맵', { name: layerName }))}</div>
       <div class="heatmap-legend-bar" style="background: ${gradientCSS}"></div>
       <div class="heatmap-legend-labels">
-        <span>낮음</span>
-        <span>높음</span>
+        <span>${t('낮음')}</span>
+        <span>${t('높음')}</span>
       </div>
     `;
 
@@ -344,23 +345,23 @@ class HeatmapTool {
   getGradients() {
     return [
       {
-        name: '기본 (파랑-빨강)',
+        name: t('기본 (파랑-빨강)'),
         value: ['#00f', '#0ff', '#0f0', '#ff0', '#f00']
       },
       {
-        name: '열화상',
+        name: t('열화상'),
         value: ['#000', '#800080', '#ff0000', '#ffff00', '#ffffff']
       },
       {
-        name: '초록색 계열',
+        name: t('초록색 계열'),
         value: ['#ffffcc', '#c2e699', '#78c679', '#31a354', '#006837']
       },
       {
-        name: '파랑색 계열',
+        name: t('파랑색 계열'),
         value: ['#f7fbff', '#deebf7', '#c6dbef', '#6baed6', '#2171b5']
       },
       {
-        name: '단색 (빨강)',
+        name: t('단색 (빨강)'),
         value: ['rgba(255,0,0,0)', 'rgba(255,0,0,0.5)', 'rgba(255,0,0,1)']
       }
     ];

@@ -12,6 +12,7 @@ import { eventBus, Events } from '../utils/EventBus.js';
 import { mapManager } from './MapManager.js';
 import { strokeWidthOf, makeStroke } from '../utils/strokeStyle.js';
 import { cloneChoroplethConfig } from '../tools/choroplethConfigSerial.js';
+import { t } from '../i18n/index.js';
 
 /**
  * 레이어별 스타일 메타데이터 필드.
@@ -74,14 +75,14 @@ const AUTO_COLOR_SEQUENCE = [
 
 /** 스타일 편집에서 고르는 기본 8색 */
 const SWATCH_PALETTE = [
-  { color: '#ffffff', name: '흰색' },
-  { color: '#808080', name: '회색' },
-  { color: '#000000', name: '검은색' },
-  { color: '#e53935', name: '빨강' },
-  { color: '#fb8c00', name: '주황' },
-  { color: '#fdd835', name: '노랑' },
-  { color: '#43a047', name: '초록' },
-  { color: '#1e88e5', name: '파랑' }
+  { color: '#ffffff', name: t('흰색') },
+  { color: '#808080', name: t('회색') },
+  { color: '#000000', name: t('검은색') },
+  { color: '#e53935', name: t('빨강') },
+  { color: '#fb8c00', name: t('주황') },
+  { color: '#fdd835', name: t('노랑') },
+  { color: '#43a047', name: t('초록') },
+  { color: '#1e88e5', name: t('파랑') }
 ];
 
 /**
@@ -200,7 +201,7 @@ class LayerManager {
   }
 
   addLayer(options) {
-    const name = options.name || "새 레이어";
+    const name = options.name || t('새 레이어');
     const type = options.type || "vector";
     const source = options.source || null;
     const features = options.features || [];
@@ -568,8 +569,8 @@ class LayerManager {
   /** '이름 (사본)', '이름 (사본 2)' … 기존 이름과 겹치지 않는 복사본 이름. */
   duplicateName(name) {
     const names = new Set(this.getAllLayers().map((l) => l.name));
-    let candidate = `${name} (사본)`;
-    for (let n = 2; names.has(candidate); n++) candidate = `${name} (사본 ${n})`;
+    let candidate = t('{name} (사본)', { name });
+    for (let n = 2; names.has(candidate); n++) candidate = t('{name} (사본 {n})', { name, n });
     return candidate;
   }
 

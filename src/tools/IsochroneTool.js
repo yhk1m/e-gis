@@ -16,6 +16,7 @@ import { layerManager } from '../core/LayerManager.js';
 import { buildIsochroneGeoJSON, toLocalProfile } from '../core/localRouting.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { sampleColorRamp, hexToRgba } from '../utils/colorRamp.js';
+import { t } from '../i18n/index.js';
 
 // 등시선 색 램프 — 짧은 구간(안쪽, 빨강)에서 긴 구간(바깥, 초록)으로.
 // 칸 수는 6이지만 구간을 몇 개 넣든 sampleColorRamp가 사이를 보간해 채운다.
@@ -31,9 +32,9 @@ const ISOCHRONE_RAMP = [
 
 // 이동 수단
 const TRAVEL_PROFILES = {
-  'driving-car': '자동차',
-  'cycling-regular': '자전거',
-  'foot-walking': '도보'
+  'driving-car': t('자동차'),
+  'cycling-regular': t('자전거'),
+  'foot-walking': t('도보')
 };
 
 class IsochroneTool {
@@ -219,7 +220,7 @@ class IsochroneTool {
     // ── 내장 도로망 ──────────────────────────────────────────
     if (engine === 'local') {
       if (rangeType !== 'time') {
-        throw new Error('내장 도로망은 시간 기준만 지원합니다. 거리 기준은 OpenRouteService를 선택해주세요.');
+        throw new Error(t('내장 도로망은 시간 기준만 지원합니다. 거리 기준은 OpenRouteService를 선택해주세요.'));
       }
       // points가 오면 여러 출발점을 한 번에 계산해 합친다
       const origins = (options.points && options.points.length) ? options.points : lonLat;
@@ -238,7 +239,7 @@ class IsochroneTool {
       // 레이어 이름에 쓸 표시 — 이동 수단과 시속을 그대로 보여 준다 (예: "도보 4km/h")
       const originCount = Array.isArray(options.points) ? options.points.length : 1;
       const multiLabel = originCount > 1
-        ? ` ${originCount}지점${options.merge === false ? ' 개별' : ''}`
+        ? ` ${t('{n}지점', { n: originCount })}${options.merge === false ? ` ${t('개별')}` : ''}`
         : '';
       const label = (options.localLabel
         || (options.speedKmh > 0 ? `${options.speedKmh}km/h` : profile)) + multiLabel;
@@ -246,7 +247,7 @@ class IsochroneTool {
     }
 
     if (!this.apiKey) {
-      throw new Error('OpenRouteService API 키가 설정되지 않았습니다.');
+      throw new Error(t('OpenRouteService API 키가 설정되지 않았습니다.'));
     }
 
     // 시간을 초로 변환 (API는 초 단위)
@@ -272,7 +273,7 @@ class IsochroneTool {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error?.message || `API 오류: ${response.status}`);
+        throw new Error(errorData.error?.message || t('API 오류: {status}', { status: response.status }));
       }
 
       const data = await response.json();
@@ -304,7 +305,7 @@ class IsochroneTool {
     features.reverse();
 
     const profileName = TRAVEL_PROFILES[profile] || profile;
-    const unit = rangeType === 'time' ? '분' : 'km';
+    const unit = rangeType === 'time' ? t('분') : 'km';
     let fullExtent = null;
 
     // 구간 수만큼 램프에서 뽑는다 — 짧은 구간이 0번, 긴 구간이 마지막
@@ -340,7 +341,7 @@ class IsochroneTool {
       // LayerManager에 등록 (스타일은 LayerManager가 관리)
       // 색상 정보를 hex로 변환하여 전달
       const fillColorHex = colors[intervalIndex];
-      const layerName = this.uniqueLayerName(`등시선 ${profileName} ${interval}${unit}`);
+      const layerName = this.uniqueLayerName(t('등시선 {profile} {interval}{unit}', { profile: profileName, interval, unit }));
       const layerId = layerManager.addLayer({
         name: layerName,
         type: 'vector',
@@ -425,9 +426,9 @@ class IsochroneTool {
     legendEl.id = 'isochrone-legend';
 
     const profileName = TRAVEL_PROFILES[profile] || profile;
-    const unit = rangeType === 'time' ? '분' : 'km';
+    const unit = rangeType === 'time' ? t('분') : 'km';
 
-    let legendHTML = `<div class="isochrone-legend-title">${profileName} 등시선</div>`;
+    let legendHTML = `<div class="isochrone-legend-title">${t('{profile} 등시선', { profile: profileName })}</div>`;
     legendHTML += '<div class="isochrone-legend-items">';
 
     // 지도와 같은 색을 써야 한다 — 뽑는 방식이 어긋나면 범례가 거짓말을 한다
@@ -435,12 +436,12 @@ class IsochroneTool {
 
     intervals.forEach((interval, i) => {
       const fillColor = hexToRgba(colors[i], 0.6);
-      const label = rangeType === 'time' ? `${interval}분` : `${interval}km`;
+      const label = rangeType === 'time' ? t('{n}분', { n: interval }) : `${interval}km`;
 
       legendHTML += `
         <div class="isochrone-legend-item">
           <span class="isochrone-legend-color" style="background:${fillColor}"></span>
-          <span class="isochrone-legend-label">${label} 이내</span>
+          <span class="isochrone-legend-label">${t('{label} 이내', { label })}</span>
         </div>`;
     });
 
@@ -518,9 +519,9 @@ class IsochroneTool {
   /**
    * 레이어로 저장 (이미 자동으로 레이어 추가됨)
    */
-  saveAsLayer(name = '등시선 분석 결과') {
+  saveAsLayer(name = t('등시선 분석 결과')) {
     if (this.isochroneLayerIds.length === 0) {
-      throw new Error('저장할 등시선 결과가 없습니다.');
+      throw new Error(t('저장할 등시선 결과가 없습니다.'));
     }
 
     // 이미 LayerManager에 등록되어 있으므로 ID들 반환

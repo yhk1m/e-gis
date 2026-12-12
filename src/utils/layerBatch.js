@@ -7,6 +7,7 @@
  */
 
 import { showAlert } from './dialogs.js';
+import { t } from '../i18n/index.js';
 
 /**
  * @param {string[]} layerIds
@@ -33,7 +34,7 @@ export async function runForEachLayer(layerIds, fn, { getName = (id) => id } = {
 export function batchFailureMessage(result, label) {
   if (!result || !result.failed || result.failed.length === 0) return '';
   const lines = result.failed.map(f => `${f.name}: ${f.error}`);
-  return `${label}에 실패한 레이어 ${result.failed.length}개\n\n${lines.join('\n')}`;
+  return t('{label}에 실패한 레이어 {n}개', { label, n: result.failed.length }) + `\n\n${lines.join('\n')}`;
 }
 
 /** 상태 표시줄에 3초 동안 글을 띄운다 (main.js 의 showStatusMessage 와 같은 동작) */
@@ -41,7 +42,7 @@ export function showStatus(message) {
   const el = typeof document !== 'undefined' ? document.getElementById('status-message') : null;
   if (!el) return false;
   el.textContent = message;
-  setTimeout(() => { if (el.textContent === message) el.textContent = '준비'; }, 3000);
+  setTimeout(() => { if (el.textContent === message) el.textContent = t('준비'); }, 3000);
   return true;
 }
 
@@ -51,7 +52,7 @@ export function showStatus(message) {
  */
 export async function reportBatch(result, label) {
   const okCount = result.done.length;
-  const summary = `${okCount}개 레이어에 적용`;
+  const summary = t('{n}개 레이어에 적용', { n: okCount });
   const shown = okCount > 0 && showStatus(summary);
   const failText = batchFailureMessage(result, label);
   if (failText) {

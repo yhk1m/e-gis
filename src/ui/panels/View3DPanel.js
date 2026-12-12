@@ -9,6 +9,7 @@
 import { FLAT, ALL } from '../../view3d/terrainSource.js';
 import { isStaleModuleError } from '../../view3d/staleModule.js';
 import { showConfirm } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 export class View3DPanel {
   constructor({ mapManager, layerManager, onMessage, beforeEnter }) {
@@ -34,7 +35,7 @@ export class View3DPanel {
 
     if (!supportsWebGL()) {
       this.toggleButton.disabled = true;
-      this.toggleButton.title = '이 브라우저에서는 3D를 쓸 수 없습니다 (WebGL 미지원)';
+      this.toggleButton.title = t('이 브라우저에서는 3D를 쓸 수 없습니다 (WebGL 미지원)');
       return;
     }
 
@@ -66,7 +67,7 @@ export class View3DPanel {
       this.compass.hidden = true;
       this.toggleButton.classList.remove('active');
       this.toggleButton.setAttribute('aria-pressed', 'false');
-      this.toggleButton.title = '3D로 보기';
+      this.toggleButton.title = t('3D로 보기');
       return;
     }
 
@@ -92,10 +93,10 @@ export class View3DPanel {
       this.compass.hidden = false;
       this.toggleButton.classList.add('active');
       this.toggleButton.setAttribute('aria-pressed', 'true');
-      this.toggleButton.title = '2D로 돌아가기';
+      this.toggleButton.title = t('2D로 돌아가기');
 
       if (!this.controller.findDems().length) {
-        this.onMessage('DEM(수치표고모델) 레이어가 없어 평평한 바닥에 지도를 얹었습니다.');
+        this.onMessage(t('DEM(수치표고모델) 레이어가 없어 평평한 바닥에 지도를 얹었습니다.'));
       }
     } catch (error) {
       console.error('3D 보기를 열지 못했습니다', error);
@@ -104,12 +105,12 @@ export class View3DPanel {
       // 탭을 열어 둔 사이에 새 버전이 배포되면 옛 청크를 부르다 실패한다.
       // 코드 잘못이 아니라 새로고침이 필요한 상황이라 따로 안내한다.
       if (isStaleModuleError(error)) {
-        this.onMessage('새 버전이 배포되어 3D 모듈을 불러오지 못했습니다. 새로고침이 필요합니다.');
-        if (await showConfirm('새 버전이 배포되었습니다. 지금 새로고침할까요?', { okText: '새로고침' })) {
+        this.onMessage(t('새 버전이 배포되어 3D 모듈을 불러오지 못했습니다. 새로고침이 필요합니다.'));
+        if (await showConfirm(t('새 버전이 배포되었습니다. 지금 새로고침할까요?'), { okText: t('새로고침') })) {
           window.location.reload();
         }
       } else {
-        this.onMessage('3D 보기를 열지 못했습니다.');
+        this.onMessage(t('3D 보기를 열지 못했습니다.'));
       }
     } finally {
       this.toggleButton.disabled = false;
@@ -151,8 +152,8 @@ export class View3DPanel {
   fillBasemapOptions() {
     const catalog = this.mapManager.getAvailableBasemaps();
     const groups = [
-      { id: 'korea', label: '한국 (VWorld)' },
-      { id: 'world', label: '세계' }
+      { id: 'korea', label: t('한국 (VWorld)') },
+      { id: 'world', label: t('세계') }
     ];
     const optgroups = groups.map((g) => {
       const items = catalog.filter((b) => b.group === g.id);
@@ -172,10 +173,10 @@ export class View3DPanel {
     );
     // 기본은 전체 — 시군구처럼 나뉜 DEM을 여러 장 불러오면 하나로 이어 붙는다
     const allOption = sources.length > 1
-      ? `<option value="${ALL}">전체 (${sources.length}개 이어 붙이기)</option>`
-      : `<option value="${ALL}">전체</option>`;
+      ? `<option value="${ALL}">${t('전체 ({n}개 이어 붙이기)', { n: sources.length })}</option>`
+      : `<option value="${ALL}">${t('전체')}</option>`;
     this.terrainSelect.innerHTML =
-      `${allOption}<option value="${FLAT}">평면 (고도 없음)</option>${options.join('')}`;
+      `${allOption}<option value="${FLAT}">${t('평면 (고도 없음)')}</option>${options.join('')}`;
 
     // 고른 값이 아직 살아 있으면 지킨다. 없으면 자동으로 고른 DEM을 보여 준다.
     const stillThere = previous && [...this.terrainSelect.options].some((o) => o.value === previous);
@@ -202,7 +203,7 @@ export class View3DPanel {
       link.click();
     } catch (error) {
       console.error('3D 화면을 저장하지 못했습니다', error);
-      this.onMessage('3D 화면을 저장하지 못했습니다.');
+      this.onMessage(t('3D 화면을 저장하지 못했습니다.'));
     } finally {
       this.saveButton.disabled = false;
     }

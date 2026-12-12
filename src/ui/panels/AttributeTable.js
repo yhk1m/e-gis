@@ -7,6 +7,7 @@ import { eventBus, Events } from '../../utils/EventBus.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { layerManager } from '../../core/LayerManager.js';
 import { showAlert, showConfirm } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 import { mapManager } from '../../core/MapManager.js';
 import Select from 'ol/interaction/Select';
 import { Style, Fill, Stroke, Circle as CircleStyle } from 'ol/style';
@@ -70,7 +71,7 @@ export class AttributeTable {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) return;
     if (!layerInfo.source) {
-      showAlert('이 레이어에는 속성 테이블이 없습니다. (흐름·래스터 레이어)');
+      showAlert(t('이 레이어에는 속성 테이블이 없습니다. (흐름·래스터 레이어)'));
       return;
     }
 
@@ -160,37 +161,37 @@ export class AttributeTable {
       return `<tr data-feature-id="${feature.ol_uid}"><td class="row-num">${index + 1}</td>${cells}</tr>`;
     }).join('');
 
-    const HINT_DEFAULT = '행 탭: 선택/해제 · 머리글 탭: 정렬 · 선택 이동: 지도에서 보기';
-    const HINT_EDIT = '✏️ 편집 모드: 수정할 셀을 탭하세요. 완료하려면 편집을 다시 탭하세요.';
+    const HINT_DEFAULT = t('행 탭: 선택/해제 · 머리글 탭: 정렬 · 선택 이동: 지도에서 보기');
+    const HINT_EDIT = '✏️ ' + t('편집 모드: 수정할 셀을 탭하세요. 완료하려면 편집을 다시 탭하세요.');
 
     const overlay = document.createElement('div');
     overlay.className = 'attr-table-mobile';
     overlay.innerHTML = `
       <div class="attr-mobile-header">
         <div class="attr-mobile-title">${escapeHtml(layerInfo.name)}
-          <span class="attr-mobile-count">${features.length}개</span>
+          <span class="attr-mobile-count">${t('{n}개', { n: features.length })}</span>
           <span class="attr-mobile-selcount"></span>
         </div>
-        <button class="attr-mobile-close" id="attr-mobile-close" aria-label="닫기">&times;</button>
+        <button class="attr-mobile-close" id="attr-mobile-close" aria-label="${t('닫기')}">&times;</button>
       </div>
       <div class="attr-mobile-toolbar">
         <div class="attr-mobile-group">
-          <button class="btn btn-sm" id="attr-mobile-edit">✏️ 편집</button>
-          <button class="btn btn-sm btn-danger" id="attr-mobile-delete" disabled>선택 삭제</button>
-          <button class="btn btn-sm btn-primary" id="attr-mobile-zoom" disabled>선택 이동</button>
+          <button class="btn btn-sm" id="attr-mobile-edit">✏️ ${t('편집')}</button>
+          <button class="btn btn-sm btn-danger" id="attr-mobile-delete" disabled>${t('선택 삭제')}</button>
+          <button class="btn btn-sm btn-primary" id="attr-mobile-zoom" disabled>${t('선택 이동')}</button>
         </div>
         <div class="attr-mobile-group">
-          <span class="attr-mobile-group-label">열 추가</span>
-          <input type="text" id="attr-mobile-newcol" placeholder="이름" style="flex:0 1 78px;min-width:0;padding:6px 8px;border-radius:4px;border:1px solid var(--border-color,#ccc);font-size:13px;">
-          <button class="btn btn-sm" id="attr-mobile-addcol" title="새 열 추가">추가</button>
+          <span class="attr-mobile-group-label">${t('열 추가')}</span>
+          <input type="text" id="attr-mobile-newcol" placeholder="${t('이름')}" style="flex:0 1 78px;min-width:0;padding:6px 8px;border-radius:4px;border:1px solid var(--border-color,#ccc);font-size:13px;">
+          <button class="btn btn-sm" id="attr-mobile-addcol" title="${t('새 열 추가')}">${t('추가')}</button>
         </div>
         <div class="attr-mobile-group">
-          <span class="attr-mobile-group-label">열 삭제</span>
-          <select id="attr-mobile-delcol" title="삭제할 열 선택" style="flex:0 1 78px;min-width:0;padding:6px 8px;border-radius:4px;border:1px solid var(--border-color,#ccc);font-size:13px;"></select>
-          <button class="btn btn-sm btn-danger" id="attr-mobile-delcol-btn" title="선택한 열 삭제">삭제</button>
+          <span class="attr-mobile-group-label">${t('열 삭제')}</span>
+          <select id="attr-mobile-delcol" title="${t('삭제할 열 선택')}" style="flex:0 1 78px;min-width:0;padding:6px 8px;border-radius:4px;border:1px solid var(--border-color,#ccc);font-size:13px;"></select>
+          <button class="btn btn-sm btn-danger" id="attr-mobile-delcol-btn" title="${t('선택한 열 삭제')}">${t('삭제')}</button>
         </div>
         <div class="attr-mobile-group">
-          <button class="btn btn-sm" id="attr-mobile-csv" title="CSV로 저장">CSV</button>
+          <button class="btn btn-sm" id="attr-mobile-csv" title="${t('CSV로 저장')}">CSV</button>
         </div>
       </div>
       <div class="attr-mobile-hint">${HINT_DEFAULT}</div>
@@ -231,7 +232,7 @@ export class AttributeTable {
     };
 
     const updateSelectionUI = () => {
-      selcountEl.textContent = selected.size > 0 ? `· ${selected.size}개 선택` : '';
+      selcountEl.textContent = selected.size > 0 ? '· ' + t('{n}개 선택', { n: selected.size }) : '';
       zoomBtn.disabled = selected.size === 0;
       deleteBtn.disabled = selected.size === 0;
     };
@@ -311,15 +312,15 @@ export class AttributeTable {
       const input = overlay.querySelector('#attr-mobile-newcol');
       const name = (input ? input.value : '').trim();
       if (!name) {
-        showAlert('추가할 열 이름을 입력하세요.');
+        showAlert(t('추가할 열 이름을 입력하세요.'));
         return;
       }
       if (columns.includes(name) || name === 'geometry') {
-        showAlert('이미 존재하는 열 이름입니다.');
+        showAlert(t('이미 존재하는 열 이름입니다.'));
         return;
       }
       if (featureMap.size === 0) {
-        showAlert('피처가 없어 열을 추가할 수 없습니다.');
+        showAlert(t('피처가 없어 열을 추가할 수 없습니다.'));
         return;
       }
       // 모든 피처에 빈 값 속성 추가 후 시트 재구성 (새 열 반영)
@@ -335,7 +336,7 @@ export class AttributeTable {
       if (columns.length === 0) {
         const opt = document.createElement('option');
         opt.value = '';
-        opt.textContent = '삭제할 열 없음';
+        opt.textContent = t('삭제할 열 없음');
         delColSel.appendChild(opt);
       } else {
         columns.forEach(col => {
@@ -352,10 +353,10 @@ export class AttributeTable {
       finishEditing(true);
       const name = delColSel ? delColSel.value : '';
       if (!name) {
-        showAlert('삭제할 열을 선택하세요.');
+        showAlert(t('삭제할 열을 선택하세요.'));
         return;
       }
-      if (!(await showConfirm(`'${name}' 열을 삭제하시겠습니까? 이 열의 모든 값이 사라집니다.`, { danger: true, okText: '삭제' }))) return;
+      if (!(await showConfirm(t("'{name}' 열을 삭제하시겠습니까? 이 열의 모든 값이 사라집니다.", { name }), { danger: true, okText: t('삭제') }))) return;
       // 모든 피처에서 속성 제거 후 시트 재구성
       featureMap.forEach(f => f.unset(name));
       this.openMobileSheet(layerId, layerInfo);
@@ -391,9 +392,9 @@ export class AttributeTable {
       if (selected.size === 0) return;
       const count = selected.size;
       const message = count === 1
-        ? '선택한 피처를 삭제하시겠습니까?'
-        : `선택한 ${count}개의 피처를 삭제하시겠습니까?`;
-      if (!(await showConfirm(message, { danger: true, okText: '삭제' }))) return;
+        ? t('선택한 피처를 삭제하시겠습니까?')
+        : t('선택한 {n}개의 피처를 삭제하시겠습니까?', { n: count });
+      if (!(await showConfirm(message, { danger: true, okText: t('삭제') }))) return;
 
       selected.forEach(fid => {
         const f = featureMap.get(fid);
@@ -410,7 +411,7 @@ export class AttributeTable {
         const num = tr.querySelector('.row-num');
         if (num) num.textContent = i + 1;
       });
-      countEl.textContent = `${featureMap.size}개`;
+      countEl.textContent = t('{n}개', { n: featureMap.size });
 
       const hs = this.highlightSelects.get(layerId);
       if (hs) hs.getFeatures().clear();
@@ -526,7 +527,7 @@ export class AttributeTable {
     const features = layerInfo.source.getFeatures();
     const columns = this.extractColumns(features);
     if (features.length === 0 || columns.length === 0) {
-      showAlert('내보낼 속성 데이터가 없습니다.');
+      showAlert(t('내보낼 속성 데이터가 없습니다.'));
       return;
     }
 
@@ -583,7 +584,7 @@ export class AttributeTable {
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>속성 테이블 - ${layerInfo.name}</title>
+  <title>${t('속성 테이블 - {name}', { name: layerInfo.name })}</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -826,31 +827,31 @@ export class AttributeTable {
   <div class="header">
     <div>
       <span class="header-title">${layerInfo.name}</span>
-      <span class="header-count">(${features.length}개 피처)</span>
+      <span class="header-count">(${t('{n}개 피처', { n: features.length })})</span>
       <span class="selection-count" id="selection-count"></span>
     </div>
     <div class="header-actions">
       <div class="action-group">
-        <span class="action-group-label">열 추가</span>
-        <input type="text" id="new-column-name" class="col-name-input" placeholder="새 열 이름">
-        <button class="btn" id="btn-add-column" title="속성 테이블에 새 열 추가">추가</button>
+        <span class="action-group-label">${t('열 추가')}</span>
+        <input type="text" id="new-column-name" class="col-name-input" placeholder="${t('새 열 이름')}">
+        <button class="btn" id="btn-add-column" title="${t('속성 테이블에 새 열 추가')}">${t('추가')}</button>
       </div>
       <div class="action-group">
-        <span class="action-group-label">열 삭제</span>
-        <select id="del-column-select" class="col-name-input" title="삭제할 열 선택"></select>
-        <button class="btn btn-danger" id="btn-del-column" title="선택한 열 삭제">삭제</button>
+        <span class="action-group-label">${t('열 삭제')}</span>
+        <select id="del-column-select" class="col-name-input" title="${t('삭제할 열 선택')}"></select>
+        <button class="btn btn-danger" id="btn-del-column" title="${t('선택한 열 삭제')}">${t('삭제')}</button>
       </div>
       <div class="action-group">
-        <span class="action-group-label">선택 피처</span>
-        <button class="btn" id="btn-zoom-selected" title="선택한 피처로 이동">이동</button>
-        <button class="btn btn-danger" id="btn-delete-selected" title="선택한 피처 삭제" disabled>삭제</button>
+        <span class="action-group-label">${t('선택 피처')}</span>
+        <button class="btn" id="btn-zoom-selected" title="${t('선택한 피처로 이동')}">${t('이동')}</button>
+        <button class="btn btn-danger" id="btn-delete-selected" title="${t('선택한 피처 삭제')}" disabled>${t('삭제')}</button>
       </div>
       <div class="action-group">
-        <button class="btn" id="btn-export-csv" title="속성 테이블을 CSV 파일로 저장">CSV 다운로드</button>
+        <button class="btn" id="btn-export-csv" title="${t('속성 테이블을 CSV 파일로 저장')}">${t('CSV 다운로드')}</button>
       </div>
     </div>
   </div>
-  <div class="help-text">Ctrl+클릭: 다중 선택 | Shift+클릭: 범위 선택 | 더블클릭: 셀 편집 | Delete: 선택 삭제</div>
+  <div class="help-text">${t('Ctrl+클릭: 다중 선택 | Shift+클릭: 범위 선택 | 더블클릭: 셀 편집 | Delete: 선택 삭제')}</div>
   <div class="table-container">
     ${features.length > 0 ? `
     <table>
@@ -864,7 +865,7 @@ export class AttributeTable {
         ${tableRows}
       </tbody>
     </table>
-    ` : '<div class="empty-message">피처가 없습니다.</div>'}
+    ` : '<div class="empty-message">' + t('피처가 없습니다.') + '</div>'}
   </div>
 </body>
 </html>
@@ -972,16 +973,16 @@ export class AttributeTable {
       function addColumn() {
         const name = (newColInput ? newColInput.value : '').trim();
         if (!name) {
-          win.alert('추가할 열 이름을 입력하세요.');
+          win.alert(t('추가할 열 이름을 입력하세요.'));
           if (newColInput) newColInput.focus();
           return;
         }
         if (columns.includes(name) || name === 'geometry') {
-          win.alert('이미 존재하는 열 이름입니다.');
+          win.alert(t('이미 존재하는 열 이름입니다.'));
           return;
         }
         if (featureMap.size === 0) {
-          win.alert('피처가 없어 열을 추가할 수 없습니다.');
+          win.alert(t('피처가 없어 열을 추가할 수 없습니다.'));
           return;
         }
 
@@ -1052,7 +1053,7 @@ export class AttributeTable {
         if (columns.length === 0) {
           const opt = doc.createElement('option');
           opt.value = '';
-          opt.textContent = '삭제할 열 없음';
+          opt.textContent = t('삭제할 열 없음');
           sel.appendChild(opt);
           return;
         }
@@ -1066,12 +1067,12 @@ export class AttributeTable {
 
       function removeColumn(name) {
         if (!name) {
-          win.alert('삭제할 열을 선택하세요.');
+          win.alert(t('삭제할 열을 선택하세요.'));
           return;
         }
         const colIndex = columns.indexOf(name);
         if (colIndex === -1) return;
-        if (!win.confirm(`'${name}' 열을 삭제하시겠습니까? 이 열의 모든 값이 사라집니다.`)) return;
+        if (!win.confirm(t("'{name}' 열을 삭제하시겠습니까? 이 열의 모든 값이 사라집니다.", { name }))) return;
 
         // 편집 중이면 취소
         if (editingCell) cancelEditing();
@@ -1168,7 +1169,7 @@ export class AttributeTable {
         // 선택 개수 표시
         if (selectionCountEl) {
           if (selectedFeatureIds.size > 0) {
-            selectionCountEl.textContent = `(${selectedFeatureIds.size}개 선택됨)`;
+            selectionCountEl.textContent = '(' + t('{n}개 선택됨', { n: selectedFeatureIds.size }) + ')';
           } else {
             selectionCountEl.textContent = '';
           }
@@ -1204,7 +1205,7 @@ export class AttributeTable {
 
       function zoomToSelected() {
         if (selectedFeatureIds.size === 0) {
-          win.alert('먼저 피처를 선택하세요.');
+          win.alert(t('먼저 피처를 선택하세요.'));
           return;
         }
 
@@ -1241,8 +1242,8 @@ export class AttributeTable {
 
         const count = selectedFeatureIds.size;
         const message = count === 1
-          ? '선택한 피처를 삭제하시겠습니까?'
-          : `선택한 ${count}개의 피처를 삭제하시겠습니까?`;
+          ? t('선택한 피처를 삭제하시겠습니까?')
+          : t('선택한 {n}개의 피처를 삭제하시겠습니까?', { n: count });
 
         if (!win.confirm(message)) return;
 
@@ -1274,7 +1275,7 @@ export class AttributeTable {
         const countEl = doc.querySelector('.header-count');
         if (countEl) {
           const newCount = featureMap.size;
-          countEl.textContent = `(${newCount}개 피처)`;
+          countEl.textContent = '(' + t('{n}개 피처', { n: newCount }) + ')';
         }
 
         // 하이라이트 클리어

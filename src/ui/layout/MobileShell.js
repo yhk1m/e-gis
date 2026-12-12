@@ -4,6 +4,8 @@
  * 노드를 실제로 옮기므로 #toolbar 에 걸린 클릭 위임은 그대로 산다(메뉴 위임은 main.js 가 document 에 건다).
  * 미디어가 풀리면 placeholder 자리로 되돌린다.
  */
+import { t } from '../../i18n/index.js';
+
 export const PHONE_MEDIA = '(max-width: 768px)';
 const MOVES = [
   { id: 'toolbar', into: 'mobile-drawer-tools' },
@@ -34,7 +36,7 @@ export function initMobileShell({ layout, layerManager, eventBus, Events, matchM
     if (toolbar?.classList.contains('collapsed')) {
       toolbar.classList.remove('collapsed');
       const collapseBtn = $('toolbar-collapse');
-      if (collapseBtn) { collapseBtn.classList.remove('collapsed'); collapseBtn.title = '도구 모음 접기'; }
+      if (collapseBtn) { collapseBtn.classList.remove('collapsed'); collapseBtn.title = t('도구 모음 접기'); }
     }
     doc.body.classList.add('phone-shell');
   }

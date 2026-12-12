@@ -9,6 +9,7 @@ import {
 } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
 import { runForEachLayer, reportBatch } from '../../utils/layerBatch.js';
+import { t } from '../../i18n/index.js';
 
 class BufferPanel {
   constructor() {
@@ -23,7 +24,7 @@ class BufferPanel {
   show(layerId = null) {
     const layers = bufferTool.getCompatibleLayers();
     if (layers.length === 0) {
-      showAlert('버퍼를 만들 수 있는 레이어가 없습니다.\n(피처가 있는 벡터 레이어가 필요합니다)');
+      showAlert(t('버퍼를 만들 수 있는 레이어가 없습니다.\n(피처가 있는 벡터 레이어가 필요합니다)'));
       return;
     }
 
@@ -62,35 +63,35 @@ class BufferPanel {
 
     return '<div class="buffer-content">' +
       '<div class="buffer-header">' +
-        '<h3>버퍼 분석</h3>' +
+        '<h3>' + t('버퍼 분석') + '</h3>' +
         '<button class="buffer-close" id="buffer-close">&times;</button>' +
       '</div>' +
       '<div class="buffer-body">' +
         '<div class="buffer-form-group">' +
-          '<label for="buffer-layer">소스 레이어</label>' +
+          '<label for="buffer-layer">' + t('소스 레이어') + '</label>' +
           '<select id="buffer-layer">' + layerOptions + '</select>' +
         '</div>' +
         '<div class="buffer-form-group">' +
-          '<label for="buffer-distance">버퍼 거리</label>' +
+          '<label for="buffer-distance">' + t('버퍼 거리') + '</label>' +
           '<input type="number" id="buffer-distance" value="100" min="1" step="1">' +
         '</div>' +
         '<div class="buffer-form-group">' +
-          '<label for="buffer-unit">단위</label>' +
+          '<label for="buffer-unit">' + t('단위') + '</label>' +
           '<select id="buffer-unit">' + unitOptions + '</select>' +
         '</div>' +
         '<div class="buffer-form-group">' +
-          '<label for="buffer-color">버퍼 색상</label>' +
+          '<label for="buffer-color">' + t('버퍼 색상') + '</label>' +
           '<input type="color" id="buffer-color" value="#3388ff">' +
         '</div>' +
         '<div class="buffer-form-group">' +
           '<label for="buffer-dissolve">' +
-            '<input type="checkbox" id="buffer-dissolve"> 버퍼 병합 (Dissolve)' +
+            '<input type="checkbox" id="buffer-dissolve"> ' + t('버퍼 병합 (Dissolve)') +
           '</label>' +
         '</div>' +
       '</div>' +
       '<div class="buffer-footer">' +
-        '<button class="btn btn-secondary" id="buffer-cancel">취소</button>' +
-        '<button class="btn btn-primary" id="buffer-apply">적용</button>' +
+        '<button class="btn btn-secondary" id="buffer-cancel">' + t('취소') + '</button>' +
+        '<button class="btn btn-primary" id="buffer-apply">' + t('적용') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -118,7 +119,7 @@ class BufferPanel {
    */
   apply() {
     if (!this.currentLayerId) {
-      showAlert('먼저 소스 레이어를 선택해주세요.');
+      showAlert(t('먼저 소스 레이어를 선택해주세요.'));
       return;
     }
 
@@ -128,7 +129,7 @@ class BufferPanel {
     const dissolve = document.getElementById('buffer-dissolve').checked;
 
     if (isNaN(distance) || distance <= 0) {
-      showAlert('올바른 버퍼 거리를 입력해주세요.');
+      showAlert(t('올바른 버퍼 거리를 입력해주세요.'));
       return;
     }
 
@@ -144,10 +145,10 @@ class BufferPanel {
         dissolve
       });
 
-      showAlert(`버퍼가 생성되었습니다!\n레이어: ${result.layerName}\n피처 수: ${result.featureCount}`);
+      showAlert(t('버퍼가 생성되었습니다!\n레이어: {layer}\n피처 수: {count}', { layer: result.layerName, count: result.featureCount }));
       this.close();
     } catch (error) {
-      showAlert('버퍼 생성 실패: ' + error.message);
+      showAlert(t('버퍼 생성 실패: {msg}', { msg: error.message }));
     }
   }
 
@@ -158,7 +159,7 @@ class BufferPanel {
     const result = await runForEachLayer(ids,
       id => bufferTool.createBuffer(id, distance, unit, options),
       { getName: id => (layerManager.getLayer(id) || {}).name });
-    await reportBatch(result, '버퍼 만들기');
+    await reportBatch(result, t('버퍼 만들기'));
   }
 
   /**

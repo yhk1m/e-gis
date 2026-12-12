@@ -12,6 +12,7 @@ import * as turf from '@turf/turf';
 import { roadNetwork } from './RoadNetwork.js';
 import { RouterEngine, PROFILES, speedProfile } from './RouterEngine.js';
 import { buildIsochronePolygons } from './isochroneField.js';
+import { t } from '../i18n/index.js';
 
 const DEFAULT_CHUNK = 'korea-major';
 
@@ -21,9 +22,9 @@ const DEFAULT_CHUNK = 'korea-major';
  * 고속국도·도시고속국도는 자동차전용도로라 도보·자전거는 지날 수 없다.
  */
 export const LOCAL_MODES = {
-  foot: { label: '도보', defaultSpeed: 4, excludeHighway: true },
-  bike: { label: '자전거', defaultSpeed: 15, excludeHighway: true },
-  car: { label: '자동차', defaultSpeed: 40, excludeHighway: false }
+  foot: { label: t('도보'), defaultSpeed: 4, excludeHighway: true },
+  bike: { label: t('자전거'), defaultSpeed: 15, excludeHighway: true },
+  car: { label: t('자동차'), defaultSpeed: 40, excludeHighway: false }
 };
 
 /** ORS 프로파일 이름 → 내장 엔진 프로파일 */
@@ -63,7 +64,7 @@ function snapOrThrow(lonLat, label) {
   const [x, y] = fromLonLat(lonLat);
   const hit = roadNetwork.snap(x, y);
   if (!hit) {
-    throw new Error(`${label}에서 가까운 도로를 찾지 못했습니다. 도로가 있는 곳을 선택해주세요.`);
+    throw new Error(t('{label}에서 가까운 도로를 찾지 못했습니다. 도로가 있는 곳을 선택해주세요.', { label }));
   }
   // EPSG:3857은 우리 위도에서 거리가 약 1.25배 부풀어 있다
   return { node: hit.node, x, y, meters: hit.distance / 1.25 };
@@ -129,7 +130,7 @@ export async function buildIsochroneGeoJSON(lonLatOrList, options = {}) {
 
   // 출발점마다 확산은 한 번만 계산한다 — 짧은 구간은 시간으로 걸러 쓰면 된다
   const spread = origins.map((lonLat, i) => {
-    const start = snapOrThrow(lonLat, origins.length > 1 ? `${i + 1}번째 지점` : '출발 지점');
+    const start = snapOrThrow(lonLat, origins.length > 1 ? t('{n}번째 지점', { n: i + 1 }) : t('출발 지점'));
     // 찍은 지점에서 가장 가까운 도로까지 가는 시간. 이걸 빼야 등시선이 그 지점 기준이 된다.
     const accessSeconds = start.meters / accessSpeedOf(engine);
     const budget = longest - accessSeconds;
@@ -176,7 +177,7 @@ export async function buildIsochroneGeoJSON(lonLatOrList, options = {}) {
   });
 
   if (features.length === 0) {
-    throw new Error('도달 범위를 만들지 못했습니다. 시간을 늘리거나 다른 지점을 선택해보세요.');
+    throw new Error(t('도달 범위를 만들지 못했습니다. 시간을 늘리거나 다른 지점을 선택해보세요.'));
   }
   return { type: 'FeatureCollection', features };
 }
@@ -187,14 +188,14 @@ export async function buildIsochroneGeoJSON(lonLatOrList, options = {}) {
  */
 export async function buildRouteGeoJSON(coordinates, options = {}) {
   if (!coordinates || coordinates.length < 2) {
-    throw new Error('출발지와 도착지가 필요합니다.');
+    throw new Error(t('출발지와 도착지가 필요합니다.'));
   }
   await ensureNetwork(options.onProgress, options.chunk);
   await roadNetwork.ensureGeometry(options.onGeometryProgress);
   engine.setProfile(resolveProfile(options));
 
   const nodes = coordinates.map((c, i) =>
-    snapOrThrow(c, i === 0 ? '출발지' : i === coordinates.length - 1 ? '도착지' : `경유지 ${i}`).node);
+    snapOrThrow(c, i === 0 ? t('출발지') : i === coordinates.length - 1 ? t('도착지') : t('경유지 {n}', { n: i })).node);
 
   const line = [];
   let seconds = 0, meters = 0;
@@ -202,7 +203,7 @@ export async function buildRouteGeoJSON(coordinates, options = {}) {
   for (let i = 0; i < nodes.length - 1; i++) {
     const leg = engine.shortestPath(nodes[i], nodes[i + 1]);
     if (!leg) {
-      throw new Error('도로를 따라 갈 수 있는 경로가 없습니다. (섬·일방통행으로 막힌 구간일 수 있습니다)');
+      throw new Error(t('도로를 따라 갈 수 있는 경로가 없습니다. (섬·일방통행으로 막힌 구간일 수 있습니다)'));
     }
     seconds += leg.seconds;
     meters += leg.meters;
@@ -218,7 +219,7 @@ export async function buildRouteGeoJSON(coordinates, options = {}) {
   }
 
   if (line.length < 2) {
-    throw new Error('경로 형상을 만들지 못했습니다.');
+    throw new Error(t('경로 형상을 만들지 못했습니다.'));
   }
 
   return {

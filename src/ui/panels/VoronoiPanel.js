@@ -13,6 +13,7 @@ import {
   buildLayerOptions, resolveInitialLayerValue, resolveMultiLayerIds, MULTI_LAYER_VALUE
 } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 import { runForEachLayer, reportBatch } from '../../utils/layerBatch.js';
 
 class VoronoiPanel {
@@ -25,7 +26,7 @@ class VoronoiPanel {
   show() {
     const pointLayers = voronoiTool.getPointLayers();
     if (pointLayers.length === 0) {
-      showAlert('보로노이 다이어그램을 만들려면 포인트 레이어가 필요합니다.');
+      showAlert(t('보로노이 다이어그램을 만들려면 포인트 레이어가 필요합니다.'));
       return;
     }
     this.render(pointLayers, voronoiTool.getPolygonLayers());
@@ -56,33 +57,33 @@ class VoronoiPanel {
     });
 
     const boundaryOptions =
-      '<option value="">사각형 (경계 없음)</option>' +
+      '<option value="">' + t('사각형 (경계 없음)') + '</option>' +
       polygonLayers.map(l =>
         '<option value="' + l.id + '">' + l.name + '</option>'
       ).join('');
 
     return '<div class="modal-content voronoi-content">' +
       '<div class="modal-header">' +
-        '<h3>보로노이 다이어그램 (티센 폴리곤)</h3>' +
+        '<h3>' + t('보로노이 다이어그램 (티센 폴리곤)') + '</h3>' +
         '<button class="modal-close" id="voronoi-close">&times;</button>' +
       '</div>' +
       '<div class="modal-body">' +
         '<div class="form-group">' +
-          '<label for="voronoi-layer">포인트 레이어</label>' +
+          '<label for="voronoi-layer">' + t('포인트 레이어') + '</label>' +
           '<select id="voronoi-layer">' + layerOptions + '</select>' +
         '</div>' +
         '<div class="form-group">' +
-          '<label for="voronoi-boundary">경계 (클립) 레이어</label>' +
+          '<label for="voronoi-boundary">' + t('경계 (클립) 레이어') + '</label>' +
           '<select id="voronoi-boundary">' + boundaryOptions + '</select>' +
         '</div>' +
         '<div class="form-group">' +
-          '<label for="voronoi-color">색상</label>' +
+          '<label for="voronoi-color">' + t('색상') + '</label>' +
           '<input type="color" id="voronoi-color" value="#3388ff">' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
-        '<button class="btn btn-secondary" id="voronoi-cancel">취소</button>' +
-        '<button class="btn btn-primary" id="voronoi-apply">생성</button>' +
+        '<button class="btn btn-secondary" id="voronoi-cancel">' + t('취소') + '</button>' +
+        '<button class="btn btn-primary" id="voronoi-apply">' + t('생성') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -99,7 +100,7 @@ class VoronoiPanel {
   apply() {
     const layerId = document.getElementById('voronoi-layer').value;
     if (!layerId) {
-      showAlert('먼저 포인트 레이어를 선택해주세요.');
+      showAlert(t('먼저 포인트 레이어를 선택해주세요.'));
       return;
     }
 
@@ -117,15 +118,15 @@ class VoronoiPanel {
       // 걸러낸 건 반드시 알린다. 조용히 사라지면 데이터가 틀렸다고 오해한다.
       const s = result.skipped;
       const notes = [];
-      if (s.duplicates > 0) notes.push(`중복 좌표 ${s.duplicates}개 제외`);
-      if (s.nonPoint > 0) notes.push(`포인트가 아닌 피처 ${s.nonPoint}개 제외`);
-      if (s.outsideBoundary > 0) notes.push(`경계 밖 셀 ${s.outsideBoundary}개 제외`);
-      if (s.clipFailed > 0) notes.push(`도형 오류로 자르지 못한 셀 ${s.clipFailed}개 제외`);
-      if (s.slivers > 0) notes.push(`면적이 거의 0인 조각 ${s.slivers}개 제외`);
+      if (s.duplicates > 0) notes.push(t('중복 좌표 {n}개 제외', { n: s.duplicates }));
+      if (s.nonPoint > 0) notes.push(t('포인트가 아닌 피처 {n}개 제외', { n: s.nonPoint }));
+      if (s.outsideBoundary > 0) notes.push(t('경계 밖 셀 {n}개 제외', { n: s.outsideBoundary }));
+      if (s.clipFailed > 0) notes.push(t('도형 오류로 자르지 못한 셀 {n}개 제외', { n: s.clipFailed }));
+      if (s.slivers > 0) notes.push(t('면적이 거의 0인 조각 {n}개 제외', { n: s.slivers }));
 
-      let message = '보로노이 다이어그램이 생성되었습니다!\n' +
-        `레이어: ${result.layerName}\n` +
-        `셀 개수: ${result.cellCount}`;
+      let message = t('보로노이 다이어그램이 생성되었습니다!\n레이어: {layer}\n셀 개수: {count}', {
+        layer: result.layerName, count: result.cellCount
+      });
       if (notes.length > 0) {
         message += '\n\n' + notes.join('\n');
       }
@@ -133,7 +134,7 @@ class VoronoiPanel {
       showAlert(message);
       this.close();
     } catch (error) {
-      showAlert('보로노이 생성 실패: ' + error.message);
+      showAlert(t('보로노이 생성 실패: {msg}', { msg: error.message }));
     }
   }
 
@@ -144,7 +145,7 @@ class VoronoiPanel {
     const result = await runForEachLayer(ids,
       id => voronoiTool.createVoronoi(id, options),
       { getName: id => (layerManager.getLayer(id) || {}).name });
-    await reportBatch(result, '보로노이 만들기');
+    await reportBatch(result, t('보로노이 만들기'));
   }
 
   close() {

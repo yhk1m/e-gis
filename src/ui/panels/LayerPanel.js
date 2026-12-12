@@ -18,6 +18,7 @@ import { applyLegendVisibility } from '../../tools/legendVisibility.js';
 import { showConfirm, showAlert } from '../../utils/dialogs.js';
 import { fieldCalculatorPanel } from './FieldCalculatorPanel.js';
 import { partitionStyleTargets, commonStyleControls, applyStyleToAll, geometryKind } from './batchStyle.js';
+import { t } from '../../i18n/index.js';
 
 /** 선 아이콘(SVG). 화면 글자에 이모지를 쓰지 않는다 */
 const ICON_PATHS = {
@@ -55,15 +56,15 @@ function pointShapeHTML(sym) {
   };
   var circle = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>';
   var upload = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>';
-  var html = '<div class="style-section"><label>모양:</label><div class="point-shape-grid">';
-  html += btn('data-point-shape="circle"', circle, '원', sym.kind === 'circle');
+  var html = '<div class="style-section"><label>' + t('모양:') + '</label><div class="point-shape-grid">';
+  html += btn('data-point-shape="circle"', circle, t('원'), sym.kind === 'circle');
   POINT_ICONS.forEach(function(icon) {
     html += btn('data-point-icon="' + icon.id + '"', iconButtonSvg(icon.id), icon.label, sym.kind === 'icon' && sym.icon === icon.id);
   });
   var imgInner = sym.kind === 'image'
     ? '<img src="' + sym.dataUrl + '" alt="" width="18" height="18" style="object-fit:contain">'
     : upload;
-  html += '<label class="point-shape-btn point-shape-upload' + (sym.kind === 'image' ? ' active' : '') + '" title="내 그림 올리기" aria-label="내 그림 올리기" tabindex="0" role="button">' + imgInner +
+  html += '<label class="point-shape-btn point-shape-upload' + (sym.kind === 'image' ? ' active' : '') + '" title="' + t('내 그림 올리기') + '" aria-label="' + t('내 그림 올리기') + '" tabindex="0" role="button">' + imgInner +
     '<input type="file" class="point-image-input" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></label>';
   html += '</div></div>';
   return html;
@@ -128,8 +129,8 @@ function bindSliderRow(picker, cls, apply) {
 
 /** 선 스타일(실선, 파선, 점선, 일점쇄선) 버튼 줄 */
 function strokeDashHTML(current) {
-  const opts = [['solid', '실선', '━━━'], ['dashed', '파선', '┅┅┅'], ['dotted', '점선', '┈┈┈'], ['dash-dot', '일점쇄선', '━┅━']];
-  return "<div class=\"style-section\"><label>선 스타일:</label><div class=\"stroke-style-options\">" +
+  const opts = [['solid', t('실선'), '━━━'], ['dashed', t('파선'), '┅┅┅'], ['dotted', t('점선'), '┈┈┈'], ['dash-dot', t('일점쇄선'), '━┅━']];
+  return "<div class=\"style-section\"><label>" + t('선 스타일:') + "</label><div class=\"stroke-style-options\">" +
     opts.map(function(o) {
       return "<button class=\"stroke-btn" + (current === o[0] ? " active" : "") + "\" data-stroke=\"" + o[0] + "\" title=\"" + o[1] + "\">" + o[2] + "</button>";
     }).join("") +
@@ -237,9 +238,9 @@ export class LayerPanel {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'layer-select-mode-btn';
-    btn.title = '레이어 여러 개를 눌러서 고르기 (Esc 로 끄기)';
+    btn.title = t('레이어 여러 개를 눌러서 고르기 (Esc 로 끄기)');
     btn.setAttribute('aria-pressed', 'false');
-    btn.innerHTML = `${icon('selectMode')}<span>여러 개 선택</span>`;
+    btn.innerHTML = `${icon('selectMode')}<span>${t('여러 개 선택')}</span>`;
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.setSelectMode(!this.selectMode);
@@ -407,8 +408,8 @@ export class LayerPanel {
     if (layers.length === 0) {
       this.container.innerHTML = `
         <li class="layer-empty">
-          레이어가 없습니다.<br>
-          파일을 드래그하여 추가하세요.
+          ${t('레이어가 없습니다.')}<br>
+          ${t('파일을 드래그하여 추가하세요.')}
         </li>
       `;
       return;
@@ -425,7 +426,7 @@ export class LayerPanel {
       if (isPrimary) className += ' primary-selected';
       // 선택 모드에서만 보이는 둥근 선택 칸. 고르면 가운데 점이 찬다 (체크 표시를 넣으면 이모지처럼 보여서 뺐다)
       const selectCheck = this.selectMode
-        ? `<span class="layer-select-check" role="checkbox" aria-checked="${isSelected}" title="고르기"></span>`
+        ? `<span class="layer-select-check" role="checkbox" aria-checked="${isSelected}" title="${t('고르기')}"></span>`
         : '';
 
       return `
@@ -436,11 +437,11 @@ export class LayerPanel {
           <input type="checkbox"
                  class="layer-visibility"
                  ${layer.visible ? 'checked' : ''}
-                 title="표시/숨김">
-          <span class="layer-color" title="색·테두리 바꾸기">${this.swatchMarkup(layer)}</span>
+                 title="${t('표시/숨김')}">
+          <span class="layer-color" title="${t('색·테두리 바꾸기')}">${this.swatchMarkup(layer)}</span>
           <span class="layer-name" title="${layer.name}">${layer.name}</span>
           <span class="layer-count">(${this.layerCount(layer)})</span>
-          <button class="layer-menu-btn" title="메뉴">
+          <button class="layer-menu-btn" title="${t('메뉴')}">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="5" r="2"/>
               <circle cx="12" cy="12" r="2"/>
@@ -485,16 +486,16 @@ export class LayerPanel {
     const btn = (action, iconName, label, title, extra = '') =>
       `<button type="button" class="multi-select-btn${extra}" data-batch="${action}" title="${title}">${icon(iconName)}<span>${label}</span></button>`;
     infoEl.innerHTML = `
-      <span class="multi-select-count">${count}개 레이어 선택됨</span>
+      <span class="multi-select-count">${t('{n}개 레이어 선택됨', { n: count })}</span>
       <div class="multi-select-actions">
-        ${btn('style', 'style', '스타일', '고른 레이어의 색과 선을 한꺼번에 바꾸기')}
-        ${btn('duplicate', 'duplicate', '복사', '고른 레이어를 하나씩 복사하기')}
-        ${btn('export', 'export', '내보내기', '고른 레이어를 zip 파일 하나로 내보내기')}
-        ${btn('field-calc', 'fieldCalc', '속성 계산', '고른 레이어 모두에 필드 계산하기')}
-        ${btn('zoom', 'zoom', '이동', '고른 레이어가 모두 보이게 지도 옮기기')}
-        ${btn('visibility', anyVisible ? 'eyeOff' : 'eye', anyVisible ? '숨기기' : '보이기', anyVisible ? '고른 레이어 모두 숨기기' : '고른 레이어 모두 보이기')}
-        ${btn('remove', 'trash', '삭제', '고른 레이어 삭제', ' danger')}
-        ${btn('clear', 'close', '선택 해제', '선택을 풀고 돌아가기')}
+        ${btn('style', 'style', t('스타일'), t('고른 레이어의 색과 선을 한꺼번에 바꾸기'))}
+        ${btn('duplicate', 'duplicate', t('복사'), t('고른 레이어를 하나씩 복사하기'))}
+        ${btn('export', 'export', t('내보내기'), t('고른 레이어를 zip 파일 하나로 내보내기'))}
+        ${btn('field-calc', 'fieldCalc', t('속성 계산'), t('고른 레이어 모두에 필드 계산하기'))}
+        ${btn('zoom', 'zoom', t('이동'), t('고른 레이어가 모두 보이게 지도 옮기기'))}
+        ${btn('visibility', anyVisible ? 'eyeOff' : 'eye', anyVisible ? t('숨기기') : t('보이기'), anyVisible ? t('고른 레이어 모두 숨기기') : t('고른 레이어 모두 보이기'))}
+        ${btn('remove', 'trash', t('삭제'), t('고른 레이어 삭제'), ' danger')}
+        ${btn('clear', 'close', t('선택 해제'), t('선택을 풀고 돌아가기'))}
       </div>
     `;
 
@@ -528,7 +529,7 @@ export class LayerPanel {
           await exportLayersZip(ids);
         } catch (err) {
           console.error('[LayerPanel] 내보내기 실패', err);
-          showAlert('내보내기에 실패했습니다.\n' + (err && err.message ? err.message : ''));
+          showAlert(t('내보내기에 실패했습니다.') + '\n' + (err && err.message ? err.message : ''));
         }
         break;
       case 'field-calc':
@@ -550,7 +551,7 @@ export class LayerPanel {
         this.setLayersVisible(ids, false);
         break;
       case 'remove':
-        if (await showConfirm(`${ids.length}개의 레이어를 삭제하시겠습니까?`, { danger: true, okText: '삭제' })) {
+        if (await showConfirm(t('{n}개의 레이어를 삭제하시겠습니까?', { n: ids.length }), { danger: true, okText: t('삭제') })) {
           ids.forEach(id => layerManager.removeLayer(id));
           layerManager.clearSelection();
         }
@@ -592,7 +593,7 @@ export class LayerPanel {
       }
     });
     if (skipped.length > 0) {
-      showAlert(`${skipped.length}개 레이어는 복사할 수 없어 건너뛰었습니다.\n${skipped.join(', ')}`);
+      showAlert(t('{n}개 레이어는 복사할 수 없어 건너뛰었습니다.', { n: skipped.length }) + `\n${skipped.join(', ')}`);
     }
   }
 
@@ -682,18 +683,18 @@ export class LayerPanel {
     if (isMultiSelect) {
       // 다중 선택 메뉴
       menu.innerHTML = `
-        <div class="context-menu-header">${selectedIds.length}개 레이어 선택됨</div>
-        <div class="context-menu-item" data-action="style-all">스타일 한꺼번에 바꾸기</div>
-        <div class="context-menu-item" data-action="duplicate-all">선택 레이어 복사</div>
-        <div class="context-menu-item" data-action="export-all">내보내기 (zip)</div>
-        <div class="context-menu-item" data-action="field-calc-all">속성 계산</div>
+        <div class="context-menu-header">${t('{n}개 레이어 선택됨', { n: selectedIds.length })}</div>
+        <div class="context-menu-item" data-action="style-all">${t('스타일 한꺼번에 바꾸기')}</div>
+        <div class="context-menu-item" data-action="duplicate-all">${t('선택 레이어 복사')}</div>
+        <div class="context-menu-item" data-action="export-all">${t('내보내기 (zip)')}</div>
+        <div class="context-menu-item" data-action="field-calc-all">${t('속성 계산')}</div>
         <div class="context-menu-divider"></div>
-        <div class="context-menu-item" data-action="zoom-all">선택 레이어로 이동</div>
-        <div class="context-menu-item" data-action="show-all">모두 표시</div>
-        <div class="context-menu-item" data-action="hide-all">모두 숨기기</div>
-        <div class="context-menu-item" data-action="clear-all">선택 해제</div>
+        <div class="context-menu-item" data-action="zoom-all">${t('선택 레이어로 이동')}</div>
+        <div class="context-menu-item" data-action="show-all">${t('모두 표시')}</div>
+        <div class="context-menu-item" data-action="hide-all">${t('모두 숨기기')}</div>
+        <div class="context-menu-item" data-action="clear-all">${t('선택 해제')}</div>
         <div class="context-menu-divider"></div>
-        <div class="context-menu-item danger" data-action="remove-all">선택 레이어 삭제</div>
+        <div class="context-menu-item danger" data-action="remove-all">${t('선택 레이어 삭제')}</div>
       `;
     } else {
       // 단일 선택 메뉴 — 복사/내보내기는 벡터 기반만(래스터·도형표현도는 피처가 없어 불가)
@@ -705,17 +706,17 @@ export class LayerPanel {
       const isFilterRaster = isRaster && !!(info.analysisData && info.analysisData.colorScheme === 'filter');
       // 흐름 레이어는 색상 팝업 대신 흐름도 패널이 열린다(showColorPicker 분기)
       const isFlow = !!(info && info.type === 'flow');
-      const styleLabel = isFlow ? '흐름도 스타일'
-        : isRaster ? (isFilterRaster ? '색상·투명도' : '투명도 조절') : '색상 변경';
+      const styleLabel = isFlow ? t('흐름도 스타일')
+        : isRaster ? (isFilterRaster ? t('색상·투명도') : t('투명도 조절')) : t('색상 변경');
       menu.innerHTML = `
-        <div class="context-menu-item" data-action="zoom">레이어로 이동</div>
-        <div class="context-menu-item" data-action="rename">이름 변경</div>
-        ${isVector ? '<div class="context-menu-item" data-action="duplicate">레이어 복사</div>' : ''}
-        ${isVector ? '<div class="context-menu-item" data-action="export">내보내기 (GeoJSON)</div>' : ''}
-        ${info && info.source ? '<div class="context-menu-item" data-action="table">속성 테이블</div>' : ''}
+        <div class="context-menu-item" data-action="zoom">${t('레이어로 이동')}</div>
+        <div class="context-menu-item" data-action="rename">${t('이름 변경')}</div>
+        ${isVector ? '<div class="context-menu-item" data-action="duplicate">' + t('레이어 복사') + '</div>' : ''}
+        ${isVector ? '<div class="context-menu-item" data-action="export">' + t('내보내기 (GeoJSON)') + '</div>' : ''}
+        ${info && info.source ? '<div class="context-menu-item" data-action="table">' + t('속성 테이블') + '</div>' : ''}
         <div class="context-menu-item" data-action="color">${styleLabel}</div>
         <div class="context-menu-divider"></div>
-        <div class="context-menu-item danger" data-action="remove">삭제</div>
+        <div class="context-menu-item danger" data-action="remove">${t('삭제')}</div>
       `;
     }
 
@@ -813,7 +814,7 @@ export class LayerPanel {
         this.showColorPicker(layerId);
         break;
       case 'remove':
-        if (await showConfirm('이 레이어를 삭제하시겠습니까?', { danger: true, okText: '삭제' })) {
+        if (await showConfirm(t('이 레이어를 삭제하시겠습니까?'), { danger: true, okText: t('삭제') })) {
           layerManager.removeLayer(layerId);
         }
         break;
@@ -873,7 +874,7 @@ export class LayerPanel {
     if (!layer) return;
 
     // 기본 대화상자 대신 askText(e-GIS 안의 입력 창)
-    askText('새 레이어 이름:', layer.name).then((newName) => {
+    askText(t('새 레이어 이름:'), layer.name).then((newName) => {
       if (newName && newName.trim()) {
         layerManager.renameLayer(layerId, newName.trim());
       }
@@ -995,12 +996,12 @@ export class LayerPanel {
     const picker = this.createPickerShell();
     picker.classList.add("multi");
 
-    let html = "<div class=\"color-picker-header\">스타일 편집 (레이어 " + eligible.length + "개)</div>";
+    let html = "<div class=\"color-picker-header\">" + t('스타일 편집 (레이어 {n}개)', { n: eligible.length }) + "</div>";
     if (excluded.length > 0) {
-      html += "<div class=\"style-excluded-note\">" + excluded.length + "개 레이어는 스타일을 바꿀 수 없어 뺐습니다.</div>";
+      html += "<div class=\"style-excluded-note\">" + t('{n}개 레이어는 스타일을 바꿀 수 없어 뺐습니다.', { n: excluded.length }) + "</div>";
     }
     if (eligible.length === 0) {
-      html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">고른 레이어 중에 스타일을 바꿀 수 있는 레이어가 없습니다.</div>";
+      html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">" + t('고른 레이어 중에 스타일을 바꿀 수 있는 레이어가 없습니다.') + "</div>";
     }
 
     const currentFillColor = first.fillColor || first.color;
@@ -1009,31 +1010,31 @@ export class LayerPanel {
     if (has('fillColor')) {
       const classified = eligible.filter(l => layerManager.isClassified(l));
       if (classified.length === eligible.length) {
-        html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">면 색상은 분류 설정이 결정합니다.</div>";
+        html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">" + t('면 색상은 분류 설정이 결정합니다.') + "</div>";
       } else {
-        html += "<div class=\"style-section\"><label>면 색상:</label><div class=\"color-picker-grid\">" + this.swatchItems("data-fill-color", currentFillColor) + "</div>";
+        html += "<div class=\"style-section\"><label>" + t('면 색상:') + "</label><div class=\"color-picker-grid\">" + this.swatchItems("data-fill-color", currentFillColor) + "</div>";
         html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + currentFillColor + "\" class=\"fill-color-input\"></div>";
         if (classified.length > 0) {
-          html += "<div style=\"font-size:12px;color:var(--text-secondary,#888);margin-top:4px\">분류 레이어 " + classified.length + "개는 면 색상이 그대로입니다.</div>";
+          html += "<div style=\"font-size:12px;color:var(--text-secondary,#888);margin-top:4px\">" + t('분류 레이어 {n}개는 면 색상이 그대로입니다.', { n: classified.length }) + "</div>";
         }
         html += "</div>";
       }
     }
     if (has('fillOpacity')) {
       const v = first.fillOpacity !== undefined ? first.fillOpacity : 0.3;
-      html += sliderRow("면 불투명도", "fill-opacity", Math.round(v * 100), "%", 0, 100, 1);
+      html += sliderRow(t("면 불투명도"), "fill-opacity", Math.round(v * 100), "%", 0, 100, 1);
     }
     if (has('strokeColor')) {
-      html += "<div class=\"style-section\"><label>" + (allPoints ? "테두리 색상" : "선 색상") + ":</label><div class=\"color-picker-grid\">" + this.swatchItems("data-stroke-color", currentStrokeColor) + "</div>";
+      html += "<div class=\"style-section\"><label>" + (allPoints ? t("테두리 색상") : t("선 색상")) + ":</label><div class=\"color-picker-grid\">" + this.swatchItems("data-stroke-color", currentStrokeColor) + "</div>";
       html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + currentStrokeColor + "\" class=\"stroke-color-input\"></div></div>";
     }
     if (has('strokeOpacity')) {
       const v = first.strokeOpacity !== undefined ? first.strokeOpacity : 1.0;
-      html += sliderRow("선 투명도", "stroke-opacity", Math.round(v * 100), "%", 0, 100, 1);
+      html += sliderRow(t("선 투명도"), "stroke-opacity", Math.round(v * 100), "%", 0, 100, 1);
     }
     if (has('strokeWidth')) {
       const v = first.strokeWidth !== undefined ? first.strokeWidth : 2;
-      html += sliderRow(allPoints ? "테두리 두께" : "선 두께", "stroke-width", v, "px", 0, 10, 0.5);
+      html += sliderRow(allPoints ? t("테두리 두께") : t("선 두께"), "stroke-width", v, "px", 0, 10, 0.5);
     }
     if (has('strokeDash')) {
       html += strokeDashHTML(first.strokeDash || "solid");
@@ -1125,7 +1126,7 @@ export class LayerPanel {
     const currentFillColor = layer.fillColor || layer.color;
     const currentStrokeWidth = layer.strokeWidth !== undefined ? layer.strokeWidth : 2;
 
-    let html = "<div class=\"color-picker-header\">스타일 편집</div>";
+    let html = "<div class=\"color-picker-header\">" + t('스타일 편집') + "</div>";
 
     if (isRaster) {
       // 래스터: 캔버스 렌더링이라 벡터 색상 스타일이 적용되지 않음.
@@ -1138,14 +1139,14 @@ export class LayerPanel {
 
       if (isFilter) {
         const fc = layer.analysisData.color || "#e3170a";
-        html += "<div class=\"style-section\"><label>표시 색상:</label>";
+        html += "<div class=\"style-section\"><label>" + t('표시 색상:') + "</label>";
         html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + fc + "\" class=\"raster-filter-color-input\"></div></div>";
       }
 
-      html += sliderRow("불투명도", "raster-opacity", opacityPct, "%", 0, 100, 1);
+      html += sliderRow(t("불투명도"), "raster-opacity", opacityPct, "%", 0, 100, 1);
 
       if (!isFilter) {
-        html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">색상은 분석 종류(고도/경사/향)에 따라 자동 지정됩니다.</div>";
+        html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">" + t('색상은 분석 종류(고도/경사/향)에 따라 자동 지정됩니다.') + "</div>";
       }
     }
     else if (isPolygon) {
@@ -1153,21 +1154,21 @@ export class LayerPanel {
       // 단계구분도에서는 원래 눌러도 아무 일이 없었고, 카토그램에서는 분류를 파괴했다.
       const isClassified = layerManager.isClassified(layer);
       if (isClassified) {
-        html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">면 색상은 분류 설정이 결정합니다.</div>";
+        html += "<div class=\"style-section\" style=\"font-size:12px;color:var(--text-secondary,#888)\">" + t('면 색상은 분류 설정이 결정합니다.') + "</div>";
       } else {
         const fillColorItems = swatchItems("data-fill-color", currentFillColor);
 
-        html += "<div class=\"style-section\"><label>면 색상:</label><div class=\"color-picker-grid\">" + fillColorItems + "</div>";
+        html += "<div class=\"style-section\"><label>" + t('면 색상:') + "</label><div class=\"color-picker-grid\">" + fillColorItems + "</div>";
         html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + currentFillColor + "\" class=\"fill-color-input\"></div></div>";
       }
 
-      html += sliderRow("면 불투명도", "fill-opacity", Math.round(currentFillOpacity * 100), "%", 0, 100, 1);
+      html += sliderRow(t("면 불투명도"), "fill-opacity", Math.round(currentFillOpacity * 100), "%", 0, 100, 1);
 
       // 테두리 동기화 — 분류 레이어에만 의미가 있다
       const syncOn = layer.strokeSyncToFill !== false;
       if (isClassified) {
         html += "<div class=\"style-section\"><label class=\"stroke-sync-label\">";
-        html += "<input type=\"checkbox\" class=\"stroke-sync-checkbox\"" + (syncOn ? " checked" : "") + "> 테두리를 분류색에 동기화";
+        html += "<input type=\"checkbox\" class=\"stroke-sync-checkbox\"" + (syncOn ? " checked" : "") + "> " + t('테두리를 분류색에 동기화');
         html += "</label></div>";
       }
 
@@ -1176,10 +1177,10 @@ export class LayerPanel {
       const strokeColorItems = swatchItems("data-stroke-color", currentStrokeColor);
 
       html += "<div class=\"style-section stroke-color-section\"" + (strokeDisabled ? " style=\"opacity:0.4;pointer-events:none\"" : "") + ">";
-      html += "<label>선 색상:</label><div class=\"color-picker-grid\">" + strokeColorItems + "</div>";
+      html += "<label>" + t('선 색상:') + "</label><div class=\"color-picker-grid\">" + strokeColorItems + "</div>";
       html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + currentStrokeColor + "\" class=\"stroke-color-input\"></div></div>";
 
-      html += sliderRow("선 두께", "stroke-width", currentStrokeWidth, "px", 0, 10, 0.5);
+      html += sliderRow(t("선 두께"), "stroke-width", currentStrokeWidth, "px", 0, 10, 0.5);
 
       // 선 스타일
       html += strokeDashHTML(currentStrokeDash);
@@ -1187,11 +1188,11 @@ export class LayerPanel {
  else if (isLine) {
       const colorItems = swatchItems("data-color", layer.color);
 
-      html += "<div class=\"style-section\"><label>선 색상:</label><div class=\"color-picker-grid\">" + colorItems + "</div>";
+      html += "<div class=\"style-section\"><label>" + t('선 색상:') + "</label><div class=\"color-picker-grid\">" + colorItems + "</div>";
       html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + layer.color + "\" class=\"color-input\"></div></div>";
 
-      html += sliderRow("선 투명도", "stroke-opacity", Math.round(currentStrokeOpacity * 100), "%", 0, 100, 1);
-      html += sliderRow("선 두께", "stroke-width", currentStrokeWidth, "px", 0, 10, 0.5);
+      html += sliderRow(t("선 투명도"), "stroke-opacity", Math.round(currentStrokeOpacity * 100), "%", 0, 100, 1);
+      html += sliderRow(t("선 두께"), "stroke-width", currentStrokeWidth, "px", 0, 10, 0.5);
 
       // 선 스타일
       html += strokeDashHTML(currentStrokeDash);
@@ -1201,26 +1202,26 @@ export class LayerPanel {
       const canShape = !layerManager.isClassified(layer);
       if (canShape) {
         html += pointShapeHTML(pointSym);
-        html += sliderRow("크기", "point-radius", layer.pointRadius || 6, "px", 2, 20, 1);
+        html += sliderRow(t("크기"), "point-radius", layer.pointRadius || 6, "px", 2, 20, 1);
       }
       if (canShape && pointSym.kind === "image") {
         // 그림은 색을 쓰지 않는다. 불투명도만 남긴다
-        html += sliderRow("불투명도", "fill-opacity", Math.round(currentFillOpacity * 100), "%", 0, 100, 1);
+        html += sliderRow(t("불투명도"), "fill-opacity", Math.round(currentFillOpacity * 100), "%", 0, 100, 1);
       } else {
       const fillColorItems = swatchItems("data-fill-color", currentFillColor);
 
-      html += "<div class=\"style-section\"><label>면 색상:</label><div class=\"color-picker-grid\">" + fillColorItems + "</div>";
+      html += "<div class=\"style-section\"><label>" + t('면 색상:') + "</label><div class=\"color-picker-grid\">" + fillColorItems + "</div>";
       html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + currentFillColor + "\" class=\"fill-color-input\"></div></div>";
 
-      html += sliderRow("면 불투명도", "fill-opacity", Math.round(currentFillOpacity * 100), "%", 0, 100, 1);
+      html += sliderRow(t("면 불투명도"), "fill-opacity", Math.round(currentFillOpacity * 100), "%", 0, 100, 1);
 
       // 테두리 색상
       const strokeColorItems = swatchItems("data-stroke-color", currentStrokeColor);
 
-      html += "<div class=\"style-section\"><label>테두리 색상:</label><div class=\"color-picker-grid\">" + strokeColorItems + "</div>";
+      html += "<div class=\"style-section\"><label>" + t('테두리 색상:') + "</label><div class=\"color-picker-grid\">" + strokeColorItems + "</div>";
       html += "<div class=\"color-picker-custom\"><input type=\"color\" value=\"" + currentStrokeColor + "\" class=\"stroke-color-input\"></div></div>";
 
-      html += sliderRow("테두리 두께", "stroke-width", currentStrokeWidth, "px", 0, 10, 0.5);
+      html += sliderRow(t("테두리 두께"), "stroke-width", currentStrokeWidth, "px", 0, 10, 0.5);
       }
     }
 
@@ -1306,7 +1307,7 @@ export class LayerPanel {
           self.refreshSwatch(layerId);
           self.showSingleColorPicker(layerId);
         } catch (err) {
-          showAlert("그림을 읽지 못했어요. PNG나 JPG 파일로 다시 올려 주세요.");
+          showAlert(t("그림을 읽지 못했어요. PNG나 JPG 파일로 다시 올려 주세요."));
         }
       });
     }

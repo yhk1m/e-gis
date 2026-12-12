@@ -9,6 +9,7 @@ import { LOCAL_MODES } from '../../core/localRouting.js';
 import { initialNetworkOptions, parseNetworkValue, populateNetworkSelect } from '../roadNetworkSelect.js';
 import { transform } from 'ol/proj';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class IsochronePanel {
   constructor() {
@@ -62,36 +63,36 @@ class IsochronePanel {
   getModalHTML(pointLayers) {
     const layerOptions = pointLayers.length > 0
       ? buildLayerOptions(pointLayers, { selectedId: this.selectedLayerId, showCount: true })
-      : '<option value="">포인트 레이어 없음</option>';
+      : '<option value="">' + t('포인트 레이어 없음') + '</option>';
 
     return `<div class="modal-content isochrone-content">
       <div class="modal-header">
-        <h3>등시선 분석</h3>
+        <h3>${t('등시선 분석')}</h3>
         <button class="modal-close" id="isochrone-close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="isochrone-engine">도로망</label>
+          <label for="isochrone-engine">${t('도로망')}</label>
           <select id="isochrone-engine">${initialNetworkOptions()}</select>
-          <small class="form-hint">주요도로만 쓰면 가볍고 빠릅니다. 전체 도로는 골목까지 반영합니다.</small>
+          <small class="form-hint">${t('주요도로만 쓰면 가볍고 빠릅니다. 전체 도로는 골목까지 반영합니다.')}</small>
         </div>
 
         <div class="form-group">
-          <label for="isochrone-layer">포인트 레이어</label>
+          <label for="isochrone-layer">${t('포인트 레이어')}</label>
           <select id="isochrone-layer">${layerOptions}</select>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="isochrone-feature">시작점 피처</label>
+            <label for="isochrone-feature">${t('시작점 피처')}</label>
             <select id="isochrone-feature">
-              <option value="">피처 선택...</option>
+              <option value="">${t('피처 선택...')}</option>
             </select>
           </div>
           <div class="form-group">
-            <label>선택된 좌표</label>
+            <label>${t('선택된 좌표')}</label>
             <div class="point-display" id="point-display">
-              선택된 위치 없음
+              ${t('선택된 위치 없음')}
             </div>
           </div>
         </div>
@@ -99,43 +100,43 @@ class IsochronePanel {
         <div class="form-group" id="isochrone-merge-group" style="display:none">
           <label class="checkbox-label">
             <input type="checkbox" id="isochrone-merge" checked>
-            <span>도달 범위 합치기</span>
+            <span>${t('도달 범위 합치기')}</span>
           </label>
-          <small class="form-hint">끄면 지점마다 범위 경계선이 그대로 보입니다. 켜면 하나의 영역으로 합쳐집니다.</small>
+          <small class="form-hint">${t('끄면 지점마다 범위 경계선이 그대로 보입니다. 켜면 하나의 영역으로 합쳐집니다.')}</small>
         </div>
 
         <div id="isochrone-speed-group">
           <div class="form-group">
-            <label for="local-mode">이동 수단</label>
+            <label for="local-mode">${t('이동 수단')}</label>
             <select id="local-mode">
-              <option value="foot">도보 — 자동차전용도로 제외</option>
-              <option value="bike">자전거 — 자동차전용도로 제외</option>
-              <option value="car" selected>자동차 — 모든 도로</option>
+              <option value="foot">${t('도보 — 자동차전용도로 제외')}</option>
+              <option value="bike">${t('자전거 — 자동차전용도로 제외')}</option>
+              <option value="car" selected>${t('자동차 — 모든 도로')}</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="local-speed">이동 속도 (km/h)</label>
+            <label for="local-speed">${t('이동 속도 (km/h)')}</label>
             <input type="number" id="local-speed" value="40" min="1" max="200" step="1">
-            <small class="form-hint">이동 수단은 지날 수 있는 도로를, 속도는 걸리는 시간을 정합니다. 수단을 바꾸면 기본 속도가 채워지고, 값은 직접 고칠 수 있습니다.</small>
+            <small class="form-hint">${t('이동 수단은 지날 수 있는 도로를, 속도는 걸리는 시간을 정합니다. 수단을 바꾸면 기본 속도가 채워지고, 값은 직접 고칠 수 있습니다.')}</small>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="intervals-input">시간 간격 (분)</label>
+          <label for="intervals-input">${t('시간 간격 (분)')}</label>
           <div class="intervals-input">
-            <input type="text" id="intervals-input" value="5, 10, 15" placeholder="예: 5, 10, 15, 30">
-            <small class="form-hint">쉼표로 구분하여 원하는 시간(분)을 입력하세요</small>
+            <input type="text" id="intervals-input" value="5, 10, 15" placeholder="${t('예: 5, 10, 15, 30')}">
+            <small class="form-hint">${t('쉼표로 구분하여 원하는 시간(분)을 입력하세요')}</small>
           </div>
         </div>
 
         <div class="isochrone-info">
-          <p>등시선(Isochrone)은 특정 지점에서 일정 시간 안에 도달할 수 있는 영역을 표시합니다.</p>
+          <p>${t('등시선(Isochrone)은 특정 지점에서 일정 시간 안에 도달할 수 있는 영역을 표시합니다.')}</p>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="isochrone-clear">결과 지우기</button>
-        <button class="btn btn-secondary" id="isochrone-cancel">취소</button>
-        <button class="btn btn-primary" id="isochrone-analyze" disabled>분석 실행</button>
+        <button class="btn btn-secondary" id="isochrone-clear">${t('결과 지우기')}</button>
+        <button class="btn btn-secondary" id="isochrone-cancel">${t('취소')}</button>
+        <button class="btn btn-primary" id="isochrone-analyze" disabled>${t('분석 실행')}</button>
       </div>
     </div>`;
   }
@@ -190,7 +191,7 @@ class IsochronePanel {
    */
   updateFeatureList() {
     const featureSelect = document.getElementById('isochrone-feature');
-    featureSelect.innerHTML = '<option value="">피처 선택...</option>';
+    featureSelect.innerHTML = '<option value="">' + t('피처 선택...') + '</option>';
 
     if (!this.selectedLayerId) return;
 
@@ -203,18 +204,18 @@ class IsochronePanel {
     if (features.length >= 2) {
       const all = document.createElement('option');
       all.value = 'all';
-      all.textContent = `전체 지점 (${features.length}개)`;
+      all.textContent = t('전체 지점 ({n}개)', { n: features.length });
       featureSelect.appendChild(all);
     }
 
     features.forEach((feature, index) => {
       // 피처 이름 또는 ID 찾기
       const props = feature.getProperties();
-      let featureName = props.name || props.NAME || props.id || props.ID || `피처 ${index + 1}`;
+      let featureName = props.name || props.NAME || props.id || props.ID || t('피처 {n}', { n: index + 1 });
 
       // geometry 속성 제외
       if (typeof featureName === 'object') {
-        featureName = `피처 ${index + 1}`;
+        featureName = t('피처 {n}', { n: index + 1 });
       }
 
       const option = document.createElement('option');
@@ -308,13 +309,13 @@ class IsochronePanel {
     const pointDisplay = document.getElementById('point-display');
 
     if (this.selectedPoints) {
-      pointDisplay.textContent = `전체 ${this.selectedPoints.length}개 지점 (도달 범위를 합쳐서 표시)`;
+      pointDisplay.textContent = t('전체 {n}개 지점 (도달 범위를 합쳐서 표시)', { n: this.selectedPoints.length });
       pointDisplay.classList.add('has-point');
     } else if (this.selectedPoint) {
       pointDisplay.textContent = `${this.selectedPoint[1].toFixed(6)}, ${this.selectedPoint[0].toFixed(6)}`;
       pointDisplay.classList.add('has-point');
     } else {
-      pointDisplay.textContent = '선택된 위치 없음';
+      pointDisplay.textContent = t('선택된 위치 없음');
       pointDisplay.classList.remove('has-point');
     }
   }
@@ -350,7 +351,7 @@ class IsochronePanel {
    */
   async analyze() {
     if (!this.selectedPoint) {
-      showAlert('시작점을 선택해주세요.');
+      showAlert(t('시작점을 선택해주세요.'));
       return;
     }
 
@@ -358,7 +359,7 @@ class IsochronePanel {
 
     const intervals = this.getSelectedIntervals();
     if (intervals.length === 0) {
-      showAlert('최소 하나의 간격을 선택해주세요.');
+      showAlert(t('최소 하나의 간격을 선택해주세요.'));
       return;
     }
 
@@ -368,7 +369,7 @@ class IsochronePanel {
 
     const analyzeBtn = document.getElementById('isochrone-analyze');
     analyzeBtn.disabled = true;
-    analyzeBtn.textContent = '분석 중...';
+    analyzeBtn.textContent = t('분석 중...');
 
     try {
       const mode = LOCAL_MODES[document.getElementById('local-mode').value] || LOCAL_MODES.car;
@@ -382,7 +383,7 @@ class IsochronePanel {
         merge: document.getElementById('isochrone-merge').checked,
         chunk: network.chunk,
         onOriginProgress: (done, total) => {
-          if (total > 1) analyzeBtn.textContent = `계산 중 ${done}/${total}`;
+          if (total > 1) analyzeBtn.textContent = t('계산 중 {done}/{total}', { done, total });
         },
         speedKmh: engine === 'local' ? speedKmh : 0,
         excludeHighway: mode.excludeHighway,
@@ -390,17 +391,17 @@ class IsochronePanel {
         // 도로망을 처음 받을 때만 잠깐 걸린다 — 진행률을 버튼에 보여 준다
         onProgress: (loaded, total) => {
           const pct = total ? Math.round(loaded / total * 100) : 0;
-          analyzeBtn.textContent = total ? `도로망 받는 중 ${pct}%` : '도로망 받는 중…';
+          analyzeBtn.textContent = total ? t('도로망 받는 중 {pct}%', { pct }) : t('도로망 받는 중…');
         }
       });
 
-      showAlert(`등시선 분석 완료!\n생성된 영역: ${result.featureCount}개`);
+      showAlert(t('등시선 분석 완료!\n생성된 영역: {n}개', { n: result.featureCount }));
 
     } catch (error) {
-      showAlert('분석 실패: ' + error.message);
+      showAlert(t('분석 실패: {msg}', { msg: error.message }));
     } finally {
       analyzeBtn.disabled = false;
-      analyzeBtn.textContent = '분석 실행';
+      analyzeBtn.textContent = t('분석 실행');
       this.updateAnalyzeButton();
     }
   }

@@ -5,6 +5,7 @@
 import { bookmarkManager } from '../../core/BookmarkManager.js';
 import { eventBus } from '../../utils/EventBus.js';
 import { showAlert, showConfirm } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class BookmarkPanel {
   constructor() {
@@ -51,24 +52,24 @@ class BookmarkPanel {
   getModalHTML() {
     return '<div class="modal-content bookmark-content">' +
       '<div class="modal-header">' +
-        '<h3>북마크</h3>' +
+        '<h3>' + t('북마크') + '</h3>' +
         '<button class="modal-close" id="bookmark-close">&times;</button>' +
       '</div>' +
       '<div class="modal-body">' +
         '<div class="bookmark-add-section">' +
-          '<input type="text" id="bookmark-name" placeholder="북마크 이름" />' +
-          '<button class="btn btn-primary btn-sm" id="bookmark-add">현재 뷰 저장</button>' +
+          '<input type="text" id="bookmark-name" placeholder="' + t('북마크 이름') + '" />' +
+          '<button class="btn btn-primary btn-sm" id="bookmark-add">' + t('현재 뷰 저장') + '</button>' +
         '</div>' +
         '<div class="bookmark-list-section">' +
           '<div class="bookmark-list" id="bookmark-list">' +
-            '<p class="no-bookmarks">저장된 북마크가 없습니다.</p>' +
+            '<p class="no-bookmarks">' + t('저장된 북마크가 없습니다.') + '</p>' +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
-        '<button class="btn btn-secondary btn-sm" id="bookmark-import">가져오기</button>' +
-        '<button class="btn btn-secondary btn-sm" id="bookmark-export">내보내기</button>' +
-        '<button class="btn btn-secondary" id="bookmark-done">닫기</button>' +
+        '<button class="btn btn-secondary btn-sm" id="bookmark-import">' + t('가져오기') + '</button>' +
+        '<button class="btn btn-secondary btn-sm" id="bookmark-export">' + t('내보내기') + '</button>' +
+        '<button class="btn btn-secondary" id="bookmark-done">' + t('닫기') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -125,7 +126,7 @@ class BookmarkPanel {
     const bookmarks = bookmarkManager.getAllBookmarks();
 
     if (bookmarks.length === 0) {
-      listEl.innerHTML = '<p class="no-bookmarks">저장된 북마크가 없습니다.</p>';
+      listEl.innerHTML = '<p class="no-bookmarks">' + t('저장된 북마크가 없습니다.') + '</p>';
       return;
     }
 
@@ -137,13 +138,13 @@ class BookmarkPanel {
           '<span class="bookmark-date">' + date + '</span>' +
         '</div>' +
         '<div class="bookmark-actions">' +
-          '<button class="btn-icon btn-small bookmark-goto" title="이동">' +
+          '<button class="btn-icon btn-small bookmark-goto" title="' + t('이동') + '">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
               '<circle cx="12" cy="12" r="10"/>' +
               '<circle cx="12" cy="12" r="3"/>' +
             '</svg>' +
           '</button>' +
-          '<button class="btn-icon btn-small bookmark-delete" title="삭제">' +
+          '<button class="btn-icon btn-small bookmark-delete" title="' + t('삭제') + '">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
               '<line x1="18" y1="6" x2="6" y2="18"/>' +
               '<line x1="6" y1="6" x2="18" y2="18"/>' +
@@ -162,7 +163,7 @@ class BookmarkPanel {
     const name = nameInput.value.trim();
 
     if (!name) {
-      showAlert('북마크 이름을 입력해주세요.').then(() => nameInput.focus());
+      showAlert(t('북마크 이름을 입력해주세요.')).then(() => nameInput.focus());
       return;
     }
 
@@ -171,7 +172,7 @@ class BookmarkPanel {
       nameInput.value = '';
       nameInput.focus();
     } catch (error) {
-      showAlert('북마크 저장 실패: ' + error.message);
+      showAlert(t('북마크 저장 실패: {msg}', { msg: error.message }));
     }
   }
 
@@ -190,7 +191,7 @@ class BookmarkPanel {
    * 북마크 삭제
    */
   async deleteBookmark(bookmarkId) {
-    if (await showConfirm('이 북마크를 삭제하시겠습니까?', { danger: true, okText: '삭제' })) {
+    if (await showConfirm(t('이 북마크를 삭제하시겠습니까?'), { danger: true, okText: t('삭제') })) {
       bookmarkManager.removeBookmark(bookmarkId);
     }
   }
@@ -201,7 +202,7 @@ class BookmarkPanel {
   exportBookmarks() {
     const bookmarks = bookmarkManager.getAllBookmarks();
     if (bookmarks.length === 0) {
-      showAlert('내보낼 북마크가 없습니다.');
+      showAlert(t('내보낼 북마크가 없습니다.'));
       return;
     }
 
@@ -232,7 +233,7 @@ class BookmarkPanel {
       try {
         const text = await file.text();
         const count = bookmarkManager.importBookmarks(text);
-        showAlert(`${count}개의 북마크를 가져왔습니다.`);
+        showAlert(t('{count}개의 북마크를 가져왔습니다.', { count }));
       } catch (error) {
         showAlert(error.message);
       }

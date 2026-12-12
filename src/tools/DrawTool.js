@@ -11,6 +11,7 @@ import { Style, Fill, Stroke, Circle as CircleStyle } from 'ol/style';
 import { mapManager } from '../core/MapManager.js';
 import { layerManager } from '../core/LayerManager.js';
 import { eventBus, Events } from '../utils/EventBus.js';
+import { t } from '../i18n/index.js';
 
 // 그리기 스타일
 const DRAW_STYLE = new Style({
@@ -103,7 +104,7 @@ class DrawTool {
       this.multiFeatures.push(feature.clone());
       const statusEl = document.getElementById('status-message');
       if (statusEl) {
-        statusEl.textContent = `${this.getTypeName(this.currentType)} 그리기 중 (${this.multiFeatures.length}개) - 버튼을 다시 클릭하면 저장`;
+        statusEl.textContent = t('{type} 그리기 중 ({n}개) - 버튼을 다시 클릭하면 저장', { type: this.getTypeName(this.currentType), n: this.multiFeatures.length });
       }
       return;
     }
@@ -135,7 +136,7 @@ class DrawTool {
 
       const statusEl = document.getElementById('status-message');
       if (statusEl) {
-        statusEl.textContent = layerName + ' 생성됨';
+        statusEl.textContent = t('{name} 생성됨', { name: layerName });
         setTimeout(() => {
           this.updateStatusMessage(this.currentType);
         }, 2000);
@@ -186,7 +187,7 @@ class DrawTool {
 
     const statusEl = document.getElementById('status-message');
     if (statusEl) {
-      statusEl.textContent = `${layerName} 생성됨 (${count}개 개별 도형)`;
+      statusEl.textContent = t('{name} 생성됨 ({n}개 개별 도형)', { name: layerName, n: count });
     }
 
     return layerId;
@@ -197,12 +198,12 @@ class DrawTool {
    */
   getTypeName(type) {
     const typeNames = {
-      'Point': '포인트',
-      'LineString': '라인',
-      'Polygon': '폴리곤',
-      'MultiPoint': '멀티포인트',
-      'MultiLineString': '멀티라인',
-      'MultiPolygon': '멀티폴리곤'
+      'Point': t('포인트'),
+      'LineString': t('라인'),
+      'Polygon': t('폴리곤'),
+      'MultiPoint': t('멀티포인트'),
+      'MultiLineString': t('멀티라인'),
+      'MultiPolygon': t('멀티폴리곤')
     };
     return typeNames[type] || type;
   }
@@ -212,15 +213,15 @@ class DrawTool {
     if (!statusEl) return;
 
     const messages = {
-      'Point': '지도를 클릭하여 점을 찍으세요',
-      'LineString': '클릭으로 선을 그리세요. 더블클릭 또는 우클릭으로 완료',
-      'Polygon': '클릭으로 면을 그리세요. 더블클릭 또는 우클릭으로 완료',
-      'MultiPoint': '여러 점을 클릭하세요. 버튼을 다시 클릭하면 저장',
-      'MultiLineString': '여러 선을 그리세요. 버튼을 다시 클릭하면 저장',
-      'MultiPolygon': '여러 면을 그리세요. 버튼을 다시 클릭하면 저장'
+      'Point': t('지도를 클릭하여 점을 찍으세요'),
+      'LineString': t('클릭으로 선을 그리세요. 더블클릭 또는 우클릭으로 완료'),
+      'Polygon': t('클릭으로 면을 그리세요. 더블클릭 또는 우클릭으로 완료'),
+      'MultiPoint': t('여러 점을 클릭하세요. 버튼을 다시 클릭하면 저장'),
+      'MultiLineString': t('여러 선을 그리세요. 버튼을 다시 클릭하면 저장'),
+      'MultiPolygon': t('여러 면을 그리세요. 버튼을 다시 클릭하면 저장')
     };
 
-    statusEl.textContent = messages[type] || '그리기 모드';
+    statusEl.textContent = messages[type] || t('그리기 모드');
   }
 
   /**
@@ -263,7 +264,7 @@ class DrawTool {
 
     const statusEl = document.getElementById('status-message');
     if (statusEl) {
-      statusEl.textContent = '준비';
+      statusEl.textContent = t('준비');
     }
 
     eventBus.emit(Events.TOOL_DEACTIVATED, { tool: 'draw' });

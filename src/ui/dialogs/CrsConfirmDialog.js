@@ -16,6 +16,7 @@ import { Style, Fill, Stroke, Circle as CircleStyle } from 'ol/style';
 import { mapManager } from '../../core/MapManager.js';
 import { coordinateSystem } from '../../core/CoordinateSystem.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
+import { t } from '../../i18n/index.js';
 
 // 대용량에서도 즉시 반응하도록 표본만 그린다
 const PREVIEW_LIMIT = 500;
@@ -58,7 +59,7 @@ class CrsConfirmDialog {
     return new Promise((resolve) => {
       this.resolve = resolve;
       this.previewGeoJSON = this.samplePreview(context.previewGeoJSON);
-      this.render(detection, context.name || '새 레이어');
+      this.render(detection, context.name || t('새 레이어'));
       this.bindEvents();
       this.showPreview(detection.crs);
     });
@@ -73,8 +74,8 @@ class CrsConfirmDialog {
   render(detection, name) {
     const rows = detection.candidates.map((candidate, index) => {
       const place = candidate.center
-        ? '경도 ' + candidate.center[0].toFixed(4) + ', 위도 ' + candidate.center[1].toFixed(4)
-        : '위치 미상';
+        ? t('경도 {lon}, 위도 {lat}', { lon: candidate.center[0].toFixed(4), lat: candidate.center[1].toFixed(4) })
+        : t('위치 미상');
       return '<label class="crs-candidate">' +
         '<input type="radio" name="crs-candidate" value="' + escapeHtml(candidate.crs) + '"' +
         (index === 0 ? ' checked' : '') + '>' +
@@ -96,21 +97,21 @@ class CrsConfirmDialog {
     this.modal.innerHTML =
       '<div class="modal-content crs-confirm-content">' +
         '<div class="modal-header">' +
-          '<h3>좌표계 확인 — ' + escapeHtml(name) + '</h3>' +
+          '<h3>' + t('좌표계 확인 — {name}', { name: escapeHtml(name) }) + '</h3>' +
           '<button class="modal-close" id="crs-confirm-close">&times;</button>' +
         '</div>' +
         '<div class="modal-body">' +
-          '<p class="crs-confirm-reason">' + escapeHtml(detection.reason) +
-            '. 고르면 지도에 그려 보여줍니다.</p>' +
+          '<p class="crs-confirm-reason">' +
+            t('{reason}. 고르면 지도에 그려 보여줍니다.', { reason: escapeHtml(detection.reason) }) + '</p>' +
           '<div class="crs-candidate-list">' + rows + '</div>' +
           '<div class="form-group">' +
-            '<label for="crs-confirm-other">목록에 없다면 직접 고르기</label>' +
-            '<select id="crs-confirm-other"><option value="">선택 안 함</option>' + options + '</select>' +
+            '<label for="crs-confirm-other">' + t('목록에 없다면 직접 고르기') + '</label>' +
+            '<select id="crs-confirm-other"><option value="">' + t('선택 안 함') + '</option>' + options + '</select>' +
           '</div>' +
         '</div>' +
         '<div class="modal-footer">' +
-          '<button class="btn btn-secondary" id="crs-confirm-cancel">취소</button>' +
-          '<button class="btn btn-primary" id="crs-confirm-apply">이 좌표계로 가져오기</button>' +
+          '<button class="btn btn-secondary" id="crs-confirm-cancel">' + t('취소') + '</button>' +
+          '<button class="btn btn-primary" id="crs-confirm-apply">' + t('이 좌표계로 가져오기') + '</button>' +
         '</div>' +
       '</div>';
 

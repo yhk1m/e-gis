@@ -14,20 +14,22 @@
  * 아이콘과 이미지는 그 안에 그림이 들어가야 해서 12px 더 크게 그린다(기본 24px).
  */
 
+import { t } from '../i18n/index.js';
+
 /** 아이콘 그림 (24 x 24 칸, 선으로만 그린다) */
 export const POINT_ICONS = [
-  { id: 'home', label: '집', d: 'M3 11l9-7 9 7 M6 9.5V20h12V9.5 M10 20v-6h4v6' },
-  { id: 'school', label: '학교', d: 'M2 9l10-5 10 5-10 5z M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5' },
-  { id: 'hospital', label: '병원', d: 'M12 5v14 M5 12h14' },
-  { id: 'city', label: '건물', d: 'M4 21V8h6v13 M10 21V3h10v18 M2 21h20 M13 7h4 M13 11h4 M13 15h4' },
-  { id: 'factory', label: '공장', d: 'M3 20V10l5 3v-3l5 3v-3l5 3V4h3v16z' },
-  { id: 'mountain', label: '산', d: 'M2 20l7-12 4 6 2-3 7 9z' },
-  { id: 'tree', label: '나무', d: 'M12 22v-6 M12 2l6 9h-3l4 5H5l4-5H6z' },
-  { id: 'train', label: '기차역', d: 'M7 3h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M5 11h14 M8 21l2-4 M16 21l-2-4' },
-  { id: 'plane', label: '공항', d: 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z' },
-  { id: 'anchor', label: '항구', d: 'M12 8v13 M5 12H2a10 10 0 0 0 20 0h-3 M12 2a3 3 0 1 1 0 6a3 3 0 1 1 0-6' },
-  { id: 'flag', label: '깃발', d: 'M5 22V3 M5 4h12l-3 4 3 4H5' },
-  { id: 'star', label: '별', d: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z' }
+  { id: 'home', label: t('집'), d: 'M3 11l9-7 9 7 M6 9.5V20h12V9.5 M10 20v-6h4v6' },
+  { id: 'school', label: t('학교'), d: 'M2 9l10-5 10 5-10 5z M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5' },
+  { id: 'hospital', label: t('병원'), d: 'M12 5v14 M5 12h14' },
+  { id: 'city', label: t('건물'), d: 'M4 21V8h6v13 M10 21V3h10v18 M2 21h20 M13 7h4 M13 11h4 M13 15h4' },
+  { id: 'factory', label: t('공장'), d: 'M3 20V10l5 3v-3l5 3v-3l5 3V4h3v16z' },
+  { id: 'mountain', label: t('산'), d: 'M2 20l7-12 4 6 2-3 7 9z' },
+  { id: 'tree', label: t('나무'), d: 'M12 22v-6 M12 2l6 9h-3l4 5H5l4-5H6z' },
+  { id: 'train', label: t('기차역'), d: 'M7 3h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M5 11h14 M8 21l2-4 M16 21l-2-4' },
+  { id: 'plane', label: t('공항'), d: 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z' },
+  { id: 'anchor', label: t('항구'), d: 'M12 8v13 M5 12H2a10 10 0 0 0 20 0h-3 M12 2a3 3 0 1 1 0 6a3 3 0 1 1 0-6' },
+  { id: 'flag', label: t('깃발'), d: 'M5 22V3 M5 4h12l-3 4 3 4H5' },
+  { id: 'star', label: t('별'), d: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z' }
 ];
 
 const ICON_BY_ID = new Map(POINT_ICONS.map((i) => [i.id, i]));

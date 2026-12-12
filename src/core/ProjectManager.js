@@ -17,6 +17,7 @@ import { flowTool } from '../tools/FlowTool.js';
 import { saveTextAs } from '../utils/saveFile.js';
 import { serializeChoroplethConfig, restoreChoroplethConfig } from '../tools/choroplethConfigSerial.js';
 import GeoJSON from 'ol/format/GeoJSON';
+import { t } from '../i18n/index.js';
 
 const PROJECT_VERSION = '1.0';
 const PROJECT_EXTENSION = '.egis';
@@ -75,7 +76,7 @@ function decodeRasterMeta(encoded) {
 
 export class ProjectManager {
   constructor() {
-    this.currentProjectName = '새 프로젝트';
+    this.currentProjectName = t('새 프로젝트');
     this.isDirty = false; // 변경사항 있음 표시
   }
 
@@ -187,7 +188,7 @@ export class ProjectManager {
   async deserialize(projectData) {
     // 버전 체크
     if (!projectData.version) {
-      throw new Error('유효하지 않은 프로젝트 파일입니다.');
+      throw new Error(t('유효하지 않은 프로젝트 파일입니다.'));
     }
 
     // 레이어가 아닌 도구 오버레이(측정·라벨·경로·등시선 등) 정리
@@ -200,7 +201,7 @@ export class ProjectManager {
     });
 
     // 프로젝트 이름 설정
-    this.currentProjectName = projectData.name || '불러온 프로젝트';
+    this.currentProjectName = projectData.name || t('불러온 프로젝트');
 
     // 좌표계 설정 복원
     if (projectData.displayCRS) {
@@ -378,7 +379,7 @@ export class ProjectManager {
       input.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) {
-          reject(new Error('파일이 선택되지 않았습니다.'));
+          reject(new Error(t('파일이 선택되지 않았습니다.')));
           return;
         }
 
@@ -414,7 +415,7 @@ export class ProjectManager {
       layerManager.removeLayer(layer.id);
     });
 
-    this.currentProjectName = '새 프로젝트';
+    this.currentProjectName = t('새 프로젝트');
     this.isDirty = false;
 
     // 기본 뷰로 리셋

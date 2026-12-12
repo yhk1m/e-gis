@@ -8,11 +8,12 @@
 import { layerCombineTool, SOURCE_FIELD } from '../../tools/LayerCombineTool.js';
 import { layerManager } from '../../core/LayerManager.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 const GEOMETRY_LABEL = {
-  Point: '점', MultiPoint: '점',
-  LineString: '선', MultiLineString: '선',
-  Polygon: '면', MultiPolygon: '면'
+  Point: t('점'), MultiPoint: t('점'),
+  LineString: t('선'), MultiLineString: t('선'),
+  Polygon: t('면'), MultiPolygon: t('면')
 };
 
 class LayerMergePanel {
@@ -23,7 +24,7 @@ class LayerMergePanel {
   show() {
     const layers = layerCombineTool.getCompatibleLayers();
     if (layers.length < 2) {
-      showAlert('합칠 레이어가 2개 이상 필요합니다.\n(객체가 있는 벡터 레이어만 합칠 수 있습니다)');
+      showAlert(t('합칠 레이어가 2개 이상 필요합니다.\n(객체가 있는 벡터 레이어만 합칠 수 있습니다)'));
       return;
     }
     this.render(layers);
@@ -47,45 +48,45 @@ class LayerMergePanel {
       return `
         <label class="field-checkbox">
           <input type="checkbox" value="${l.id}">
-          <span>${this.escape(l.name)} <small>(${geom} · ${l.featureCount}개)</small></span>
+          <span>${this.escape(l.name)} <small>(${geom} · ${t('{n}개', { n: l.featureCount })})</small></span>
         </label>`;
     }).join('');
 
     return `<div class="choropleth-content" style="width: 420px;">
       <div class="choropleth-header">
-        <h3>레이어 합치기</h3>
+        <h3>${t('레이어 합치기')}</h3>
         <button class="choropleth-close" id="merge-close">&times;</button>
       </div>
       <div class="choropleth-body">
         <div class="choropleth-form-group">
-          <label>합칠 레이어 (2개 이상)</label>
+          <label>${t('합칠 레이어 (2개 이상)')}</label>
           <label class="field-checkbox" style="border-bottom:1px solid var(--border-color); padding-bottom:6px; margin-bottom:4px">
             <input type="checkbox" id="merge-select-all">
-            <span><strong>전체 선택</strong></span>
+            <span><strong>${t('전체 선택')}</strong></span>
           </label>
           <div class="join-fields-list" id="merge-layer-list">${items}</div>
-          <small class="form-hint" id="merge-count">선택된 레이어 없음</small>
+          <small class="form-hint" id="merge-count">${t('선택된 레이어 없음')}</small>
         </div>
 
         <div class="choropleth-form-group">
-          <label for="merge-name">결과 레이어 이름</label>
-          <input type="text" id="merge-name" placeholder="비우면 자동으로 정해집니다">
+          <label for="merge-name">${t('결과 레이어 이름')}</label>
+          <input type="text" id="merge-name" placeholder="${t('비우면 자동으로 정해집니다')}">
         </div>
 
         <div class="choropleth-form-group">
           <label class="field-checkbox">
             <input type="checkbox" id="merge-keep-source" checked>
-            <span>원본 레이어 이름을 속성(${SOURCE_FIELD})으로 남기기</span>
+            <span>${t('원본 레이어 이름을 속성({field})으로 남기기', { field: SOURCE_FIELD })}</span>
           </label>
           <label class="field-checkbox">
             <input type="checkbox" id="merge-remove-sources">
-            <span>합친 뒤 원본 레이어 삭제</span>
+            <span>${t('합친 뒤 원본 레이어 삭제')}</span>
           </label>
         </div>
       </div>
       <div class="choropleth-footer">
-        <button class="btn btn-secondary" id="merge-cancel">취소</button>
-        <button class="btn btn-primary" id="merge-apply" disabled>합치기</button>
+        <button class="btn btn-secondary" id="merge-cancel">${t('취소')}</button>
+        <button class="btn btn-primary" id="merge-apply" disabled>${t('합치기')}</button>
       </div>
     </div>`;
   }
@@ -131,8 +132,8 @@ class LayerMergePanel {
 
     const countEl = document.getElementById('merge-count');
     countEl.textContent = selected.length === 0
-      ? '선택된 레이어 없음'
-      : `${selected.length}개 선택됨`;
+      ? t('선택된 레이어 없음')
+      : t('{n}개 선택됨', { n: selected.length });
 
     document.getElementById('merge-apply').disabled = selected.length < 2;
   }
@@ -140,7 +141,7 @@ class LayerMergePanel {
   apply() {
     const layerIds = this.getSelected();
     if (layerIds.length < 2) {
-      showAlert('레이어를 2개 이상 선택해주세요.');
+      showAlert(t('레이어를 2개 이상 선택해주세요.'));
       return;
     }
 
@@ -152,21 +153,21 @@ class LayerMergePanel {
       });
 
       const layerInfo = layerManager.getLayer(result.layerId);
-      let message = `레이어를 합쳤습니다.\n`
-        + `- 합친 레이어: ${result.sourceCount}개\n`
-        + `- 객체: ${result.featureCount}개\n`
-        + `- 결과 레이어: ${layerInfo ? layerInfo.name : ''}`;
+      let message = t('레이어를 합쳤습니다.\n- 합친 레이어: {sources}개\n- 객체: {features}개\n- 결과 레이어: {name}', {
+        sources: result.sourceCount,
+        features: result.featureCount,
+        name: layerInfo ? layerInfo.name : ''
+      });
 
       // 점·선·면이 섞이면 스타일이 한 종류 기준으로만 잡힌다 — 미리 알려 준다
       if (result.geometryTypes.length > 1) {
-        message += `\n\n※ 도형 종류가 섞여 있습니다 (${result.geometryTypes.join(', ')}).\n`
-          + '스타일은 한 종류 기준으로 적용됩니다.';
+        message += '\n\n' + t('※ 도형 종류가 섞여 있습니다 ({types}).\n스타일은 한 종류 기준으로 적용됩니다.', { types: result.geometryTypes.join(', ') });
       }
 
       showAlert(message);
       this.close();
     } catch (error) {
-      showAlert('합치기 실패: ' + error.message);
+      showAlert(t('합치기 실패: {msg}', { msg: error.message }));
     }
   }
 

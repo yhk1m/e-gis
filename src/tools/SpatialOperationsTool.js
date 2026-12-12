@@ -8,6 +8,7 @@ import { layerManager } from '../core/LayerManager.js';
 import { eventBus } from '../utils/EventBus.js';
 import GeoJSON from 'ol/format/GeoJSON';
 import { mergeProperties, withTag } from './spatialAttributes.js';
+import { t } from '../i18n/index.js';
 
 class SpatialOperationsTool {
   constructor() {
@@ -27,14 +28,14 @@ class SpatialOperationsTool {
     const layer2 = layerManager.getLayer(layerId2);
 
     if (!layer1 || !layer2) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     const features1 = this.getGeoJSONFeatures(layer1);
     const features2 = this.getGeoJSONFeatures(layer2);
 
     if (features1.length === 0 || features2.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     const results = options.keepFeatures
@@ -42,7 +43,7 @@ class SpatialOperationsTool {
       : this.clipOverlapping(features1, features2);
 
     if (results.length === 0) {
-      throw new Error('겹치는 영역이 없습니다.');
+      throw new Error(t('겹치는 영역이 없습니다.'));
     }
 
     const separator = options.keepFeatures ? '_겹침_' : '_∩_';
@@ -171,14 +172,14 @@ class SpatialOperationsTool {
     const layer2 = layerManager.getLayer(layerId2);
 
     if (!layer1 || !layer2) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     const features1 = this.getGeoJSONFeatures(layer1);
     const features2 = this.getGeoJSONFeatures(layer2);
 
     if (features1.length === 0 || features2.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     // 피처 유지 모드: 자르지도 뭉치지도 않고 그대로 합친다 (속성이 온전히 남는다)
@@ -203,7 +204,7 @@ class SpatialOperationsTool {
     }
 
     if (!result) {
-      throw new Error('합집합 연산에 실패했습니다.');
+      throw new Error(t('합집합 연산에 실패했습니다.'));
     }
 
     return this.createResultLayer([result], `${layer1.name}_∪_${layer2.name}`, '#3b82f6');
@@ -234,14 +235,14 @@ class SpatialOperationsTool {
     const layer2 = layerManager.getLayer(layerId2);
 
     if (!layer1 || !layer2) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     const features1 = this.getGeoJSONFeatures(layer1);
     const features2 = this.getGeoJSONFeatures(layer2);
 
     if (features1.length === 0 || features2.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     const results = options.keepFeatures
@@ -251,8 +252,8 @@ class SpatialOperationsTool {
     if (results.length === 0) {
       throw new Error(
         options.keepFeatures
-          ? '모든 피처가 겹쳐서 남는 피처가 없습니다.'
-          : '차집합 연산에 실패했습니다.'
+          ? t('모든 피처가 겹쳐서 남는 피처가 없습니다.')
+          : t('차집합 연산에 실패했습니다.')
       );
     }
 
@@ -346,17 +347,17 @@ class SpatialOperationsTool {
     const pointLayer = layerManager.getLayer(pointLayerId);
 
     if (!polygonLayer || !pointLayer) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     const polygons = this.getGeoJSONFeatures(polygonLayer);
     const pointFeatures = this.getGeoJSONFeatures(pointLayer);
 
     if (polygons.length === 0) {
-      throw new Error('폴리곤 레이어에 피처가 없습니다.');
+      throw new Error(t('폴리곤 레이어에 피처가 없습니다.'));
     }
     if (pointFeatures.length === 0) {
-      throw new Error('포인트 레이어에 피처가 없습니다.');
+      throw new Error(t('포인트 레이어에 피처가 없습니다.'));
     }
 
     const results = [];
@@ -393,8 +394,8 @@ class SpatialOperationsTool {
 
     if (results.length === 0) {
       throw new Error(outside
-        ? '폴리곤 밖에 있는 포인트가 없습니다. 모든 포인트가 폴리곤 안에 있습니다.'
-        : '어떤 폴리곤에도 포함된 포인트가 없습니다.');
+        ? t('폴리곤 밖에 있는 포인트가 없습니다. 모든 포인트가 폴리곤 안에 있습니다.')
+        : t('어떤 폴리곤에도 포함된 포인트가 없습니다.'));
     }
 
     const result = this.createResultLayer(
@@ -494,11 +495,11 @@ class SpatialOperationsTool {
    */
   getOperations() {
     return [
-      { value: 'intersect', label: '교차 (Intersect)', description: '두 레이어가 겹치는 영역' },
-      { value: 'union', label: '합집합 (Union)', description: '두 레이어를 하나로 합침' },
-      { value: 'difference', label: '차집합 (Difference)', description: '첫 번째 레이어에서 두 번째 제거' },
-      { value: 'clip', label: '클리핑 (Clip)', description: '클립 영역으로 자르기' },
-      { value: 'pointsInPolygon', label: '포인트 추출 (Points in Polygon)', description: '폴리곤 안 또는 밖의 포인트를 뽑습니다' }
+      { value: 'intersect', label: t('교차 (Intersect)'), description: t('두 레이어가 겹치는 영역') },
+      { value: 'union', label: t('합집합 (Union)'), description: t('두 레이어를 하나로 합침') },
+      { value: 'difference', label: t('차집합 (Difference)'), description: t('첫 번째 레이어에서 두 번째 제거') },
+      { value: 'clip', label: t('클리핑 (Clip)'), description: t('클립 영역으로 자르기') },
+      { value: 'pointsInPolygon', label: t('포인트 추출 (Points in Polygon)'), description: t('폴리곤 안 또는 밖의 포인트를 뽑습니다') }
     ];
   }
 }

@@ -5,6 +5,7 @@
 
 import { eventBus } from '../utils/EventBus.js';
 import { stateManager } from './StateManager.js';
+import { t } from '../i18n/index.js';
 
 // Supabase 설정 (하드코딩)
 const SUPABASE_URL = 'https://lufbotdmhgsuvejlytgh.supabase.co';
@@ -127,7 +128,7 @@ class SupabaseManager {
    * 이메일/비밀번호로 회원가입
    */
   async signUp(email, password) {
-    if (!this.supabase) throw new Error('Supabase가 설정되지 않았습니다.');
+    if (!this.supabase) throw new Error(t('Supabase가 설정되지 않았습니다.'));
 
     const { data, error } = await this.supabase.auth.signUp({
       email,
@@ -142,7 +143,7 @@ class SupabaseManager {
    * 이메일/비밀번호로 로그인
    */
   async signIn(email, password) {
-    if (!this.supabase) throw new Error('Supabase가 설정되지 않았습니다.');
+    if (!this.supabase) throw new Error(t('Supabase가 설정되지 않았습니다.'));
 
     const { data, error } = await this.supabase.auth.signInWithPassword({
       email,
@@ -158,7 +159,7 @@ class SupabaseManager {
    * Google OAuth 로그인
    */
   async signInWithGoogle() {
-    if (!this.supabase) throw new Error('Supabase가 설정되지 않았습니다.');
+    if (!this.supabase) throw new Error(t('Supabase가 설정되지 않았습니다.'));
 
     const { data, error } = await this.supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -200,7 +201,7 @@ class SupabaseManager {
    */
   async updatePassword(newPassword) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { error } = await this.supabase.auth.updateUser({
@@ -216,7 +217,7 @@ class SupabaseManager {
    */
   async updateUserMetadata(metadata) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase.auth.updateUser({
@@ -237,7 +238,7 @@ class SupabaseManager {
    * 회원가입 (동의 정보 포함)
    */
   async signUpWithConsent(email, password, consentData) {
-    if (!this.supabase) throw new Error('Supabase가 설정되지 않았습니다.');
+    if (!this.supabase) throw new Error(t('Supabase가 설정되지 않았습니다.'));
 
     const { data, error } = await this.supabase.auth.signUp({
       email,
@@ -285,7 +286,7 @@ class SupabaseManager {
    */
   async getProfile() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase
@@ -303,7 +304,7 @@ class SupabaseManager {
    */
   async saveProfile(profileData) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase
@@ -334,7 +335,7 @@ class SupabaseManager {
    */
   async getSchoolStats() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase
@@ -416,10 +417,10 @@ class SupabaseManager {
    */
   async listMembers() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
     if (!this.isAdmin()) {
-      throw new Error('관리자만 접근할 수 있습니다.');
+      throw new Error(t('관리자만 접근할 수 있습니다.'));
     }
 
     const { data, error } = await this.supabase.rpc('admin_list_members');
@@ -432,10 +433,10 @@ class SupabaseManager {
    */
   async updateMemberProfile(userId, { name, nickname, region, school }) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
     if (!this.isAdmin()) {
-      throw new Error('관리자만 접근할 수 있습니다.');
+      throw new Error(t('관리자만 접근할 수 있습니다.'));
     }
 
     const { error } = await this.supabase.rpc('admin_update_member_profile', {
@@ -454,10 +455,10 @@ class SupabaseManager {
    */
   async deleteMember(userId) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
     if (!this.isAdmin()) {
-      throw new Error('관리자만 접근할 수 있습니다.');
+      throw new Error(t('관리자만 접근할 수 있습니다.'));
     }
 
     const { error } = await this.supabase.rpc('admin_delete_member', {
@@ -474,7 +475,7 @@ class SupabaseManager {
    */
   async verifyPassword(password) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
     if (!password) return false;
 
@@ -492,7 +493,7 @@ class SupabaseManager {
    */
   async saveProject(projectName, projectData) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase
@@ -516,7 +517,7 @@ class SupabaseManager {
    */
   async listProjects() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase
@@ -534,7 +535,7 @@ class SupabaseManager {
    */
   async loadProject(projectId) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { data, error } = await this.supabase
@@ -553,7 +554,7 @@ class SupabaseManager {
    */
   async deleteProject(projectId) {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { error } = await this.supabase
@@ -571,7 +572,7 @@ class SupabaseManager {
    */
   async deleteAllProjects() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { error } = await this.supabase
@@ -588,7 +589,7 @@ class SupabaseManager {
    */
   async deleteProfile() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { error } = await this.supabase
@@ -609,7 +610,7 @@ class SupabaseManager {
    */
   async deleteAccount() {
     if (!this.supabase || !this.user) {
-      throw new Error('로그인이 필요합니다.');
+      throw new Error(t('로그인이 필요합니다.'));
     }
 
     const { error } = await this.supabase.rpc('delete_own_account');

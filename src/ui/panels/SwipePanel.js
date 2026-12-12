@@ -19,14 +19,15 @@ import { findBasemap } from '../../core/basemaps.js';
 import { eventBus, Events } from '../../utils/EventBus.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { GLASS_ATTR, GLASS_ID, OFFSET_PROPS } from '../../labs/glass.js';
+import { t } from '../../i18n/index.js';
 
 export const SWIPE_LAB_ID = 'swipe';
 
 /** glass.css 가 지도를 창 전체에 까는 조건 — 이 밖(태블릿·휴대폰)에서는 오프셋이 의미가 없다. */
 export const GLASS_DESKTOP_QUERY = '(min-width: 1025px) and (pointer: fine)';
 
-const VIEW3D_MESSAGE = '3D 보기 중에는 스와이프 비교를 쓸 수 없습니다. 2D로 돌아간 뒤 여세요.';
-const GLOBE_MESSAGE = '지구본 보기 중에는 스와이프 비교를 쓸 수 없습니다. 지구본을 닫은 뒤 여세요.';
+const VIEW3D_MESSAGE = t('3D 보기 중에는 스와이프 비교를 쓸 수 없습니다. 2D로 돌아간 뒤 여세요.');
+const GLOBE_MESSAGE = t('지구본 보기 중에는 스와이프 비교를 쓸 수 없습니다. 지구본을 닫은 뒤 여세요.');
 
 /** 3D 보기가 켜져 있는가 — View3DPanel 이 켤 때 #view3d-toggle 에 .active·aria-pressed="true" 를 둔다. */
 function defaultIsView3DActive() {
@@ -170,7 +171,7 @@ export class SwipePanel {
     }
     const options = this.buildOptions();
     if (!options.length) {
-      this.onMessage('비교할 레이어나 배경지도가 없습니다.');
+      this.onMessage(t('비교할 레이어나 배경지도가 없습니다.'));
       return;
     }
     this.fillSelect(options);
@@ -215,8 +216,8 @@ export class SwipePanel {
     // 레이어 이름은 업로드 파일에서 온다 — 값·라벨 모두 이스케이프
     const optionHtml = (o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`;
     let html = '';
-    if (layerGroup.length) html += `<optgroup label="레이어">${layerGroup.map(optionHtml).join('')}</optgroup>`;
-    if (basemapGroup.length) html += `<optgroup label="배경지도">${basemapGroup.map(optionHtml).join('')}</optgroup>`;
+    if (layerGroup.length) html += `<optgroup label="${t('레이어')}">${layerGroup.map(optionHtml).join('')}</optgroup>`;
+    if (basemapGroup.length) html += `<optgroup label="${t('배경지도')}">${basemapGroup.map(optionHtml).join('')}</optgroup>`;
     this.targetSelect.innerHTML = html;
   }
 
@@ -262,7 +263,7 @@ export class SwipePanel {
       }
     }
     if (!olLayer) {
-      this.onMessage('비교 대상을 찾을 수 없습니다.');
+      this.onMessage(t('비교 대상을 찾을 수 없습니다.'));
       this.close();
       return;
     }

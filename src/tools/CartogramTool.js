@@ -16,6 +16,7 @@ import { makeDraggable } from '../utils/DraggableElement.js';
 import { choroplethTool } from './ChoroplethTool.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { makeStroke } from '../utils/strokeStyle.js';
+import { t as tr } from '../i18n/index.js';
 
 class CartogramTool {
   constructor() {
@@ -176,12 +177,12 @@ class CartogramTool {
   createDorlingCartogram(layerId, attribute, options = {}) {
     const layer = layerManager.getLayer(layerId);
     if (!layer || !layer.source) {
-      throw new Error('유효한 레이어를 선택해주세요.');
+      throw new Error(tr('유효한 레이어를 선택해주세요.'));
     }
 
     const features = layer.source.getFeatures();
     if (features.length === 0) {
-      throw new Error('레이어에 객체가 없습니다.');
+      throw new Error(tr('레이어에 객체가 없습니다.'));
     }
 
     const {
@@ -198,7 +199,7 @@ class CartogramTool {
     });
     const cls = this.buildClassification(positives, attribute, colorScheme, method);
     if (!cls) {
-      throw new Error(`속성 "${attribute}"에 유효한 숫자 데이터가 없습니다.`);
+      throw new Error(tr('속성 "{attr}"에 유효한 숫자 데이터가 없습니다.', { attr: attribute }));
     }
 
     const data = cls.data.map(d => {
@@ -330,12 +331,12 @@ class CartogramTool {
   createNonContiguousCartogram(layerId, attribute, options = {}) {
     const layer = layerManager.getLayer(layerId);
     if (!layer || !layer.source) {
-      throw new Error('유효한 레이어를 선택해주세요.');
+      throw new Error(tr('유효한 레이어를 선택해주세요.'));
     }
 
     const features = layer.source.getFeatures();
     if (features.length === 0) {
-      throw new Error('레이어에 객체가 없습니다.');
+      throw new Error(tr('레이어에 객체가 없습니다.'));
     }
 
     const {
@@ -349,7 +350,7 @@ class CartogramTool {
     });
     const cls = this.buildClassification(positives, attribute, colorScheme, method);
     if (!cls) {
-      throw new Error(`속성 "${attribute}"에 유효한 숫자 데이터가 없습니다.`);
+      throw new Error(tr('속성 "{attr}"에 유효한 숫자 데이터가 없습니다.', { attr: attribute }));
     }
 
     // 면적이 값에 비례하도록 스케일 (scale = sqrt(value / 기준값))
@@ -400,12 +401,12 @@ class CartogramTool {
   createContiguousCartogram(layerId, attribute, options = {}) {
     const layer = layerManager.getLayer(layerId);
     if (!layer || !layer.source) {
-      throw new Error('유효한 레이어를 선택해주세요.');
+      throw new Error(tr('유효한 레이어를 선택해주세요.'));
     }
 
     const features = layer.source.getFeatures();
     if (features.length === 0) {
-      throw new Error('레이어에 객체가 없습니다.');
+      throw new Error(tr('레이어에 객체가 없습니다.'));
     }
 
     const {
@@ -421,7 +422,7 @@ class CartogramTool {
     });
     const cls = this.buildClassification(positives, attribute, colorScheme, method);
     if (!cls) {
-      throw new Error(`속성 "${attribute}"에 유효한 숫자 데이터가 없습니다.`);
+      throw new Error(tr('속성 "{attr}"에 유효한 숫자 데이터가 없습니다.', { attr: attribute }));
     }
 
     // 원래 폴리곤 형태를 유지한 채 면적만 값에 비례하도록 변형 (Dougenik 1985)
@@ -858,7 +859,7 @@ class CartogramTool {
       )));
       const isSquare = opts.sizeLegend.shape === 'square';
       const radius = isSquare ? '2px' : '50%';
-      const sizeTitle = isSquare ? '사각형 크기 = 값' : '원 크기 = 값';
+      const sizeTitle = isSquare ? tr('사각형 크기 = 값') : tr('원 크기 = 값');
       sizeHtml = `
         <div class="legend-subtitle">${sizeTitle}</div>
         <div class="legend-size">

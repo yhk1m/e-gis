@@ -10,6 +10,7 @@
 
 import { layerManager } from '../core/LayerManager.js';
 import { isVectorLayer } from '../utils/layerSelect.js';
+import { t } from '../i18n/index.js';
 
 /** 합칠 때 각 객체에 남기는 원본 레이어 이름 필드 */
 export const SOURCE_FIELD = '원본레이어';
@@ -53,7 +54,7 @@ class LayerCombineTool {
 
   groupKey(feature, field) {
     const v = feature.get(field);
-    return (v === undefined || v === null || String(v).trim() === '') ? '(빈값)' : String(v);
+    return (v === undefined || v === null || String(v).trim() === '') ? t('(빈값)') : String(v);
   }
 
   /**
@@ -67,7 +68,7 @@ class LayerCombineTool {
       .filter(l => l && isVectorLayer(l));
 
     if (layers.length < 2) {
-      throw new Error('합치려면 레이어를 2개 이상 선택해야 합니다.');
+      throw new Error(t('합치려면 레이어를 2개 이상 선택해야 합니다.'));
     }
 
     const keepSourceName = options.keepSourceName !== false;
@@ -85,11 +86,11 @@ class LayerCombineTool {
     });
 
     if (features.length === 0) {
-      throw new Error('선택한 레이어에 객체가 없습니다.');
+      throw new Error(t('선택한 레이어에 객체가 없습니다.'));
     }
 
     const name = (options.name && options.name.trim())
-      || `${layers[0].name} 외 ${layers.length - 1}개 합침`;
+      || t('{name} 외 {n}개 합침', { name: layers[0].name, n: layers.length - 1 });
 
     const newLayerId = layerManager.addLayer({
       name: layerManager.uniqueName(name),
@@ -120,7 +121,7 @@ class LayerCombineTool {
   splitByField(layerId, field, options = {}) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !isVectorLayer(layerInfo)) {
-      throw new Error('나눌 수 있는 레이어가 아닙니다.');
+      throw new Error(t('나눌 수 있는 레이어가 아닙니다.'));
     }
 
     const groups = new Map();
@@ -130,9 +131,9 @@ class LayerCombineTool {
       groups.get(key).push(feature.clone());
     });
 
-    if (groups.size === 0) throw new Error('나눌 객체가 없습니다.');
+    if (groups.size === 0) throw new Error(t('나눌 객체가 없습니다.'));
     if (groups.size > MAX_SPLIT_LAYERS) {
-      throw new Error(`레이어가 ${groups.size}개 만들어집니다. ${MAX_SPLIT_LAYERS}개까지만 나눌 수 있습니다.\n다른 필드를 고르거나 먼저 걸러내세요.`);
+      throw new Error(t('레이어가 {n}개 만들어집니다. {max}개까지만 나눌 수 있습니다.\n다른 필드를 고르거나 먼저 걸러내세요.', { n: groups.size, max: MAX_SPLIT_LAYERS }));
     }
 
     const created = [];
@@ -163,13 +164,13 @@ class LayerCombineTool {
   splitByFeature(layerId, options = {}) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo || !isVectorLayer(layerInfo)) {
-      throw new Error('나눌 수 있는 레이어가 아닙니다.');
+      throw new Error(t('나눌 수 있는 레이어가 아닙니다.'));
     }
 
     const features = layerInfo.source.getFeatures();
-    if (features.length === 0) throw new Error('나눌 객체가 없습니다.');
+    if (features.length === 0) throw new Error(t('나눌 객체가 없습니다.'));
     if (features.length > MAX_SPLIT_LAYERS) {
-      throw new Error(`레이어가 ${features.length}개 만들어집니다. ${MAX_SPLIT_LAYERS}개까지만 나눌 수 있습니다.\n속성값 기준으로 나누는 편이 낫습니다.`);
+      throw new Error(t('레이어가 {n}개 만들어집니다. {max}개까지만 나눌 수 있습니다.\n속성값 기준으로 나누는 편이 낫습니다.', { n: features.length, max: MAX_SPLIT_LAYERS }));
     }
 
     const created = [];

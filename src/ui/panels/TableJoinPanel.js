@@ -6,6 +6,7 @@ import { tableJoinTool } from "../../tools/TableJoinTool.js";
 import { layerManager } from "../../core/LayerManager.js";
 import { buildLayerOptions, resolveInitialLayerId } from "../../utils/layerSelect.js";
 import { showAlert } from "../../utils/dialogs.js";
+import { t } from "../../i18n/index.js";
 
 class TableJoinPanel {
   constructor() {
@@ -18,7 +19,7 @@ class TableJoinPanel {
   show(layerId = null) {
     const layers = tableJoinTool.getCompatibleLayers();
     if (layers.length === 0) {
-      showAlert("테이블을 결합할 수 있는 레이어가 없습니다.\n(속성 필드가 있는 벡터 레이어가 필요합니다)");
+      showAlert(t('테이블을 결합할 수 있는 레이어가 없습니다.\n(속성 필드가 있는 벡터 레이어가 필요합니다)'));
       return;
     }
 
@@ -46,22 +47,22 @@ class TableJoinPanel {
 
     return '<div class="choropleth-content" style="width: 420px;">' +
       '<div class="choropleth-header">' +
-        '<h3>테이블 결합</h3>' +
+        '<h3>' + t('테이블 결합') + '</h3>' +
         '<button class="choropleth-close" id="join-close">&times;</button>' +
       '</div>' +
       '<div class="choropleth-body">' +
         '<div class="choropleth-form-group">' +
-          '<label for="join-layer">대상 레이어</label>' +
+          '<label for="join-layer">' + t('대상 레이어') + '</label>' +
           '<select id="join-layer">' + layerOptions + '</select>' +
         '</div>' +
 
         '<div class="choropleth-form-group">' +
-          '<label>데이터 파일 업로드</label>' +
+          '<label>' + t('데이터 파일 업로드') + '</label>' +
           '<div class="file-upload-area" id="csv-upload-area">' +
             '<input type="file" id="csv-file-input" accept=".csv,.txt,.xlsx,.xls" style="display:none">' +
             '<div class="upload-placeholder" id="upload-placeholder">' +
               '<span class="upload-icon">📄</span>' +
-              '<span>CSV 또는 Excel 파일을 드래그하거나 클릭하세요</span>' +
+              '<span>' + t('CSV 또는 Excel 파일을 드래그하거나 클릭하세요') + '</span>' +
             '</div>' +
             '<div class="upload-success" id="upload-success" style="display:none">' +
               '<span class="success-icon">✓</span>' +
@@ -72,36 +73,36 @@ class TableJoinPanel {
         '</div>' +
 
         '<div class="choropleth-form-group">' +
-          '<label for="layer-key-field">레이어 키 필드</label>' +
+          '<label for="layer-key-field">' + t('레이어 키 필드') + '</label>' +
           '<select id="layer-key-field"></select>' +
         '</div>' +
 
         '<div class="choropleth-form-group">' +
-          '<label for="csv-key-field">테이블 키 필드</label>' +
+          '<label for="csv-key-field">' + t('테이블 키 필드') + '</label>' +
           '<select id="csv-key-field" disabled>' +
-            '<option value="">파일을 먼저 업로드하세요</option>' +
+            '<option value="">' + t('파일을 먼저 업로드하세요') + '</option>' +
           '</select>' +
         '</div>' +
 
         '<div class="choropleth-form-group">' +
-          '<label>조인할 필드 선택</label>' +
+          '<label>' + t('조인할 필드 선택') + '</label>' +
           '<div id="join-fields-list" class="join-fields-list">' +
-            '<div class="placeholder-text">파일을 업로드하면 필드가 표시됩니다.</div>' +
+            '<div class="placeholder-text">' + t('파일을 업로드하면 필드가 표시됩니다.') + '</div>' +
           '</div>' +
         '</div>' +
 
         '<div id="join-preview" class="join-preview" style="display:none">' +
-          '<div class="preview-title">조인 미리보기</div>' +
+          '<div class="preview-title">' + t('조인 미리보기') + '</div>' +
           '<div class="preview-stats">' +
-            '<div class="stat-item"><span class="stat-label">매칭:</span> <span id="match-count">0</span></div>' +
-            '<div class="stat-item"><span class="stat-label">미매칭:</span> <span id="unmatch-count">0</span></div>' +
-            '<div class="stat-item"><span class="stat-label">매칭률:</span> <span id="match-rate">0%</span></div>' +
+            '<div class="stat-item"><span class="stat-label">' + t('매칭:') + '</span> <span id="match-count">0</span></div>' +
+            '<div class="stat-item"><span class="stat-label">' + t('미매칭:') + '</span> <span id="unmatch-count">0</span></div>' +
+            '<div class="stat-item"><span class="stat-label">' + t('매칭률:') + '</span> <span id="match-rate">0%</span></div>' +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="choropleth-footer">' +
-        '<button class="btn btn-secondary" id="join-cancel">취소</button>' +
-        '<button class="btn btn-primary" id="join-apply" disabled>조인 실행</button>' +
+        '<button class="btn btn-secondary" id="join-cancel">' + t('취소') + '</button>' +
+        '<button class="btn btn-primary" id="join-apply" disabled>' + t('조인 실행') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -170,7 +171,7 @@ class TableJoinPanel {
     if (!layerKeyField) return;
 
     if (!this.currentLayerId) {
-      layerKeyField.innerHTML = '<option value="">-- 먼저 레이어를 선택하세요 --</option>';
+      layerKeyField.innerHTML = '<option value="">' + t('-- 먼저 레이어를 선택하세요 --') + '</option>';
       layerKeyField.disabled = true;
       return;
     }
@@ -186,7 +187,7 @@ class TableJoinPanel {
     const isCSV = fileName.endsWith(".csv") || fileName.endsWith(".txt");
 
     if (!isExcel && !isCSV) {
-      showAlert("CSV, TXT, XLSX, XLS 파일만 지원됩니다.");
+      showAlert(t('CSV, TXT, XLSX, XLS 파일만 지원됩니다.'));
       return;
     }
 
@@ -203,7 +204,7 @@ class TableJoinPanel {
         this.csvHeaders = result.headers;
         this.onCSVLoaded(file.name);
       } catch (error) {
-        showAlert("파일 파싱 오류: " + error.message);
+        showAlert(t('파일 파싱 오류: {msg}', { msg: error.message }));
       }
     };
 
@@ -220,7 +221,7 @@ class TableJoinPanel {
     const successEl = document.getElementById("upload-success");
     successEl.style.display = "flex";
     document.getElementById("csv-filename").textContent = filename;
-    document.getElementById("csv-row-count").textContent = "(" + this.csvData.length + "행)";
+    document.getElementById("csv-row-count").textContent = "(" + t('{n}행', { n: this.csvData.length }) + ")";
 
     // CSV 키 필드 셀렉트 업데이트
     const csvKeyField = document.getElementById("csv-key-field");
@@ -244,7 +245,7 @@ class TableJoinPanel {
     const joinableFields = this.csvHeaders.filter(h => h !== csvKeyField);
 
     if (joinableFields.length === 0) {
-      container.innerHTML = '<div class="placeholder-text">조인할 필드가 없습니다.</div>';
+      container.innerHTML = '<div class="placeholder-text">' + t('조인할 필드가 없습니다.') + '</div>';
       return;
     }
 
@@ -303,7 +304,7 @@ class TableJoinPanel {
 
   executeJoin() {
     if (!this.currentLayerId) {
-      showAlert("먼저 대상 레이어를 선택해주세요.");
+      showAlert(t('먼저 대상 레이어를 선택해주세요.'));
       return;
     }
 
@@ -312,7 +313,7 @@ class TableJoinPanel {
     const selectedFields = this.getSelectedFields();
 
     if (selectedFields.length === 0) {
-      showAlert("조인할 필드를 선택해주세요.");
+      showAlert(t('조인할 필드를 선택해주세요.'));
       return;
     }
 
@@ -326,14 +327,14 @@ class TableJoinPanel {
       );
 
       showAlert(
-        "테이블 결합 완료!\n" +
-        "- 조인된 피처: " + result.joinedCount + "/" + result.totalFeatures + "\n" +
-        "- 추가된 필드: " + result.fieldsAdded.join(", ")
+        t('테이블 결합 완료!\n- 조인된 피처: {joined}/{total}\n- 추가된 필드: {fields}', {
+          joined: result.joinedCount, total: result.totalFeatures, fields: result.fieldsAdded.join(", ")
+        })
       );
 
       this.close();
     } catch (error) {
-      showAlert("조인 실패: " + error.message);
+      showAlert(t('조인 실패: {msg}', { msg: error.message }));
     }
   }
 

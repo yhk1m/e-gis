@@ -5,6 +5,7 @@
  * OpenLayers·레이어를 모르는 순수 모듈이다. 피처는 getGeometry()/getProperties()
  * 만 있으면 되고, 도형은 좌표를 돌려주는 것으로 충분하다.
  */
+import { t } from '../i18n/index.js';
 
 /** 격자로 묶을 수 있는 도형인가 — 점 계열만 받는다 */
 const POINT_TYPES = new Set(['Point', 'MultiPoint']);
@@ -50,7 +51,7 @@ export const CELL_SIZE_OPTIONS = [
   { value: '1000', label: '1km' },
   { value: '5000', label: '5km' },
   { value: '10000', label: '10km' },
-  { value: '', label: '직접 입력' }
+  { value: '', label: t('직접 입력') }
 ];
 
 /** 직접 입력에서 받아들일 최소 크기(m). 더 잘게 쪼개면 칸 수가 폭발한다. */
@@ -67,15 +68,15 @@ export function resolveCellSize(selected, typed) {
   const text = String(raw === undefined || raw === null ? '' : raw).trim();
 
   if (text === '') {
-    return { error: '격자 크기를 입력해 주세요.' };
+    return { error: t('격자 크기를 입력해 주세요.') };
   }
 
   const size = Number(text);
   if (!Number.isFinite(size) || size <= 0) {
-    return { error: '격자 크기는 0보다 큰 숫자여야 합니다.' };
+    return { error: t('격자 크기는 0보다 큰 숫자여야 합니다.') };
   }
   if (size < MIN_CELL_SIZE) {
-    return { error: `격자 크기는 ${MIN_CELL_SIZE}m 이상이어야 합니다.` };
+    return { error: t('격자 크기는 {min}m 이상이어야 합니다.', { min: MIN_CELL_SIZE }) };
   }
 
   return { cellSize: size };

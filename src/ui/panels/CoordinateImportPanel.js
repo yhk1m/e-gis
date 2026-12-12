@@ -7,6 +7,7 @@ import { tableLoader } from '../../loaders/TableLoader.js';
 import { coordinateSystem } from '../../core/CoordinateSystem.js';
 import { detectCrs } from '../../core/CrsDetector.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class CoordinateImportPanel {
   constructor() {
@@ -44,17 +45,17 @@ class CoordinateImportPanel {
   getModalHTML() {
     return '<div class="modal-content coord-import-content">' +
       '<div class="modal-header">' +
-        '<h3>좌표 데이터 가져오기</h3>' +
+        '<h3>' + t('좌표 데이터 가져오기') + '</h3>' +
         '<button class="modal-close" id="coord-import-close">&times;</button>' +
       '</div>' +
       '<div class="modal-body">' +
         '<div class="form-group">' +
-          '<label>파일 선택</label>' +
+          '<label>' + t('파일 선택') + '</label>' +
           '<div class="file-upload-area" id="coord-file-area">' +
             '<input type="file" id="coord-file-input" accept=".csv,.txt,.xlsx,.xls" style="display:none">' +
             '<div class="upload-placeholder" id="coord-upload-placeholder">' +
               '<span class="upload-icon">📄</span>' +
-              '<span>CSV 또는 Excel 파일을 선택하세요</span>' +
+              '<span>' + t('CSV 또는 Excel 파일을 선택하세요') + '</span>' +
             '</div>' +
             '<div class="upload-success" id="coord-upload-success" style="display:none">' +
               '<span class="success-icon">✓</span>' +
@@ -65,33 +66,33 @@ class CoordinateImportPanel {
         '</div>' +
         '<div id="coord-settings" style="display:none">' +
           '<div class="form-group">' +
-            '<label for="coord-lat-column">위도(Y) 컬럼</label>' +
-            '<select id="coord-lat-column"><option value="">컬럼 선택</option></select>' +
+            '<label for="coord-lat-column">' + t('위도(Y) 컬럼') + '</label>' +
+            '<select id="coord-lat-column"><option value="">' + t('컬럼 선택') + '</option></select>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label for="coord-lon-column">경도(X) 컬럼</label>' +
-            '<select id="coord-lon-column"><option value="">컬럼 선택</option></select>' +
+            '<label for="coord-lon-column">' + t('경도(X) 컬럼') + '</label>' +
+            '<select id="coord-lon-column"><option value="">' + t('컬럼 선택') + '</option></select>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label for="coord-crs">좌표계</label>' +
+            '<label for="coord-crs">' + t('좌표계') + '</label>' +
             '<select id="coord-crs">' + this.crsOptions() + '</select>' +
           '</div>' +
           '<div class="form-group">' +
-            '<label for="coord-layer-name">레이어 이름</label>' +
-            '<input type="text" id="coord-layer-name" placeholder="레이어 이름">' +
+            '<label for="coord-layer-name">' + t('레이어 이름') + '</label>' +
+            '<input type="text" id="coord-layer-name" placeholder="' + t('레이어 이름') + '">' +
           '</div>' +
           '<div class="coord-preview" id="coord-preview">' +
-            '<div class="preview-title">미리보기</div>' +
+            '<div class="preview-title">' + t('미리보기') + '</div>' +
             '<div class="preview-info">' +
-              '<span>유효 좌표: <strong id="valid-count">0</strong>개</span>' +
-              '<span>잘못된 좌표: <strong id="invalid-count">0</strong>개</span>' +
+              '<span>' + t('유효 좌표: {n}개', { n: '<strong id="valid-count">0</strong>' }) + '</span>' +
+              '<span>' + t('잘못된 좌표: {n}개', { n: '<strong id="invalid-count">0</strong>' }) + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
-        '<button class="btn btn-secondary" id="coord-import-cancel">취소</button>' +
-        '<button class="btn btn-primary" id="coord-import-apply" disabled>레이어 생성</button>' +
+        '<button class="btn btn-secondary" id="coord-import-cancel">' + t('취소') + '</button>' +
+        '<button class="btn btn-primary" id="coord-import-apply" disabled>' + t('레이어 생성') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -227,7 +228,7 @@ class CoordinateImportPanel {
       document.getElementById('coord-upload-placeholder').style.display = 'none';
       document.getElementById('coord-upload-success').style.display = 'flex';
       document.getElementById('coord-filename').textContent = file.name;
-      document.getElementById('coord-row-count').textContent = `(${tableLoader.data.length}행)`;
+      document.getElementById('coord-row-count').textContent = `(${t('{n}행', { n: tableLoader.data.length })})`;
 
       // 설정 영역 표시
       document.getElementById('coord-settings').style.display = 'block';
@@ -251,7 +252,7 @@ class CoordinateImportPanel {
       this.updatePreview();
 
     } catch (error) {
-      showAlert('파일 로드 실패: ' + error.message);
+      showAlert(t('파일 로드 실패: {msg}', { msg: error.message }));
     }
   }
 
@@ -266,10 +267,10 @@ class CoordinateImportPanel {
     const lonSelect = document.getElementById('coord-lon-column');
 
     // 숫자형 컬럼 우선 표시
-    let options = '<option value="">컬럼 선택</option>';
+    let options = '<option value="">' + t('컬럼 선택') + '</option>';
 
     if (numericCols.length > 0) {
-      options += '<optgroup label="숫자형 컬럼">';
+      options += '<optgroup label="' + t('숫자형 컬럼') + '">';
       numericCols.forEach(col => {
         options += `<option value="${col}">${col}</option>`;
       });
@@ -277,7 +278,7 @@ class CoordinateImportPanel {
     }
 
     // 모든 컬럼도 표시
-    options += '<optgroup label="모든 컬럼">';
+    options += '<optgroup label="' + t('모든 컬럼') + '">';
     allCols.forEach(col => {
       if (!numericCols.includes(col)) {
         options += `<option value="${col}">${col}</option>`;
@@ -345,25 +346,25 @@ class CoordinateImportPanel {
     const sourceCrs = this.selectedCrs();
 
     if (!latCol || !lonCol) {
-      showAlert('위도와 경도 컬럼을 선택해주세요.');
+      showAlert(t('위도와 경도 컬럼을 선택해주세요.'));
       return;
     }
 
     const applyBtn = document.getElementById('coord-import-apply');
     applyBtn.disabled = true;
-    applyBtn.textContent = '생성 중...';
+    applyBtn.textContent = t('생성 중...');
 
     try {
       const result = tableLoader.createPointLayer(latCol, lonCol, layerName, sourceCrs);
 
-      showAlert(`레이어 생성 완료!\n- 레이어: ${result.layerName}\n- 포인트 수: ${result.featureCount}\n- 제외된 행: ${result.skippedCount}`);
+      showAlert(t('레이어 생성 완료!\n- 레이어: {name}\n- 포인트 수: {n}\n- 제외된 행: {skip}', { name: result.layerName, n: result.featureCount, skip: result.skippedCount }));
 
       tableLoader.clear();
       this.close();
     } catch (error) {
-      showAlert('레이어 생성 실패: ' + error.message);
+      showAlert(t('레이어 생성 실패: {msg}', { msg: error.message }));
       applyBtn.disabled = false;
-      applyBtn.textContent = '레이어 생성';
+      applyBtn.textContent = t('레이어 생성');
     }
   }
 

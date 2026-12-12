@@ -9,6 +9,7 @@ import { geojsonLoader } from '../loaders/GeoJSONLoader.js';
 import { demLoader } from '../loaders/DEMLoader.js';
 import { parseFlowXlsx, parseFlowCsv, decodeCsvBytes } from '../loaders/FlowLoader.js';
 import * as XLSX from 'xlsx';
+import { t as tr } from '../i18n/index.js';
 
 const BUILTIN_BASE = './data/builtin/';
 
@@ -72,7 +73,7 @@ class BuiltinDataManager {
    */
   async loadPracticeDataset(typeId, datasetId) {
     const dataset = this.getPracticeDataset(typeId, datasetId);
-    if (!dataset) throw new Error('실습 데이터셋을 찾을 수 없습니다: ' + datasetId);
+    if (!dataset) throw new Error(tr('실습 데이터셋을 찾을 수 없습니다: {id}', { id: datasetId }));
 
     const url = BUILTIN_BASE + dataset.file;
     if (dataset.type === 'spatial') {
@@ -85,7 +86,7 @@ class BuiltinDataManager {
     }
     if (dataset.type === 'flow') {
       const resp = await fetch(url);
-      if (!resp.ok) throw new Error('파일을 찾을 수 없습니다: ' + dataset.file);
+      if (!resp.ok) throw new Error(tr('파일을 찾을 수 없습니다: {file}', { file: dataset.file }));
       const buf = await resp.arrayBuffer();
       const { headers, data } = /\.csv$/i.test(dataset.file)
         ? parseFlowCsv(decodeCsvBytes(buf))   // UTF-8 이 아니면 CP949 로 다시 읽는다
@@ -94,12 +95,12 @@ class BuiltinDataManager {
     }
     if (dataset.type === 'attribute' || dataset.type === 'coordinate') {
       const resp = await fetch(url);
-      if (!resp.ok) throw new Error('파일을 찾을 수 없습니다: ' + dataset.file);
+      if (!resp.ok) throw new Error(tr('파일을 찾을 수 없습니다: {file}', { file: dataset.file }));
       const arrayBuffer = await resp.arrayBuffer();
       const { headers, data } = this._parseXlsxBuffer(arrayBuffer);
       return { type: dataset.type, headers, data, fileName: dataset.name, dataset };
     }
-    throw new Error('알 수 없는 데이터 유형: ' + dataset.type);
+    throw new Error(tr('알 수 없는 데이터 유형: {type}', { type: dataset.type }));
   }
 
   /**
@@ -110,7 +111,7 @@ class BuiltinDataManager {
     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
     const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
 
-    if (jsonData.length < 2) throw new Error('데이터가 없습니다.');
+    if (jsonData.length < 2) throw new Error(tr('데이터가 없습니다.'));
 
     const headers = jsonData[0].map(h => String(h || '').trim()).filter(h => h);
     const data = [];
@@ -159,7 +160,7 @@ class BuiltinDataManager {
         // 파일명이 광역자치단체명 그 자체 (예: "세종특별자치시")
         group = item.name;
       } else {
-        group = '기타';
+        group = tr('기타');
       }
       if (!groups[group]) groups[group] = [];
       groups[group].push(item);
@@ -215,7 +216,7 @@ class BuiltinDataManager {
    */
   async loadRaster(datasetId, options = {}) {
     const dataset = this.rasterCatalog.find(d => d.id === datasetId);
-    if (!dataset) throw new Error('래스터 데이터셋을 찾을 수 없습니다: ' + datasetId);
+    if (!dataset) throw new Error(tr('래스터 데이터셋을 찾을 수 없습니다: {id}', { id: datasetId }));
     const url = BUILTIN_BASE + dataset.file;
     return await demLoader.loadFromUrl(url, dataset.name, options);
   }

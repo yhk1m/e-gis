@@ -19,8 +19,9 @@ import {
 import { DEFAULT_FLOW_STYLE } from '../../flow/FlowRenderer.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t as tr } from '../../i18n/index.js';
 
-const RAMP_LABELS = { teal: '청록', blue: '파랑', orange: '주황', purple: '보라' };
+const RAMP_LABELS = { teal: tr('청록'), blue: tr('파랑'), orange: tr('주황'), purple: tr('보라') };
 
 class FlowPanel {
   constructor() {
@@ -130,8 +131,8 @@ class FlowPanel {
     return `
       <div class="modal-content flow-content">
         <div class="modal-header">
-          <h3>${editing ? '흐름도 스타일' : '흐름도 만들기'}</h3>
-          <button class="modal-close" id="flow-close" title="닫기">&times;</button>
+          <h3>${editing ? tr('흐름도 스타일') : tr('흐름도 만들기')}</h3>
+          <button class="modal-close" id="flow-close" title="${tr('닫기')}">&times;</button>
         </div>
         <div class="modal-body">
           ${editing ? '' : this._dataSectionHTML() + this._locationSectionHTML()}
@@ -139,8 +140,8 @@ class FlowPanel {
           ${this._styleSectionHTML()}
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" id="flow-cancel">취소</button>
-          <button class="btn btn-primary" id="flow-create" ${this._canCreate() ? '' : 'disabled'}>${editing ? '적용' : '흐름 레이어 만들기'}</button>
+          <button class="btn btn-secondary" id="flow-cancel">${tr('취소')}</button>
+          <button class="btn btn-primary" id="flow-create" ${this._canCreate() ? '' : 'disabled'}>${editing ? tr('적용') : tr('흐름 레이어 만들기')}</button>
         </div>
       </div>`;
   }
@@ -157,32 +158,32 @@ class FlowPanel {
     const colSelect = (id, value) => `<select id="${id}">${t.headers.map((h) => `<option value="${escapeHtml(h)}" ${h === value ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}</select>`;
     return `
       <div class="flow-section">
-        <div class="flow-section-title">1. 흐름 데이터 <span class="flow-muted">출발 · 도착 · 양</span></div>
+        <div class="flow-section-title">${tr('1. 흐름 데이터')} <span class="flow-muted">${tr('출발 · 도착 · 양')}</span></div>
         <div class="form-group">
-          <label for="flow-practice">실습 데이터</label>
-          <select id="flow-practice"><option value="">선택…</option>${practiceOptions}</select>
+          <label for="flow-practice">${tr('실습 데이터')}</label>
+          <select id="flow-practice"><option value="">${tr('선택…')}</option>${practiceOptions}</select>
         </div>
         <div class="form-group">
-          <label for="flow-file">또는 파일 (CSV / XLSX)</label>
+          <label for="flow-file">${tr('또는 파일 (CSV / XLSX)')}</label>
           <input type="file" id="flow-file" accept=".csv,.txt,.xlsx,.xlsm,.xls">
         </div>
         ${t ? `
-          <div class="flow-loaded">불러온 표: ${escapeHtml(t.fileName)} — ${t.data.length}행 × ${t.headers.length}열</div>
+          <div class="flow-loaded">${tr('불러온 표: {name} — {rows}행 × {cols}열', { name: escapeHtml(t.fileName), rows: t.data.length, cols: t.headers.length })}</div>
           <div class="form-group">
-            <label for="flow-shape">표 형식</label>
+            <label for="flow-shape">${tr('표 형식')}</label>
             <select id="flow-shape">
-              <option value="auto" ${this.shape === 'auto' ? 'selected' : ''}>자동 (${shape === 'matrix' ? '행렬형' : '긴 형식'}으로 판별)</option>
-              <option value="long" ${this.shape === 'long' ? 'selected' : ''}>긴 형식 (출발·도착·양 세 열)</option>
-              <option value="matrix" ${this.shape === 'matrix' ? 'selected' : ''}>행렬형 (행=전출지, 열=전입지)</option>
+              <option value="auto" ${this.shape === 'auto' ? 'selected' : ''}>${tr('자동 ({shape}으로 판별)', { shape: shape === 'matrix' ? tr('행렬형') : tr('긴 형식') })}</option>
+              <option value="long" ${this.shape === 'long' ? 'selected' : ''}>${tr('긴 형식 (출발·도착·양 세 열)')}</option>
+              <option value="matrix" ${this.shape === 'matrix' ? 'selected' : ''}>${tr('행렬형 (행=전출지, 열=전입지)')}</option>
             </select>
           </div>
           ${shape === 'long' ? `
             <div class="flow-cols">
-              <div class="form-group"><label for="flow-col-origin">출발</label>${colSelect('flow-col-origin', this.columns.origin)}</div>
-              <div class="form-group"><label for="flow-col-dest">도착</label>${colSelect('flow-col-dest', this.columns.dest)}</div>
-              <div class="form-group"><label for="flow-col-count">양</label>${colSelect('flow-col-count', this.columns.count)}</div>
+              <div class="form-group"><label for="flow-col-origin">${tr('출발')}</label>${colSelect('flow-col-origin', this.columns.origin)}</div>
+              <div class="form-group"><label for="flow-col-dest">${tr('도착')}</label>${colSelect('flow-col-dest', this.columns.dest)}</div>
+              <div class="form-group"><label for="flow-col-count">${tr('양')}</label>${colSelect('flow-col-count', this.columns.count)}</div>
             </div>` : ''}
-          <div class="flow-muted">흐름 ${this.pairs.length}개${this.skipped ? ` · 건너뛴 행 ${this.skipped}` : ''}</div>
+          <div class="flow-muted">${tr('흐름 {n}개', { n: this.pairs.length })}${this.skipped ? ` · ${tr('건너뛴 행 {n}', { n: this.skipped })}` : ''}</div>
         ` : ''}
       </div>`;
   }
@@ -192,35 +193,35 @@ class FlowPanel {
     const layerOptions = layers.map((l) => `<option value="${escapeHtml(l.id)}" ${l.id === this.baseLayerId ? 'selected' : ''}>${escapeHtml(l.name)} (${l.source.getFeatures().length})</option>`).join('');
     const base = this.baseLayerId ? layerManager.getLayer(this.baseLayerId) : null;
     const fields = base ? layerFieldNames(base) : [];
-    const fieldOptions = (value, allowNone) => (allowNone ? '<option value="">(없음)</option>' : '') +
+    const fieldOptions = (value, allowNone) => (allowNone ? '<option value="">' + tr('(없음)') + '</option>' : '') +
       fields.map((f) => `<option value="${escapeHtml(f)}" ${f === value ? 'selected' : ''}>${escapeHtml(f)}</option>`).join('');
     // 이름 열이 비었거나 도형이 없는 피처는 layerLocations 가 조용히 빼므로, 몇 개가 빠졌는지 알려 준다
     const excluded = (base && this.nameField && this.locationSource === 'layer')
       ? base.source.getFeatures().length - this.candidates.length : 0;
     return `
       <div class="flow-section">
-        <div class="flow-section-title">2. 위치 <span class="flow-muted">출발·도착 이름을 어디에 맞출지</span></div>
+        <div class="flow-section-title">${tr('2. 위치')} <span class="flow-muted">${tr('출발·도착 이름을 어디에 맞출지')}</span></div>
         <div class="flow-radio">
-          <label><input type="radio" name="flow-locsrc" value="layer" ${this.locationSource === 'layer' ? 'checked' : ''}> 지도의 레이어 (행정경계 등)</label>
-          <label><input type="radio" name="flow-locsrc" value="table" ${this.locationSource === 'table' ? 'checked' : ''}> 위치 표 파일 (id · 이름 · 위도 · 경도)</label>
+          <label><input type="radio" name="flow-locsrc" value="layer" ${this.locationSource === 'layer' ? 'checked' : ''}> ${tr('지도의 레이어 (행정경계 등)')}</label>
+          <label><input type="radio" name="flow-locsrc" value="table" ${this.locationSource === 'table' ? 'checked' : ''}> ${tr('위치 표 파일 (id · 이름 · 위도 · 경도)')}</label>
         </div>
         ${this.locationSource === 'layer' ? `
           <div class="form-group">
-            <label for="flow-base-layer">기준 레이어</label>
-            <select id="flow-base-layer"><option value="">선택…</option>${layerOptions}</select>
-            ${layers.length === 0 ? '<div class="flow-muted">먼저 데이터 불러오기에서 행정경계(Area Data)를 추가하세요.</div>' : ''}
+            <label for="flow-base-layer">${tr('기준 레이어')}</label>
+            <select id="flow-base-layer"><option value="">${tr('선택…')}</option>${layerOptions}</select>
+            ${layers.length === 0 ? '<div class="flow-muted">' + tr('먼저 데이터 불러오기에서 행정경계(Area Data)를 추가하세요.') + '</div>' : ''}
           </div>
           ${base ? `
             <div class="flow-cols">
-              <div class="form-group"><label for="flow-name-field">이름 열</label><select id="flow-name-field">${fieldOptions(this.nameField, false)}</select></div>
-              <div class="form-group"><label for="flow-code-field">코드 열</label><select id="flow-code-field">${fieldOptions(this.codeField, true)}</select></div>
+              <div class="form-group"><label for="flow-name-field">${tr('이름 열')}</label><select id="flow-name-field">${fieldOptions(this.nameField, false)}</select></div>
+              <div class="form-group"><label for="flow-code-field">${tr('코드 열')}</label><select id="flow-code-field">${fieldOptions(this.codeField, true)}</select></div>
             </div>
-            ${excluded > 0 ? `<div class="flow-muted">이름·좌표 없는 피처 ${excluded}개 제외</div>` : ''}` : ''}
+            ${excluded > 0 ? `<div class="flow-muted">${tr('이름·좌표 없는 피처 {n}개 제외', { n: excluded })}</div>` : ''}` : ''}
         ` : `
           <div class="form-group">
-            <label for="flow-loc-file">위치 표</label>
+            <label for="flow-loc-file">${tr('위치 표')}</label>
             <input type="file" id="flow-loc-file" accept=".csv,.txt,.xlsx,.xlsm,.xls">
-            ${this.locationTable ? `<div class="flow-loaded">위치 ${this.locationTable.length}개</div>` : ''}
+            ${this.locationTable ? `<div class="flow-loaded">${tr('위치 {n}개', { n: this.locationTable.length })}</div>` : ''}
           </div>
         `}
       </div>`;
@@ -229,7 +230,7 @@ class FlowPanel {
   _matchSectionHTML() {
     const ds = this.dataset;
     const editing = !!this.editingLayerId;
-    if (!ds) return editing ? '' : '<div class="flow-section flow-muted">데이터와 위치를 고르면 매칭 결과가 여기에 나옵니다.</div>';
+    if (!ds) return editing ? '' : '<div class="flow-section flow-muted">' + tr('데이터와 위치를 고르면 매칭 결과가 여기에 나옵니다.') + '</div>';
     const unmatched = ds.meta.unmatched || [];
     const options = this.candidates.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
     const drawable = drawableFlowCount(ds);
@@ -239,20 +240,20 @@ class FlowPanel {
     const unmatchedRows = shown.map((u) => `
       <div class="flow-unmatched-row">
         <span title="${escapeHtml(String(u.count))}">${escapeHtml(u.name)} <span class="flow-muted">${Number(u.count).toLocaleString('ko-KR')}</span></span>
-        ${editing ? '' : `<select data-manual="${escapeHtml(u.name)}" aria-label="${escapeHtml(u.name)} 짝짓기"><option value="">(제외)</option>${options}</select>`}
+        ${editing ? '' : `<select data-manual="${escapeHtml(u.name)}" aria-label="${escapeHtml(tr('{name} 짝짓기', { name: u.name }))}"><option value="">${tr('(제외)')}</option>${options}</select>`}
       </div>`).join('');
     return `
       <div class="flow-section">
-        <div class="flow-section-title">3. 매칭 결과</div>
-        <div>위치 <b>${ds.locations.length}</b>개 · 흐름 <b>${drawable}</b>개${selfCount ? ` (자기 흐름 ${selfCount}개 별도)` : ''}${ds.meta.skipped ? ` · 건너뛴 행 ${ds.meta.skipped}` : ''}</div>
-        ${ds.locations.length < 2 || drawable === 0 ? '<div class="flow-warn">흐름을 그릴 수 없습니다 — 위치가 2개 이상, 흐름이 1개 이상 필요합니다.</div>' : ''}
+        <div class="flow-section-title">${tr('3. 매칭 결과')}</div>
+        <div>${tr('위치 <b>{locs}</b>개 · 흐름 <b>{flows}</b>개', { locs: ds.locations.length, flows: drawable })}${selfCount ? ` ${tr('(자기 흐름 {n}개 별도)', { n: selfCount })}` : ''}${ds.meta.skipped ? ` · ${tr('건너뛴 행 {n}', { n: ds.meta.skipped })}` : ''}</div>
+        ${ds.locations.length < 2 || drawable === 0 ? '<div class="flow-warn">' + tr('흐름을 그릴 수 없습니다 — 위치가 2개 이상, 흐름이 1개 이상 필요합니다.') + '</div>' : ''}
         ${unmatched.length ? `
-          <div class="flow-warn">매칭 안 됨 ${unmatched.length}건${editing ? '' : ' — 아래에서 손으로 짝지을 수 있습니다'}</div>
+          <div class="flow-warn">${editing ? tr('매칭 안 됨 {n}건', { n: unmatched.length }) : tr('매칭 안 됨 {n}건 — 아래에서 손으로 짝지을 수 있습니다', { n: unmatched.length })}</div>
           <div class="flow-unmatched">
             ${unmatchedRows}
-            ${unmatched.length > 30 ? `<div class="flow-muted">… 외 ${unmatched.length - 30}건</div>` : ''}
+            ${unmatched.length > 30 ? `<div class="flow-muted">${tr('… 외 {n}건', { n: unmatched.length - 30 })}</div>` : ''}
           </div>` : ''}
-        ${editing ? '' : `<div class="form-group"><label for="flow-title">레이어 이름</label><input type="text" id="flow-title" value="${escapeHtml(this.title)}"></div>`}
+        ${editing ? '' : `<div class="form-group"><label for="flow-title">${tr('레이어 이름')}</label><input type="text" id="flow-title" value="${escapeHtml(this.title)}"></div>`}
       </div>`;
   }
 
@@ -266,33 +267,33 @@ class FlowPanel {
     const tooMany = this._tooManyToAnimate();
     return `
       <div class="flow-section">
-        <div class="flow-section-title">4. 스타일</div>
+        <div class="flow-section-title">${tr('4. 스타일')}</div>
         <div class="flow-cols">
-          <div class="form-group"><label for="flow-ramp">색상</label>
+          <div class="form-group"><label for="flow-ramp">${tr('색상')}</label>
             <select id="flow-ramp">${Object.keys(COLOR_RAMPS).map((k) => `<option value="${k}" ${k === s.ramp ? 'selected' : ''}>${RAMP_LABELS[k] || k}</option>`).join('')}</select></div>
-          <div class="form-group"><label for="flow-width">굵기 <span id="flow-width-val">${s.widthScale.toFixed(1)}</span>×</label>
+          <div class="form-group"><label for="flow-width">${tr('굵기')} <span id="flow-width-val">${s.widthScale.toFixed(1)}</span>×</label>
             <input type="range" id="flow-width" min="0.3" max="2.5" step="0.1" value="${s.widthScale}"></div>
-          <div class="form-group"><label for="flow-opacity">투명도 <span id="flow-opacity-val">${Math.round(s.opacity * 100)}</span>%</label>
+          <div class="form-group"><label for="flow-opacity">${tr('투명도')} <span id="flow-opacity-val">${Math.round(s.opacity * 100)}</span>%</label>
             <input type="range" id="flow-opacity" min="10" max="100" step="5" value="${Math.round(s.opacity * 100)}"></div>
         </div>
         <div class="flow-checks">
-          <label><input type="checkbox" id="flow-animate" ${s.animate && !tooMany ? 'checked' : ''} ${tooMany ? 'disabled' : ''}> 애니메이션</label>
-          <label>속도 <input type="range" id="flow-speed" min="0.3" max="3" step="0.1" value="${s.animSpeed}" style="width:80px"></label>
-          <label><input type="checkbox" id="flow-locs" ${s.showLocations ? 'checked' : ''}> 위치 원</label>
-          <label><input type="checkbox" id="flow-labels" ${s.showLabels ? 'checked' : ''}> 라벨</label>
-          <label><input type="checkbox" id="flow-curved" ${s.curved ? 'checked' : ''}> 곡선으로 그리기</label>
-          <label><input type="checkbox" id="flow-arrows" ${s.arrowHeads ? 'checked' : ''}> 화살표 표시</label>
-          <label for="flow-circle-mode">위치 원
+          <label><input type="checkbox" id="flow-animate" ${s.animate && !tooMany ? 'checked' : ''} ${tooMany ? 'disabled' : ''}> ${tr('애니메이션')}</label>
+          <label>${tr('속도')} <input type="range" id="flow-speed" min="0.3" max="3" step="0.1" value="${s.animSpeed}" style="width:80px"></label>
+          <label><input type="checkbox" id="flow-locs" ${s.showLocations ? 'checked' : ''}> ${tr('위치 원')}</label>
+          <label><input type="checkbox" id="flow-labels" ${s.showLabels ? 'checked' : ''}> ${tr('라벨')}</label>
+          <label><input type="checkbox" id="flow-curved" ${s.curved ? 'checked' : ''}> ${tr('곡선으로 그리기')}</label>
+          <label><input type="checkbox" id="flow-arrows" ${s.arrowHeads ? 'checked' : ''}> ${tr('화살표 표시')}</label>
+          <label for="flow-circle-mode">${tr('위치 원')}
             <select id="flow-circle-mode">
-              <option value="net" ${s.circleMode !== 'inout' ? 'selected' : ''}>순이동 (초록 유입 · 빨강 유출)</option>
-              <option value="inout" ${s.circleMode === 'inout' ? 'selected' : ''}>유입·유출 비율 (초록 유입 · 빨강 유출 파이)</option>
+              <option value="net" ${s.circleMode !== 'inout' ? 'selected' : ''}>${tr('순이동 (초록 유입 · 빨강 유출)')}</option>
+              <option value="inout" ${s.circleMode === 'inout' ? 'selected' : ''}>${tr('유입·유출 비율 (초록 유입 · 빨강 유출 파이)')}</option>
             </select>
           </label>
-          <label><input type="checkbox" id="flow-self" ${s.includeSelf ? 'checked' : ''}> 자기 흐름을 집계에 포함</label>
-          <label>상위 <input type="number" id="flow-topn" min="0" value="${s.topN}" style="width:60px"> 개만 (0 = 전부)</label>
-          <label><input type="checkbox" id="flow-dark" ${s.darkMode ? 'checked' : ''}> 어두운 배경지도</label>
+          <label><input type="checkbox" id="flow-self" ${s.includeSelf ? 'checked' : ''}> ${tr('자기 흐름을 집계에 포함')}</label>
+          <label>${tr('상위 {input} 개만 (0 = 전부)', { input: `<input type="number" id="flow-topn" min="0" value="${s.topN}" style="width:60px">` })}</label>
+          <label><input type="checkbox" id="flow-dark" ${s.darkMode ? 'checked' : ''}> ${tr('어두운 배경지도')}</label>
         </div>
-        ${tooMany ? `<div class="flow-muted">흐름이 ${FLOW_ANIMATE_LIMIT.toLocaleString('ko-KR')}개를 넘어 애니메이션은 꺼진 채 시작합니다 (스타일에서 켜면 돕니다)</div>` : ''}
+        ${tooMany ? `<div class="flow-muted">${tr('흐름이 {n}개를 넘어 애니메이션은 꺼진 채 시작합니다 (스타일에서 켜면 돕니다)', { n: FLOW_ANIMATE_LIMIT.toLocaleString('ko-KR') })}</div>` : ''}
       </div>`;
   }
 
@@ -472,7 +473,7 @@ class FlowPanel {
   _create() {
     if (this.editingLayerId) { this.close(); return; }
     if (!this._canCreate()) return;
-    const name = (this.title || '흐름도').trim() || '흐름도';
+    const name = (this.title || tr('흐름도')).trim() || tr('흐름도');
     this.dataset.meta.title = name;
     // 흐름이 FLOW_ANIMATE_LIMIT 을 넘으면 createFlowLayer 가 애니메이션을 끈다 — 여기서 겹쳐 끄지 않는다
     flowTool.createFlowLayer({ name, dataset: this.dataset, style: { ...this.style } });

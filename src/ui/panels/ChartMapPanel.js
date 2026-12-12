@@ -6,6 +6,7 @@ import { chartMapTool } from '../../tools/ChartMapTool.js';
 import { layerManager } from '../../core/LayerManager.js';
 import { buildLayerOptions, resolveInitialLayerId } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class ChartMapPanel {
   constructor() {
@@ -31,7 +32,7 @@ class ChartMapPanel {
     const layers = chartMapTool.getCompatibleLayers();
 
     if (layers.length === 0) {
-      showAlert('도형표현도를 생성하려면 레이어가 필요합니다.');
+      showAlert(t('도형표현도를 생성하려면 레이어가 필요합니다.'));
       return;
     }
 
@@ -57,55 +58,55 @@ class ChartMapPanel {
 
     return `<div class="modal-content chart-map-content">
       <div class="modal-header">
-        <h3>도형표현도</h3>
+        <h3>${t('도형표현도')}</h3>
         <button class="modal-close" id="chart-map-close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label for="chart-layer">레이어</label>
+          <label for="chart-layer">${t('레이어')}</label>
           <select id="chart-layer">${layerOptions}</select>
         </div>
         <div class="form-group">
-          <label for="chart-type">차트 유형</label>
+          <label for="chart-type">${t('차트 유형')}</label>
           <select id="chart-type">
-            <option value="pie">파이 차트</option>
-            <option value="bar">막대 차트</option>
-            <option value="100bar">100% 막대 차트</option>
+            <option value="pie">${t('파이 차트')}</option>
+            <option value="bar">${t('막대 차트')}</option>
+            <option value="100bar">${t('100% 막대 차트')}</option>
           </select>
         </div>
         <div class="form-group">
-          <label id="field-select-label">표시할 필드 (1개 이상 선택)</label>
+          <label id="field-select-label">${t('표시할 필드 (1개 이상 선택)')}</label>
           <div class="field-list" id="chart-field-list"></div>
         </div>
         <div class="form-group">
           <label class="field-checkbox">
             <input type="checkbox" id="chart-show-values">
-            수치 라벨 표시 (구성비는 %, 막대·비례원은 값)
+            ${t('수치 라벨 표시 (구성비는 %, 막대·비례원은 값)')}
           </label>
         </div>
         <div class="form-group">
-          <label for="chart-size-field">크기 기준 필드 (선택)</label>
+          <label for="chart-size-field">${t('크기 기준 필드 (선택)')}</label>
           <select id="chart-size-field">
-            <option value="">고정 크기</option>
+            <option value="">${t('고정 크기')}</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="chart-min-size">최소 크기: <span id="min-size-value">20</span>px</label>
+          <label for="chart-min-size">${t('최소 크기:')} <span id="min-size-value">20</span>px</label>
           <input type="range" id="chart-min-size" min="10" max="40" value="20">
         </div>
         <div class="form-group">
-          <label for="chart-max-size">최대 크기: <span id="max-size-value">60</span>px</label>
+          <label for="chart-max-size">${t('최대 크기:')} <span id="max-size-value">60</span>px</label>
           <input type="range" id="chart-max-size" min="30" max="100" value="60">
         </div>
         <div class="chart-preview" id="chart-preview">
-          <div class="preview-title">미리보기</div>
+          <div class="preview-title">${t('미리보기')}</div>
           <div class="preview-legend" id="chart-legend"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="chart-map-clear">차트 제거</button>
-        <button class="btn btn-secondary" id="chart-map-cancel">취소</button>
-        <button class="btn btn-primary" id="chart-map-apply" disabled>적용</button>
+        <button class="btn btn-secondary" id="chart-map-clear">${t('차트 제거')}</button>
+        <button class="btn btn-secondary" id="chart-map-cancel">${t('취소')}</button>
+        <button class="btn btn-primary" id="chart-map-apply" disabled>${t('적용')}</button>
       </div>
     </div>`;
   }
@@ -157,11 +158,11 @@ class ChartMapPanel {
     const labelEl = document.getElementById('field-select-label');
     // 지표 1개도 그릴 수 있다 — 파이는 원 크기로, 100% 막대는 최댓값 대비 채움으로.
     if (chartType === 'pie') {
-      labelEl.textContent = '표시할 필드 (1개 이상 — 1개면 원 크기로 표현)';
+      labelEl.textContent = t('표시할 필드 (1개 이상 — 1개면 원 크기로 표현)');
     } else if (chartType === '100bar') {
-      labelEl.textContent = '표시할 필드 (1개 이상 — 1개면 최댓값 대비 채움)';
+      labelEl.textContent = t('표시할 필드 (1개 이상 — 1개면 최댓값 대비 채움)');
     } else {
-      labelEl.textContent = '표시할 필드 (1개 이상 선택)';
+      labelEl.textContent = t('표시할 필드 (1개 이상 선택)');
     }
   }
 
@@ -183,14 +184,14 @@ class ChartMapPanel {
       fieldHTML += `
         <label class="field-checkbox">
           <input type="checkbox" value="${field}">
-          <input type="color" class="field-color" data-field="${field}" value="${color}" title="필드 색 지정">
+          <input type="color" class="field-color" data-field="${field}" value="${color}" title="${t('필드 색 지정')}">
           ${field}
         </label>`;
     });
     fieldListEl.innerHTML = fieldHTML ||
       (this.selectedLayerId
-        ? '<div class="no-fields">숫자 필드가 없습니다</div>'
-        : '<div class="no-fields">먼저 레이어를 선택하세요</div>');
+        ? '<div class="no-fields">' + t('숫자 필드가 없습니다') + '</div>'
+        : '<div class="no-fields">' + t('먼저 레이어를 선택하세요') + '</div>');
 
     // 색 피커 이벤트 — 클릭이 체크박스 토글로 번지지 않게 차단
     fieldListEl.querySelectorAll('input.field-color').forEach(picker => {
@@ -202,7 +203,7 @@ class ChartMapPanel {
     });
 
     // 크기 필드 옵션
-    let sizeOptions = '<option value="">고정 크기</option>';
+    let sizeOptions = '<option value="">' + t('고정 크기') + '</option>';
     fields.forEach(field => {
       sizeOptions += `<option value="${field}">${field}</option>`;
     });
@@ -237,7 +238,7 @@ class ChartMapPanel {
     const colors = chartMapTool.getColors();
 
     if (this.selectedFields.length === 0) {
-      legendEl.innerHTML = '<div class="no-selection">필드를 선택하세요</div>';
+      legendEl.innerHTML = '<div class="no-selection">' + t('필드를 선택하세요') + '</div>';
       return;
     }
 
@@ -263,13 +264,13 @@ class ChartMapPanel {
     const maxSize = parseInt(document.getElementById('chart-max-size').value);
 
     if (this.selectedFields.length < 1) {
-      showAlert('최소 1개 이상의 필드를 선택해주세요.');
+      showAlert(t('최소 1개 이상의 필드를 선택해주세요.'));
       return;
     }
 
     const applyBtn = document.getElementById('chart-map-apply');
     applyBtn.disabled = true;
-    applyBtn.textContent = '적용 중...';
+    applyBtn.textContent = t('적용 중...');
 
     try {
       const defaultColors = chartMapTool.getColors();
@@ -284,12 +285,12 @@ class ChartMapPanel {
         showValues: document.getElementById('chart-show-values').checked
       });
 
-      showAlert(`도형표현도 생성 완료!\n차트 수: ${result.chartCount}`);
+      showAlert(t('도형표현도 생성 완료!\n차트 수: {n}', { n: result.chartCount }));
       this.close();
     } catch (error) {
-      showAlert('도형표현도 생성 실패: ' + error.message);
+      showAlert(t('도형표현도 생성 실패: {msg}', { msg: error.message }));
       applyBtn.disabled = false;
-      applyBtn.textContent = '적용';
+      applyBtn.textContent = t('적용');
     }
   }
 
@@ -298,14 +299,14 @@ class ChartMapPanel {
    */
   clearCharts() {
     if (!this.selectedLayerId) {
-      showAlert('먼저 레이어를 선택해주세요.');
+      showAlert(t('먼저 레이어를 선택해주세요.'));
       return;
     }
 
     const removed = chartMapTool.removeChartMap(this.selectedLayerId);
     showAlert(removed > 0
-      ? `이 레이어로 만든 도형표현도 ${removed}개를 제거했습니다.`
-      : '이 레이어로 만든 도형표현도가 없습니다.');
+      ? t('이 레이어로 만든 도형표현도 {n}개를 제거했습니다.', { n: removed })
+      : t('이 레이어로 만든 도형표현도가 없습니다.'));
   }
 
   /**

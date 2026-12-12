@@ -9,6 +9,7 @@ import WKB from 'ol/format/WKB';
 import { layerManager } from '../core/LayerManager.js';
 import { resolveSourceCrs } from '../core/crsResolver.js';
 import { sampleCoordsFromGeoJSON } from '../core/CrsDetector.js';
+import { t } from '../i18n/index.js';
 
 class GeoPackageLoader {
   constructor() {
@@ -44,12 +45,12 @@ class GeoPackageLoader {
           const layerIds = await this.loadFromArrayBuffer(arrayBuffer, file.name);
           resolve(layerIds);
         } catch (error) {
-          reject(new Error('GeoPackage 파싱 실패: ' + error.message));
+          reject(new Error(t('GeoPackage 파싱 실패: {msg}', { msg: error.message })));
         }
       };
 
       reader.onerror = () => {
-        reject(new Error('파일 읽기 실패'));
+        reject(new Error(t('파일 읽기 실패')));
       };
 
       reader.readAsArrayBuffer(file);
@@ -71,7 +72,7 @@ class GeoPackageLoader {
       const tables = this.getGeometryTables(db);
 
       if (tables.length === 0) {
-        throw new Error('GeoPackage에 지오메트리 레이어가 없습니다.');
+        throw new Error(t('GeoPackage에 지오메트리 레이어가 없습니다.'));
       }
 
       const layerIds = [];
@@ -89,7 +90,7 @@ class GeoPackageLoader {
       }
 
       if (layerIds.length === 0) {
-        throw new Error('로드할 수 있는 레이어가 없습니다.');
+        throw new Error(t('로드할 수 있는 레이어가 없습니다.'));
       }
 
       return layerIds;
@@ -148,7 +149,7 @@ class GeoPackageLoader {
     const geomColumnIndex = columns.indexOf(column_name);
 
     if (geomColumnIndex === -1) {
-      throw new Error('지오메트리 컬럼을 찾을 수 없습니다: ' + column_name);
+      throw new Error(t('지오메트리 컬럼을 찾을 수 없습니다: {col}', { col: column_name }));
     }
 
     // GeoJSON FeatureCollection 생성

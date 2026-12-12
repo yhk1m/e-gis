@@ -23,6 +23,7 @@ import { composeMapCanvas } from '../view3d/mapTexture.js';
 import { exportTool } from './ExportTool.js';
 import { buildLegendModel } from './legendModel.js';
 import { labelLayout } from './animationExport.js';
+import { t } from '../i18n/index.js';
 
 /** 프레임 한 변의 최대 픽셀 — 30프레임을 메모리에 들고 있어야 한다 */
 const MAX_FRAME_SIZE = 4096;
@@ -63,7 +64,7 @@ function assertReadable(canvas) {
   try {
     canvas.getContext('2d').getImageData(0, 0, 1, 1);
   } catch {
-    throw new Error('외부 이미지 때문에 캔버스를 읽을 수 없습니다');
+    throw new Error(t('외부 이미지 때문에 캔버스를 읽을 수 없습니다'));
   }
 }
 
@@ -99,7 +100,7 @@ export async function captureFrames({ tool, layerId, scale = 1, includeLegend = 
   const cfg = tool.config(layerId);
   // setIndex 는 도구가 붙어 있는 레이어(tool.layerId)를 움직인다 — 다른 레이어면 엉뚱한 걸 찍는다
   if (!map || !mapEl || !layerInfo || !cfg || tool.layerId !== layerId) {
-    throw new Error('시계열 레이어가 없습니다');
+    throw new Error(t('시계열 레이어가 없습니다'));
   }
 
   const fields = cfg.timeSeries.fields.slice();
@@ -116,7 +117,7 @@ export async function captureFrames({ tool, layerId, scale = 1, includeLegend = 
       // 기다리는 사이(waitRender) 레이어가 지워졌거나(새 프로젝트·삭제) 도구가 다른 레이어로
       // 옮겨 갔으면 setIndex 가 엉뚱한 레이어를 움직이거나 아무것도 안 한다 — 멈춘다
       if (tool.layerId !== layerId || !layerManager.getLayer(layerId)) {
-        throw new Error('캡처 중 시계열 레이어가 사라졌습니다');
+        throw new Error(t('캡처 중 시계열 레이어가 사라졌습니다'));
       }
       tool.setIndex(i);
       await waitRender(map);
@@ -124,13 +125,13 @@ export async function captureFrames({ tool, layerId, scale = 1, includeLegend = 
 
       const now = map.getSize();
       if (!size) {
-        if (!now || !(now[0] > 0) || !(now[1] > 0)) throw new Error('지도 크기를 알 수 없습니다');
+        if (!now || !(now[0] > 0) || !(now[1] > 0)) throw new Error(t('지도 크기를 알 수 없습니다'));
         size = now.slice();
       } else if (!now || now[0] !== size[0] || now[1] !== size[1]) {
-        throw new Error('캡처 중 지도 크기가 바뀌었습니다');
+        throw new Error(t('캡처 중 지도 크기가 바뀌었습니다'));
       }
       const canvas = composeMapCanvas(mapEl, { size, pixelRatio, maxSize: MAX_FRAME_SIZE });
-      if (!canvas) throw new Error('지도 캔버스를 합칠 수 없습니다');
+      if (!canvas) throw new Error(t('지도 캔버스를 합칠 수 없습니다'));
       assertReadable(canvas);
 
       // 상한(MAX_FRAME_SIZE)에 걸려 줄었을 수 있으니 실제 배율(캔버스 픽셀 / CSS 픽셀)로 그린다
@@ -165,7 +166,7 @@ export async function captureFrames({ tool, layerId, scale = 1, includeLegend = 
  * @returns {Promise<Blob>}
  */
 export async function encodeGif(frames, delayMs, { signal, onProgress } = {}) {
-  if (!frames.length) throw new Error('프레임이 없습니다');
+  if (!frames.length) throw new Error(t('프레임이 없습니다'));
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc');
   const gif = GIFEncoder();
   for (let i = 0; i < frames.length; i++) {
@@ -195,12 +196,12 @@ export async function encodeGif(frames, delayMs, { signal, onProgress } = {}) {
  * @returns {Promise<Blob>}
  */
 export async function recordVideo(frames, delayMs, mimeType, { signal, onProgress } = {}) {
-  if (!frames.length) throw new Error('프레임이 없습니다');
+  if (!frames.length) throw new Error(t('프레임이 없습니다'));
   const canvas = document.createElement('canvas');
   canvas.width = frames[0].width;
   canvas.height = frames[0].height;
   const ctx = canvas.getContext('2d');
-  if (typeof canvas.captureStream !== 'function') throw new Error('이 브라우저는 캔버스 녹화를 지원하지 않습니다');
+  if (typeof canvas.captureStream !== 'function') throw new Error(t('이 브라우저는 캔버스 녹화를 지원하지 않습니다'));
   const stream = canvas.captureStream(0);
   const track = stream.getVideoTracks()[0];
   const paint = (frame) => {
@@ -217,7 +218,7 @@ export async function recordVideo(frames, delayMs, mimeType, { signal, onProgres
     recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
     stopped = new Promise((resolve, reject) => {
       recorder.onstop = resolve;
-      recorder.onerror = (e) => reject(e.error || new Error('녹화에 실패했습니다'));
+      recorder.onerror = (e) => reject(e.error || new Error(t('녹화에 실패했습니다')));
     });
     stopped.catch(() => {});   // 취소로 먼저 빠져나가면 아무도 기다리지 않는다 — 미처리 거부 경고 막기
 

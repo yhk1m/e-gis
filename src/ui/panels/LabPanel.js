@@ -12,6 +12,7 @@ import { EXPERIMENTS, FEEDBACK_URL, FEEDBACK_ENDPOINT } from '../../labs/registr
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { labGuidePanel as defaultGuide } from './LabGuidePanel.js';
 import { labFeedbackPanel as defaultFeedback } from './LabFeedbackPanel.js';
+import { t } from '../../i18n/index.js';
 
 // 속성 보기 버튼과 같은 모양의 i — 누르면 실험실 사용 안내 창이 따로 뜬다
 const INFO_ICON = `
@@ -59,23 +60,23 @@ export class LabPanel {
       <div class="modal-content labs-content" role="dialog" aria-labelledby="labs-title">
         <div class="modal-header">
           <div class="labs-title-row">
-            <h3 id="labs-title">실험실</h3>
-            <button type="button" class="labs-guide-btn" id="labs-guide-open" title="실험실 사용 안내 — 기능별 소개와 사용 방법"
-                    aria-label="실험실 사용 안내">${INFO_ICON}</button>
+            <h3 id="labs-title">${t('실험실')}</h3>
+            <button type="button" class="labs-guide-btn" id="labs-guide-open" title="${t('실험실 사용 안내 — 기능별 소개와 사용 방법')}"
+                    aria-label="${t('실험실 사용 안내')}">${INFO_ICON}</button>
           </div>
-          <button class="modal-close" id="labs-close" aria-label="닫기">&times;</button>
+          <button class="modal-close" id="labs-close" aria-label="${t('닫기')}">&times;</button>
         </div>
         <div class="modal-body">
-          <p class="labs-intro">검증 중인 기능입니다. 켠 상태는 이 브라우저에 저장됩니다.</p>
+          <p class="labs-intro">${t('검증 중인 기능입니다. 켠 상태는 이 브라우저에 저장됩니다.')}</p>
           <div class="labs-cards">
             ${this.experiments.map((e) => this.cardHtml(e)).join('')}
           </div>
           ${this.feedbackHtml()}
           <div class="labs-share">
-            <label for="labs-share-url">켜진 상태로 여는 링크</label>
+            <label for="labs-share-url">${t('켜진 상태로 여는 링크')}</label>
             <div class="labs-share-row">
               <input type="text" id="labs-share-url" readonly value="${escapeHtml(this.labs.shareUrl())}">
-              <button type="button" class="btn btn-sm btn-outline" id="labs-share-copy">복사</button>
+              <button type="button" class="btn btn-sm btn-outline" id="labs-share-copy">${t('복사')}</button>
             </div>
           </div>
         </div>
@@ -91,7 +92,7 @@ export class LabPanel {
    * 저장 웹앱(feedbackEndpoint)이 있으면 e-GIS 안의 의견 창을 열고, 없으면 구글 폼 링크(feedbackUrl), 둘 다 없으면 안 그린다.
    */
   feedbackHtml() {
-    const text = '<span class="labs-feedback-text"><b>의견 보내기</b><span>써 본 기능에 대한 소감·불편한 점을 알려 주세요</span></span>';
+    const text = '<span class="labs-feedback-text"><b>' + t('의견 보내기') + '</b><span>' + t('써 본 기능에 대한 소감·불편한 점을 알려 주세요') + '</span></span>';
     if (this.feedbackEndpoint) {
       return `<button type="button" class="labs-feedback" id="labs-feedback-open">${text}${CHAT_ICON}</button>`;
     }
@@ -107,12 +108,12 @@ export class LabPanel {
     return `
       <div class="labs-card" data-id="${escapeHtml(exp.id)}">
         <div class="labs-card-text">
-          <div class="labs-card-name">${escapeHtml(exp.name)}</div>
+          <div class="labs-card-name">${escapeHtml(exp.label || exp.name)}</div>
           <div class="labs-card-summary">${escapeHtml(exp.summary)}</div>
-          <div class="labs-card-meta"><span class="labs-since">${escapeHtml(exp.since)} 실험 시작</span></div>
+          <div class="labs-card-meta"><span class="labs-since">${t('{date} 실험 시작', { date: escapeHtml(exp.since) })}</span></div>
         </div>
         <button type="button" class="labs-switch" role="switch" data-id="${escapeHtml(exp.id)}"
-                aria-checked="${on ? 'true' : 'false'}" aria-label="${escapeHtml(exp.name)} 켜기/끄기">
+                aria-checked="${on ? 'true' : 'false'}" aria-label="${t('{name} 켜기/끄기', { name: escapeHtml(exp.label || exp.name) })}">
           <span class="labs-switch-knob"></span>
         </button>
       </div>`;
@@ -160,8 +161,8 @@ export class LabPanel {
         input.select();
         document.execCommand('copy');
       }
-      button.textContent = '복사됨';
-      setTimeout(() => { if (button.isConnected) button.textContent = '복사'; }, 1500);
+      button.textContent = t('복사됨');
+      setTimeout(() => { if (button.isConnected) button.textContent = t('복사'); }, 1500);
     } catch {
       input.select();   // 못 복사하면 선택만 해 준다 — 사용자가 Ctrl+C
     }

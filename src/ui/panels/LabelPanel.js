@@ -8,6 +8,7 @@ import { eventBus, Events } from '../../utils/EventBus.js';
 import { resolveInitialLayerId } from '../../utils/layerSelect.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class LabelPanel {
   constructor() {
@@ -23,7 +24,7 @@ class LabelPanel {
     if (!layerId) {
       const layers = layerManager.getAllLayers();
       if (layers.length === 0) {
-        showAlert('레이어가 없습니다. 먼저 레이어를 추가해주세요.');
+        showAlert(t('레이어가 없습니다. 먼저 레이어를 추가해주세요.'));
         return;
       }
       layerId = resolveInitialLayerId(layers, layerManager.getSelectedLayerId()) || layers[0].id;
@@ -48,44 +49,44 @@ class LabelPanel {
     this.modal.innerHTML = `
       <div class="modal label-modal">
         <div class="modal-header">
-          <h3>라벨 설정</h3>
+          <h3>${t('라벨 설정')}</h3>
           <button class="modal-close">&times;</button>
         </div>
         <div class="modal-body">
           <div class="form-group">
-            <label>레이어 선택</label>
+            <label>${t('레이어 선택')}</label>
             <select id="label-layer-select" class="form-control"></select>
           </div>
           <div class="form-group">
-            <label>라벨 필드</label>
+            <label>${t('라벨 필드')}</label>
             <select id="label-field-select" class="form-control">
-              <option value="">라벨 없음</option>
+              <option value="">${t('라벨 없음')}</option>
             </select>
           </div>
           <div class="form-group">
-            <label>글자 크기</label>
+            <label>${t('글자 크기')}</label>
             <input type="range" id="label-font-size" min="8" max="24" value="12" class="form-range">
             <span id="label-font-size-value">12px</span>
           </div>
           <div class="form-group">
-            <label>글자 색상</label>
+            <label>${t('글자 색상')}</label>
             <input type="color" id="label-font-color" value="#333333" class="form-control-color">
           </div>
           <div class="form-group">
-            <label>테두리 색상</label>
+            <label>${t('테두리 색상')}</label>
             <input type="color" id="label-halo-color" value="#ffffff" class="form-control-color">
           </div>
           <div class="form-group">
-            <label>테두리 두께</label>
+            <label>${t('테두리 두께')}</label>
             <input type="range" id="label-halo-width" min="0" max="5" value="2" class="form-range">
             <span id="label-halo-width-value">2px</span>
           </div>
 
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" id="label-remove-btn">라벨 제거</button>
-          <button class="btn btn-info" id="label-edit-position-btn">위치 편집</button>
-          <button class="btn btn-primary" id="label-apply-btn">적용</button>
+          <button class="btn btn-secondary" id="label-remove-btn">${t('라벨 제거')}</button>
+          <button class="btn btn-info" id="label-edit-position-btn">${t('위치 편집')}</button>
+          <button class="btn btn-primary" id="label-apply-btn">${t('적용')}</button>
         </div>
       </div>
     `;
@@ -137,7 +138,7 @@ class LabelPanel {
    */
   toggleEditMode() {
     if (!labelTool.hasLabel(this.currentLayerId)) {
-      showAlert('먼저 라벨을 적용한 후 위치를 편집할 수 있습니다.');
+      showAlert(t('먼저 라벨을 적용한 후 위치를 편집할 수 있습니다.'));
       return;
     }
 
@@ -167,7 +168,7 @@ class LabelPanel {
       this.modal.classList.add('active');
       const btn = this.modal.querySelector('#label-edit-position-btn');
       if (btn) {
-        btn.textContent = '위치 편집';
+        btn.textContent = t('위치 편집');
         btn.classList.remove('active');
       }
     }
@@ -182,9 +183,9 @@ class LabelPanel {
     bar.id = 'label-edit-bar';
     bar.className = 'label-edit-bar';
     bar.innerHTML = `
-      <span class="label-edit-bar-hint">✋ 각 라벨을 드래그해 위치를 옮기세요</span>
-      <button type="button" class="btn btn-sm" id="label-edit-reset">위치 초기화</button>
-      <button type="button" class="btn btn-sm btn-primary" id="label-edit-done">편집 완료</button>
+      <span class="label-edit-bar-hint">✋ ${t('각 라벨을 드래그해 위치를 옮기세요')}</span>
+      <button type="button" class="btn btn-sm" id="label-edit-reset">${t('위치 초기화')}</button>
+      <button type="button" class="btn btn-sm btn-primary" id="label-edit-done">${t('편집 완료')}</button>
     `;
     document.body.appendChild(bar);
     this.editBar = bar;
@@ -228,7 +229,7 @@ class LabelPanel {
     const select = this.modal.querySelector('#label-field-select');
     const fields = labelTool.getLayerFields(this.currentLayerId);
 
-    select.innerHTML = '<option value="">라벨 없음</option>' +
+    select.innerHTML = '<option value="">' + t('라벨 없음') + '</option>' +
       fields.map(field => `<option value="${field}">${field}</option>`).join('');
   }
 

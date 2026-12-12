@@ -92,6 +92,7 @@ import { AnimationExportDialog } from './ui/panels/AnimationExportDialog.js';
 import { captureFrames, encodeGif, recordVideo } from './tools/animationExportCanvas.js';
 import { saveBlobAs } from './utils/saveFile.js';
 import { bindLabMenuItems } from './labs/labMenu.js';
+import { t } from './i18n/index.js';
 
 // 레이아웃·휴대폰 셸 — initApp 에서 만들고, 메뉴 동작(view-toggle-panel)이 같은 경로로 시트를 토글한다
 let layout = null;
@@ -287,7 +288,7 @@ function initApp() {
     if (e.ctrlKey && e.key === 'z' && !e.shiftKey && !isInputField) {
       e.preventDefault();
       if (historyManager.undo()) {
-        showStatusMessage('실행 취소되었습니다.');
+        showStatusMessage(t('실행 취소되었습니다.'));
       }
       return;
     }
@@ -296,7 +297,7 @@ function initApp() {
     if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'z') || (e.ctrlKey && e.key === 'y')) {
       e.preventDefault();
       if (!isInputField && historyManager.redo()) {
-        showStatusMessage('다시 실행되었습니다.');
+        showStatusMessage(t('다시 실행되었습니다.'));
       }
       return;
     }
@@ -332,13 +333,13 @@ function initApp() {
         const layers = selectedIds.map(id => layerManager.getLayer(id)).filter(Boolean);
         const layerNames = layers.map(l => l.name).join(', ');
         const message = selectedIds.length === 1
-          ? `"${layerNames}" 레이어를 삭제하시겠습니까?`
-          : `${selectedIds.length}개 레이어를 삭제하시겠습니까?\n(${layerNames})`;
+          ? t('"{names}" 레이어를 삭제하시겠습니까?', { names: layerNames })
+          : t('{n}개 레이어를 삭제하시겠습니까?\n({names})', { n: selectedIds.length, names: layerNames });
 
-        showConfirm(message, { danger: true, okText: '삭제' }).then((ok) => {
+        showConfirm(message, { danger: true, okText: t('삭제') }).then((ok) => {
           if (!ok) return;
           selectedIds.forEach(id => layerManager.removeLayer(id));
-          showStatusMessage(`${selectedIds.length}개 레이어가 삭제되었습니다.`);
+          showStatusMessage(t('{n}개 레이어가 삭제되었습니다.', { n: selectedIds.length }));
         });
       }
     }
@@ -364,42 +365,42 @@ function initApp() {
 
         if (shpComponents.length > 0) {
           try {
-            showStatusMessage('Shapefile 로딩 중...');
+            showStatusMessage(t('Shapefile 로딩 중...'));
             const attemptedSets = countShapefileSets(shpComponents);
             const ids = await shapefileLoader.loadFromFiles(shpComponents);
             if (ids.length === 0) {
               // 좌표계 선택을 전부 취소한 경우: "로드 완료"로 보고하지 않고 최근 파일에도 남기지 않는다
-              showStatusMessage('좌표계 선택을 취소했습니다: Shapefile');
+              showStatusMessage(t('좌표계 선택을 취소했습니다: {name}', { name: 'Shapefile' }));
             } else {
               // 일부만 만들어진 경우(다른 shapefile 세트의 좌표계 선택을 취소한 경우) 알려준다.
               // ShapefileLoader는 만들어진 layerId만 돌려주므로 정확한 스킵 개수는 알 수 없다 —
               // 시도한 세트 수(attemptedSets)보다 결과가 적을 때만 안내 문구를 덧붙인다.
-              const partialNotice = ids.length < attemptedSets ? ' (일부 좌표계 선택 취소됨)' : '';
-              showStatusMessage(`Shapefile ${ids.length}개 레이어 로드 완료${partialNotice}`);
+              const partialNotice = ids.length < attemptedSets ? t(' (일부 좌표계 선택 취소됨)') : '';
+              showStatusMessage(t('Shapefile {n}개 레이어 로드 완료', { n: ids.length }) + partialNotice);
               const shpFile = shpComponents.find((f) => /\.shp$/i.test(f.name));
               if (shpFile) addRecentFile(shpFile.name, 'shp');
             }
           } catch (error) {
             console.error('Shapefile 로드 실패:', error);
-            showStatusMessage('Shapefile 로드 실패: ' + error.message);
+            showStatusMessage(t('Shapefile 로드 실패: {msg}', { msg: error.message }));
           }
         }
 
         for (const file of others) {
           try {
-            showStatusMessage('로딩 중: ' + file.name);
+            showStatusMessage(t('로딩 중: {name}', { name: file.name }));
             const loadedId = await loadFileByExtension(file);
             if (loadedId === null) {
-              showStatusMessage('좌표계 선택을 취소했습니다: ' + file.name);
+              showStatusMessage(t('좌표계 선택을 취소했습니다: {name}', { name: file.name }));
               continue;
             }
-            showStatusMessage(file.name + ' 로드 완료');
+            showStatusMessage(t('{name} 로드 완료', { name: file.name }));
             // 최근 파일에 추가
             const ext = file.name.split('.').pop().toLowerCase();
             addRecentFile(file.name, ext);
           } catch (error) {
             console.error('파일 로드 실패:', error);
-            showStatusMessage('파일 로드 실패: ' + error.message);
+            showStatusMessage(t('파일 로드 실패: {msg}', { msg: error.message }));
           }
         }
         fileInput.remove();
@@ -614,7 +615,7 @@ function initToolbar() {
       case 'clear-measures':
         // 도구를 켜는 것이 아니라 바로 실행되는 동작이다
         toolManager.clearMeasurements();
-        showStatusMessage('측정 결과가 지워졌습니다.');
+        showStatusMessage(t('측정 결과가 지워졌습니다.'));
         return;
     }
 
@@ -652,12 +653,12 @@ function initToolbar() {
   if (btnDeleteSel) {
     btnDeleteSel.addEventListener('click', () => {
       if (selectTool.getSelectedFeatures().length === 0) {
-        showStatusMessage('삭제할 피처를 먼저 선택하세요.');
+        showStatusMessage(t('삭제할 피처를 먼저 선택하세요.'));
         return;
       }
       // deleteSelectedFeatures()가 확인창을 띄운다(비동기). 취소하면 false 로 풀린다.
       Promise.resolve(toolManager.deleteSelectedFeatures()).then((deleted) => {
-        if (deleted) showStatusMessage('선택된 피처가 삭제되었습니다.');
+        if (deleted) showStatusMessage(t('선택된 피처가 삭제되었습니다.'));
       });
     });
   }
@@ -772,34 +773,34 @@ function handleMenuAction(action) {
   switch (action) {
     case 'project-new':
       if (projectManager.hasDirty()) {
-        showConfirm('저장하지 않은 변경사항이 있습니다. 새 프로젝트를 시작하시겠습니까?', { danger: true, okText: '새로 시작' }).then((ok) => {
+        showConfirm(t('저장하지 않은 변경사항이 있습니다. 새 프로젝트를 시작하시겠습니까?'), { danger: true, okText: t('새로 시작') }).then((ok) => {
           if (!ok) return;
           projectManager.newProject();
-          showStatusMessage('새 프로젝트가 생성되었습니다.');
+          showStatusMessage(t('새 프로젝트가 생성되었습니다.'));
         });
       } else {
         projectManager.newProject();
-        showStatusMessage('새 프로젝트가 생성되었습니다.');
+        showStatusMessage(t('새 프로젝트가 생성되었습니다.'));
       }
       break;
       
     case 'project-open':
       projectManager.loadFromFile()
         .then(() => {
-          showStatusMessage('프로젝트를 불러왔습니다: ' + projectManager.getProjectName());
+          showStatusMessage(t('프로젝트를 불러왔습니다: {name}', { name: projectManager.getProjectName() }));
         })
         .catch((error) => {
-          showStatusMessage('프로젝트 불러오기 실패: ' + error.message);
+          showStatusMessage(t('프로젝트 불러오기 실패: {msg}', { msg: error.message }));
         });
       break;
       
     case 'project-save': {
       // Electron webview는 prompt() 미지원 → askText(데스크톱=모달, 브라우저=prompt)
-      askText('프로젝트 이름을 입력하세요:', projectManager.getProjectName()).then((newName) => {
+      askText(t('프로젝트 이름을 입력하세요:'), projectManager.getProjectName()).then((newName) => {
         if (!newName || !newName.trim()) return;
         projectManager.setProjectName(newName.trim());
         projectManager.saveToFile().then((ok) => {
-          if (ok) showStatusMessage('프로젝트가 저장되었습니다: ' + newName.trim());
+          if (ok) showStatusMessage(t('프로젝트가 저장되었습니다: {name}', { name: newName.trim() }));
         });
       });
       break;
@@ -819,31 +820,31 @@ function handleMenuAction(action) {
       // 현재 선택된 피처 삭제. activateTool('select')를 다시 호출하면
       // Select 인터랙션이 재생성되며 선택이 초기화되므로 호출하지 않는다.
       if (selectTool.getSelectedFeatures().length === 0) {
-        showStatusMessage('삭제할 피처를 먼저 선택하세요.');
+        showStatusMessage(t('삭제할 피처를 먼저 선택하세요.'));
         break;
       }
       // deleteSelectedFeatures()가 확인창을 띄운다(비동기). 취소하면 false 로 풀린다(메시지 없음).
       Promise.resolve(toolManager.deleteSelectedFeatures()).then((deleted) => {
-        if (deleted) showStatusMessage('선택된 피처가 삭제되었습니다.');
+        if (deleted) showStatusMessage(t('선택된 피처가 삭제되었습니다.'));
       });
       break;
     }
     case 'edit-select-all': {
       const selectedLayerId = layerManager.getSelectedLayerId();
       if (!selectedLayerId) {
-        showStatusMessage('먼저 레이어 패널에서 레이어를 선택하세요.');
+        showStatusMessage(t('먼저 레이어 패널에서 레이어를 선택하세요.'));
         break;
       }
       toolManager.activateTool('select');
       toolManager.selectAllFeatures();
       const layer = layerManager.getLayer(selectedLayerId);
       const count = layer ? layer.source.getFeatures().length : 0;
-      showStatusMessage(count + '개 피처가 선택되었습니다.');
+      showStatusMessage(t('{n}개 피처가 선택되었습니다.', { n: count }));
       break;
     }
     case 'edit-deselect':
       toolManager.clearSelection();
-      showStatusMessage('선택이 해제되었습니다.');
+      showStatusMessage(t('선택이 해제되었습니다.'));
       break;
     // ===== 보기 메뉴 =====
     case 'view-zoom-in':
@@ -859,9 +860,9 @@ function handleMenuAction(action) {
       const selectedId = layerManager.getSelectedLayerId();
       if (selectedId) {
         layerManager.zoomToLayer(selectedId);
-        showStatusMessage('선택된 레이어로 이동했습니다.');
+        showStatusMessage(t('선택된 레이어로 이동했습니다.'));
       } else {
-        showStatusMessage('먼저 레이어를 선택해주세요.');
+        showStatusMessage(t('먼저 레이어를 선택해주세요.'));
       }
       break;
     }
@@ -877,10 +878,10 @@ function handleMenuAction(action) {
 
     // ===== 레이어 메뉴 =====
     case 'layer-add': {
-      askText('새 레이어 이름:', '새 레이어').then((layerName) => {
+      askText(t('새 레이어 이름:'), '새 레이어').then((layerName) => {
         if (layerName && layerName.trim()) {
           layerManager.addLayer({ name: layerName.trim() });
-          showStatusMessage('레이어가 추가되었습니다: ' + layerName.trim());
+          showStatusMessage(t('레이어가 추가되었습니다: {name}', { name: layerName.trim() }));
         }
       });
       break;
@@ -892,13 +893,13 @@ function handleMenuAction(action) {
       const selectedLayerId = layerManager.getSelectedLayerId();
       if (selectedLayerId) {
         const layer = layerManager.getLayer(selectedLayerId);
-        showConfirm('"' + layer.name + '" 레이어를 삭제하시겠습니까?', { danger: true, okText: '삭제' }).then((ok) => {
+        showConfirm(t('"{names}" 레이어를 삭제하시겠습니까?', { names: layer.name }), { danger: true, okText: t('삭제') }).then((ok) => {
           if (!ok) return;
           layerManager.removeLayer(selectedLayerId);
-          showStatusMessage('레이어가 삭제되었습니다.');
+          showStatusMessage(t('레이어가 삭제되었습니다.'));
         });
       } else {
-        showStatusMessage('먼저 레이어를 선택해주세요.');
+        showStatusMessage(t('먼저 레이어를 선택해주세요.'));
       }
       break;
     }
@@ -906,14 +907,14 @@ function handleMenuAction(action) {
       const selLayerId = layerManager.getSelectedLayerId();
       if (selLayerId) {
         const layer = layerManager.getLayer(selLayerId);
-        askText('새 이름:', layer.name).then((newName) => {
+        askText(t('새 이름:'), layer.name).then((newName) => {
           if (newName && newName.trim()) {
             layerManager.renameLayer(selLayerId, newName.trim());
-            showStatusMessage('레이어 이름이 변경되었습니다.');
+            showStatusMessage(t('레이어 이름이 변경되었습니다.'));
           }
         });
       } else {
-        showStatusMessage('먼저 레이어를 선택해주세요.');
+        showStatusMessage(t('먼저 레이어를 선택해주세요.'));
       }
       break;
     }
@@ -922,7 +923,7 @@ function handleMenuAction(action) {
       if (attrLayerId) {
         attributeTable.open(attrLayerId);
       } else {
-        showStatusMessage('먼저 레이어를 선택해주세요.');
+        showStatusMessage(t('먼저 레이어를 선택해주세요.'));
       }
       break;
     }
@@ -946,25 +947,25 @@ function handleMenuAction(action) {
       layerExportPanel.show();
       break;
     case 'layer-clear-all':
-      showConfirm('모든 레이어를 삭제하시겠습니까?', { danger: true, okText: '삭제' }).then((ok) => {
+      showConfirm(t('모든 레이어를 삭제하시겠습니까?'), { danger: true, okText: t('삭제') }).then((ok) => {
         if (!ok) return;
         layerManager.clear();
-        showStatusMessage('모든 레이어가 삭제되었습니다.');
+        showStatusMessage(t('모든 레이어가 삭제되었습니다.'));
       });
       break;
 
     // ===== 분석 메뉴 =====
     case 'analysis-measure-distance':
       toolManager.activateTool('measure-distance');
-      showStatusMessage('거리 측정: 지도를 클릭하여 측정하세요. 더블클릭으로 종료.');
+      showStatusMessage(t('거리 측정: 지도를 클릭하여 측정하세요. 더블클릭으로 종료.'));
       break;
     case 'analysis-measure-area':
       toolManager.activateTool('measure-area');
-      showStatusMessage('면적 측정: 지도를 클릭하여 측정하세요. 더블클릭으로 종료.');
+      showStatusMessage(t('면적 측정: 지도를 클릭하여 측정하세요. 더블클릭으로 종료.'));
       break;
     case 'analysis-clear-measures':
       toolManager.clearMeasurements();
-      showStatusMessage('측정 결과가 지워졌습니다.');
+      showStatusMessage(t('측정 결과가 지워졌습니다.'));
       break;
     case 'analysis-choropleth':
       choroplethPanel.show();
@@ -1079,7 +1080,7 @@ async function loadFileByExtension(file) {
     case 'img':
       return await demLoader.loadFromFile(file);
     default:
-      throw new Error('지원하지 않는 파일 형식입니다. (GeoJSON, ZIP, GPKG, TIF, IMG 지원)');
+      throw new Error(t('지원하지 않는 파일 형식입니다. (GeoJSON, ZIP, GPKG, TIF, IMG 지원)'));
   }
 }
 
@@ -1093,7 +1094,7 @@ function showStatusMessage(message) {
 
     // 3초 후 기본 메시지로 복원
     setTimeout(() => {
-      statusMessage.textContent = '준비';
+      statusMessage.textContent = t('준비');
     }, 3000);
   }
 }
@@ -1116,10 +1117,10 @@ function showComingSoonModal(featureName) {
           <button class="modal-close" id="coming-soon-close">&times;</button>
         </div>
         <div class="modal-body" style="padding: var(--spacing-lg); text-align: center;">
-          <p style="margin: 0; color: var(--text-secondary);">준비중입니다.</p>
+          <p style="margin: 0; color: var(--text-secondary);">${t('준비중입니다.')}</p>
         </div>
         <div class="modal-footer" style="padding: var(--spacing-md) var(--spacing-lg); border-top: 1px solid var(--border-color); text-align: right;">
-          <button class="btn btn-primary btn-sm" id="coming-soon-ok">확인</button>
+          <button class="btn btn-primary btn-sm" id="coming-soon-ok">${t('확인')}</button>
         </div>
       </div>
     </div>
@@ -1291,7 +1292,7 @@ function initLocationSearch() {
       });
     }
 
-    showStatusMessage(`${item.shortName}(으)로 이동했습니다.`);
+    showStatusMessage(t('{name}(으)로 이동했습니다.', { name: item.shortName }));
   }
 
   // 결과 숨김
@@ -1304,18 +1305,18 @@ function initLocationSearch() {
   // 카테고리 한글화
   function getTypeLabel(category) {
     const labels = {
-      'amenity': '시설',
-      'building': '건물',
-      'place': '장소',
-      'highway': '도로',
-      'natural': '자연',
-      'tourism': '관광',
-      'shop': '상점',
-      'office': '사무실',
-      'leisure': '레저',
-      'boundary': '경계',
-      'landuse': '토지',
-      'waterway': '수로'
+      'amenity': t('시설'),
+      'building': t('건물'),
+      'place': t('장소'),
+      'highway': t('도로'),
+      'natural': t('자연'),
+      'tourism': t('관광'),
+      'shop': t('상점'),
+      'office': t('사무실'),
+      'leisure': t('레저'),
+      'boundary': t('경계'),
+      'landuse': t('토지'),
+      'waterway': t('수로')
     };
     return labels[category] || category;
   }
@@ -1339,7 +1340,7 @@ function initHeaderAuth() {
     } else if (btn.id === 'header-logout-btn') {
       supabaseManager.signOut().then(() => {
         updateHeaderAuth();
-        showStatusMessage('로그아웃되었습니다.');
+        showStatusMessage(t('로그아웃되었습니다.'));
       });
     }
   });
@@ -1373,13 +1374,13 @@ function updateHeaderAuth() {
       : `<span class="header-user-name">${escapeHtml(user.email)}</span>`;
 
     headerAuth.innerHTML = `
-      <span class="header-user-email">${userLabel}${isAdmin ? ' <span class="admin-badge">관리자</span>' : ''}</span>
-      <button class="btn btn-sm btn-primary" id="header-mypage-btn"><span class="auth-label-ko">마이페이지</span><span class="auth-label-en">Mypage</span></button>
-      <button class="btn btn-sm btn-secondary" id="header-logout-btn"><span class="auth-label-ko">로그아웃</span><span class="auth-label-en">Logout</span></button>
+      <span class="header-user-email">${userLabel}${isAdmin ? ` <span class="admin-badge">${t('관리자')}</span>` : ''}</span>
+      <button class="btn btn-sm btn-primary" id="header-mypage-btn"><span class="auth-label-ko">${t('마이페이지')}</span><span class="auth-label-en">Mypage</span></button>
+      <button class="btn btn-sm btn-secondary" id="header-logout-btn"><span class="auth-label-ko">${t('로그아웃')}</span><span class="auth-label-en">Logout</span></button>
     `;
   } else {
     headerAuth.innerHTML = `
-      <button class="btn btn-sm btn-primary" id="header-login-btn"><span class="auth-label-ko">로그인</span><span class="auth-label-en">Login</span></button>
+      <button class="btn btn-sm btn-primary" id="header-login-btn"><span class="auth-label-ko">${t('로그인')}</span><span class="auth-label-en">Login</span></button>
     `;
   }
 }
@@ -1448,7 +1449,7 @@ function updateRecentFilesUI() {
   const recentFiles = getRecentFiles();
 
   if (recentFiles.length === 0) {
-    recentFilesList.innerHTML = '<div class="dropdown-item disabled">최근 파일 없음</div>';
+    recentFilesList.innerHTML = '<div class="dropdown-item disabled">' + t('최근 파일 없음') + '</div>';
     return;
   }
 
@@ -1464,7 +1465,7 @@ function updateRecentFilesUI() {
  */
 function copyFeaturesToClipboard(features) {
   if (!features || features.length === 0) {
-    showStatusMessage('복사할 피처가 없습니다.');
+    showStatusMessage(t('복사할 피처가 없습니다.'));
     return;
   }
 
@@ -1476,7 +1477,7 @@ function copyFeaturesToClipboard(features) {
     });
   });
 
-  showStatusMessage(`${features.length}개 피처가 복사되었습니다.`);
+  showStatusMessage(t('{n}개 피처가 복사되었습니다.', { n: features.length }));
 }
 
 /**
@@ -1484,13 +1485,13 @@ function copyFeaturesToClipboard(features) {
  */
 function pasteFromClipboard() {
   if (featureClipboard.length === 0) {
-    showStatusMessage('붙여넣을 피처가 없습니다.');
+    showStatusMessage(t('붙여넣을 피처가 없습니다.'));
     return;
   }
 
   const selectedLayerId = layerManager.getSelectedLayerId();
   if (!selectedLayerId) {
-    showStatusMessage('붙여넣을 레이어를 먼저 선택하세요.');
+    showStatusMessage(t('붙여넣을 레이어를 먼저 선택하세요.'));
     return;
   }
 
@@ -1516,7 +1517,7 @@ function pasteFromClipboard() {
   layerInfo.featureCount = layerInfo.source.getFeatures().length;
   eventBus.emit(Events.LAYER_ADDED, {});
 
-  showStatusMessage(`${featureClipboard.length}개 피처가 붙여넣기 되었습니다.`);
+  showStatusMessage(t('{n}개 피처가 붙여넣기 되었습니다.', { n: featureClipboard.length }));
 }
 
 // DOM 로드 완료 후 앱 초기화. boot.js 가 언어 표를 불러온 뒤 이 파일을 늦게 불러오므로

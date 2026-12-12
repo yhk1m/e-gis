@@ -17,6 +17,7 @@ import { defaults as defaultControls, Attribution } from 'ol/control';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { MapScaleBar } from '../ui/MapScaleBar.js';
 import { getBasemapCatalog, findBasemap, BASEMAP_GROUPS, DEFAULT_BASEMAP } from './basemaps.js';
+import { t } from '../i18n/index.js';
 
 /**
  * 나침반 컨트롤 - 지도 회전 표시 및 정북 복귀
@@ -25,7 +26,7 @@ class CompassControl extends Control {
   constructor() {
     const button = document.createElement('button');
     button.type = 'button';
-    button.title = '회전 조절 (클릭)';
+    button.title = t('회전 조절 (클릭)');
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/>
@@ -40,13 +41,13 @@ class CompassControl extends Control {
     panel.hidden = true;
     panel.innerHTML = `
       <input type="range" class="egis-compass-slider" min="0" max="360" step="1" value="0"
-             aria-label="지도 회전 각도">
+             aria-label="${t('지도 회전 각도')}">
       <div class="egis-compass-panel-row">
         <span class="egis-compass-num-wrap">
           <input type="number" class="egis-compass-num" min="0" max="360" step="1" value="0"
-                 aria-label="지도 회전 각도(숫자 입력)">°
+                 aria-label="${t('지도 회전 각도(숫자 입력)')}">°
         </span>
-        <button type="button" class="egis-compass-reset">정북</button>
+        <button type="button" class="egis-compass-reset">${t('정북')}</button>
       </div>
     `;
 
@@ -163,7 +164,7 @@ class CompassControl extends Control {
       this.iconEl.style.transform = `rotate(${-rotation}rad)`;
     }
     const deg = this.rotationToDeg(rotation);
-    this.button.title = deg === 0 ? '회전 조절 (클릭)' : `회전 ${deg}° · 클릭하여 조절`;
+    this.button.title = deg === 0 ? t('회전 조절 (클릭)') : t('회전 {deg}° · 클릭하여 조절', { deg });
     // 외부 회전(정북 버튼·Alt+Shift 드래그)으로 바뀐 경우에만 컨트롤 동기화.
     // 슬라이더/숫자 입력 중(_applying)에는 사용자가 입력한 값을 덮어쓰지 않는다.
     if (!this.panel.hidden && !this._applying) {
@@ -181,7 +182,7 @@ class GeolocateControl extends Control {
   constructor() {
     const button = document.createElement('button');
     button.type = 'button';
-    button.title = '내 위치로 이동';
+    button.title = t('내 위치로 이동');
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
@@ -239,7 +240,7 @@ class GeolocateControl extends Control {
     this.locationLayer = null;
     this.locationFeature = null;
     this.button.classList.remove('active');
-    this.button.title = '내 위치로 이동';
+    this.button.title = t('내 위치로 이동');
   }
 
   handleClick() {
@@ -250,7 +251,7 @@ class GeolocateControl extends Control {
     }
 
     if (!navigator.geolocation) {
-      showAlert('이 브라우저에서는 위치 서비스를 지원하지 않습니다.');
+      showAlert(t('이 브라우저에서는 위치 서비스를 지원하지 않습니다.'));
       return;
     }
 
@@ -264,7 +265,7 @@ class GeolocateControl extends Control {
         const coord = fromLonLat([longitude, latitude]);
         this.locationFeature.setGeometry(new Point(coord));
         this.button.classList.add('active');
-        this.button.title = '내 위치 표시 지우기';
+        this.button.title = t('내 위치 표시 지우기');
         this.getMap().getView().animate({
           center: coord,
           zoom: Math.max(this.getMap().getView().getZoom(), 14),
@@ -274,11 +275,11 @@ class GeolocateControl extends Control {
       (err) => {
         this.button.classList.remove('loading');
         const messages = {
-          1: '위치 권한이 거부되었습니다. 브라우저 설정에서 허용해주세요.',
-          2: '위치를 확인할 수 없습니다.',
-          3: '위치 요청이 시간 초과되었습니다.'
+          1: t('위치 권한이 거부되었습니다. 브라우저 설정에서 허용해주세요.'),
+          2: t('위치를 확인할 수 없습니다.'),
+          3: t('위치 요청이 시간 초과되었습니다.')
         };
-        showAlert(messages[err.code] || '위치를 가져올 수 없습니다.');
+        showAlert(messages[err.code] || t('위치를 가져올 수 없습니다.'));
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
@@ -293,7 +294,7 @@ class BasemapControl extends Control {
   constructor(mapManager) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.title = '배경지도 선택';
+    button.title = t('배경지도 선택');
     button.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>

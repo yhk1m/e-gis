@@ -19,6 +19,7 @@ import {
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { showAlert } from '../../utils/dialogs.js';
 import { runForEachLayer, reportBatch } from '../../utils/layerBatch.js';
+import { t } from '../../i18n/index.js';
 
 class GridPanel {
   constructor() {
@@ -38,7 +39,7 @@ class GridPanel {
   show(layerId = null) {
     const layers = this.getCompatibleLayers();
     if (layers.length === 0) {
-      showAlert('격자로 묶을 수 있는 레이어가 없습니다.\n(점 피처가 있는 벡터 레이어가 필요합니다)');
+      showAlert(t('격자로 묶을 수 있는 레이어가 없습니다.\n(점 피처가 있는 벡터 레이어가 필요합니다)'));
       return;
     }
 
@@ -70,47 +71,47 @@ class GridPanel {
     return `
       <div class="grid-content">
         <div class="grid-header">
-          <h3>격자 만들기</h3>
+          <h3>${t('격자 만들기')}</h3>
           <button class="grid-close" id="grid-close">&times;</button>
         </div>
         <div class="grid-body">
           <div class="grid-form-group">
-            <label for="grid-layer">포인트 레이어</label>
+            <label for="grid-layer">${t('포인트 레이어')}</label>
             <select id="grid-layer">${layerOptions}</select>
           </div>
           <div class="grid-form-group">
-            <label for="grid-size">격자 크기</label>
+            <label for="grid-size">${t('격자 크기')}</label>
             <select id="grid-size">${sizeOptions}</select>
           </div>
           <div class="grid-form-group" id="grid-size-custom-row" style="display:none;">
-            <label for="grid-size-custom">직접 입력 (m)</label>
+            <label for="grid-size-custom">${t('직접 입력 (m)')}</label>
             <input type="number" id="grid-size-custom" value="2000" min="10" step="10">
           </div>
           <div class="grid-form-group">
-            <label for="grid-method">집계 방식</label>
+            <label for="grid-method">${t('집계 방식')}</label>
             <select id="grid-method">
-              <option value="count">개수</option>
-              <option value="sum">합계</option>
-              <option value="avg">평균</option>
+              <option value="count">${t('개수')}</option>
+              <option value="sum">${t('합계')}</option>
+              <option value="avg">${t('평균')}</option>
             </select>
           </div>
           <div class="grid-form-group" id="grid-field-row" style="display:none;">
-            <label for="grid-field">값 필드</label>
+            <label for="grid-field">${t('값 필드')}</label>
             <select id="grid-field"></select>
           </div>
           <div class="grid-form-group">
             <label for="grid-empty">
-              <input type="checkbox" id="grid-empty"> 데이터가 없는 칸도 표시
+              <input type="checkbox" id="grid-empty"> ${t('데이터가 없는 칸도 표시')}
             </label>
           </div>
           <div class="grid-form-group">
-            <label for="grid-name">레이어 이름</label>
+            <label for="grid-name">${t('레이어 이름')}</label>
             <input type="text" id="grid-name" value="">
           </div>
         </div>
         <div class="grid-footer">
-          <button class="btn btn-secondary" id="grid-cancel">취소</button>
-          <button class="btn btn-primary" id="grid-apply">만들기</button>
+          <button class="btn btn-secondary" id="grid-cancel">${t('취소')}</button>
+          <button class="btn btn-primary" id="grid-apply">${t('만들기')}</button>
         </div>
       </div>`;
   }
@@ -152,7 +153,7 @@ class GridPanel {
         : numericFields(this.points());
       fieldSelect.innerHTML = fields.length
         ? fields.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')
-        : `<option value="">${this.isMulti() ? '(모든 레이어에 있는 숫자 속성 없음)' : '(숫자 속성 없음)'}</option>`;
+        : `<option value="">${this.isMulti() ? t('(모든 레이어에 있는 숫자 속성 없음)') : t('(숫자 속성 없음)')}</option>`;
     }
 
     this.syncName();
@@ -166,7 +167,7 @@ class GridPanel {
     nameInput.disabled = this.isMulti();
     if (this.isMulti()) {
       nameInput.value = '';
-      nameInput.placeholder = '레이어마다 「레이어 이름 격자 크기」로 붙습니다';
+      nameInput.placeholder = t('레이어마다 「레이어 이름 격자 크기」로 붙습니다');
       return;
     }
     nameInput.placeholder = '';
@@ -174,7 +175,7 @@ class GridPanel {
 
     const layerInfo = this.currentLayerId ? layerManager.getLayer(this.currentLayerId) : null;
     const label = this.sizeLabel();
-    nameInput.value = layerInfo ? `${layerInfo.name} 격자 ${label}` : `격자 ${label}`;
+    nameInput.value = layerInfo ? t('{name} 격자 {size}', { name: layerInfo.name, size: label }) : t('격자 {size}', { size: label });
   }
 
   /** 격자 크기 글자 (예: 1km) */
@@ -208,7 +209,7 @@ class GridPanel {
 
   apply() {
     if (!this.currentLayerId) {
-      showAlert('먼저 포인트 레이어를 선택해주세요.');
+      showAlert(t('먼저 포인트 레이어를 선택해주세요.'));
       return;
     }
 
@@ -224,7 +225,7 @@ class GridPanel {
     const method = document.getElementById('grid-method').value;
     const field = document.getElementById('grid-field').value;
     if ((method === 'sum' || method === 'avg') && !field) {
-      showAlert('합계·평균으로 묶으려면 숫자 속성이 필요합니다.\n개수로 만들거나 다른 레이어를 골라 주세요.');
+      showAlert(t('합계·평균으로 묶으려면 숫자 속성이 필요합니다.\n개수로 만들거나 다른 레이어를 골라 주세요.'));
       return;
     }
 
@@ -235,7 +236,7 @@ class GridPanel {
       return;
     }
 
-    const name = (document.getElementById('grid-name').value || '').trim() || '격자';
+    const name = (document.getElementById('grid-name').value || '').trim() || t('격자');
 
     try {
       const points = this.points();
@@ -244,10 +245,10 @@ class GridPanel {
       });
       const cells = layerManager.getLayer(layerId).source.getFeatures().length;
 
-      showAlert(`격자를 만들었습니다.\n레이어: ${name}\n점 ${points.length.toLocaleString()}개 → ${cells.toLocaleString()}칸`);
+      showAlert(t('격자를 만들었습니다.\n레이어: {name}\n점 {points}개 → {cells}칸', { name, points: points.length.toLocaleString(), cells: cells.toLocaleString() }));
       this.close();
     } catch (error) {
-      showAlert('격자 만들기 실패: ' + error.message);
+      showAlert(t('격자 만들기 실패: {msg}', { msg: error.message }));
     }
   }
 
@@ -259,10 +260,10 @@ class GridPanel {
     const result = await runForEachLayer(ids, id => {
       const layerInfo = layerManager.getLayer(id);
       const points = this.pointsOf(id);
-      if (points.length === 0) throw new Error('점 피처가 없습니다.');
-      return createGridLayer(`${layerInfo.name} 격자 ${label}`, points, options);
+      if (points.length === 0) throw new Error(t('점 피처가 없습니다.'));
+      return createGridLayer(t('{name} 격자 {size}', { name: layerInfo.name, size: label }), points, options);
     }, { getName: id => (layerManager.getLayer(id) || {}).name });
-    await reportBatch(result, '격자 만들기');
+    await reportBatch(result, t('격자 만들기'));
   }
 
   close() {

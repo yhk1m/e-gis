@@ -14,6 +14,7 @@ import {
   renderParamForm, collectParams, renderPreview,
   addPointLayer, addGridLayer, addHeatmapLayer, numericFields
 } from './publicDataLoad.js';
+import { t } from '../../i18n/index.js';
 
 /** 목록은 자주 바뀌지 않는다. 다이얼로그를 여닫을 때마다 다시 부르지 않는다. */
 let cachedItems = null;
@@ -48,7 +49,7 @@ function renderItem(item) {
  */
 export function renderCatalogList(items, keyword = '') {
   if (!items || items.length === 0) {
-    return renderNotice('불러올 수 있는 공공데이터가 없습니다.');
+    return renderNotice(t('불러올 수 있는 공공데이터가 없습니다.'));
   }
 
   const q = String(keyword || '').trim().toLowerCase();
@@ -56,7 +57,7 @@ export function renderCatalogList(items, keyword = '') {
   if (q) {
     const shown = items.filter(item =>
       `${item.name} ${item.description || ''}`.toLowerCase().includes(q));
-    if (shown.length === 0) return renderNotice(`'${keyword}'에 해당하는 데이터가 없습니다.`);
+    if (shown.length === 0) return renderNotice(t("'{keyword}'에 해당하는 데이터가 없습니다.", { keyword }));
     return `<div class="public-data-list">${shown.map(renderItem).join('')}</div>`;
   }
 
@@ -73,8 +74,8 @@ export function renderCatalogList(items, keyword = '') {
   return [...groups].map(([name, list]) => `
     <div class="builtin-category" data-pubdata-group="${name}">
       <div class="builtin-category-header" data-pubdata-cat="${name}">
-        <span>${name}</span>
-        <span class="builtin-badge" style="margin-left:auto; margin-right:8px;">${list.length}개</span>
+        <span>${name === '기타' ? t('기타') : name}</span>
+        <span class="builtin-badge" style="margin-left:auto; margin-right:8px;">${t('{n}개', { n: list.length })}</span>
         <svg class="builtin-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
@@ -90,12 +91,12 @@ function renderRegionChips(items, region) {
   const regions = [...new Set(items.map(item => item.region).filter(Boolean))];
   if (regions.length < 2) return '';
 
-  const chip = (name, count) => `
+  const chip = (name, count, label = name) => `
     <button class="public-data-chip${region === name ? ' active' : ''}"
-            data-pubdata-region="${name}">${name} ${count}</button>`;
+            data-pubdata-region="${name}">${label} ${count}</button>`;
 
   return `<div class="public-data-regions">
-      ${chip('전체', items.length)}
+      ${chip('전체', items.length, t('전체'))}
       ${regions.map(r => chip(r, items.filter(i => i.region === r).length)).join('')}
     </div>`;
 }
@@ -105,8 +106,8 @@ function renderSearchBox(items, keyword = '') {
   return `
     <div class="public-data-searchbar">
       <input type="text" class="public-data-search" data-pubdata-search
-             placeholder="데이터 검색 (예: 도서관, 주차장, 음식점)" value="${keyword}">
-      <span class="public-data-count">${items.length}종</span>
+             placeholder="${t('데이터 검색 (예: 도서관, 주차장, 음식점)')}" value="${keyword}">
+      <span class="public-data-count">${t('{n}종', { n: items.length })}</span>
     </div>
   `;
 }
@@ -129,11 +130,11 @@ function renderDetail(entry) {
   return `
     <div class="public-data-detail">
       <div class="public-data-detail-head">
-        <button class="public-data-back" data-pubdata-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>목록</button>
+        <button class="public-data-back" data-pubdata-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${t('목록')}</button>
         <span class="public-data-item-name">${entry.name}</span>
       </div>
       <div class="public-data-form" data-pubdata-form>${renderParamForm(entry)}</div>
-      <button class="btn btn-primary public-data-load" data-pubdata-load>불러오기</button>
+      <button class="btn btn-primary public-data-load" data-pubdata-load>${t('불러오기')}</button>
       <div data-pubdata-result></div>
     </div>
   `;
@@ -143,9 +144,9 @@ function renderDetail(entry) {
 function renderActions() {
   return `
     <div class="public-data-actions">
-      <button class="btn btn-primary" data-pubdata-add="point">포인트로 추가</button>
-      <button class="btn btn-secondary" data-pubdata-add="grid">격자 집계</button>
-      <button class="btn btn-secondary" data-pubdata-add="heatmap">히트맵</button>
+      <button class="btn btn-primary" data-pubdata-add="point">${t('포인트로 추가')}</button>
+      <button class="btn btn-secondary" data-pubdata-add="grid">${t('격자 집계')}</button>
+      <button class="btn btn-secondary" data-pubdata-add="heatmap">${t('히트맵')}</button>
     </div>
     <div data-pubdata-grid-options></div>
   `;
@@ -159,7 +160,7 @@ function renderGridOptions(result) {
   return `
     <div class="public-data-grid-options">
       <label class="public-data-field">
-        <span>격자 크기</span>
+        <span>${t('격자 크기')}</span>
         <select class="public-data-param" data-grid="cellSize">
           <option value="500">500m</option>
           <option value="1000" selected>1km</option>
@@ -168,18 +169,18 @@ function renderGridOptions(result) {
         </select>
       </label>
       <label class="public-data-field">
-        <span>집계</span>
+        <span>${t('집계')}</span>
         <select class="public-data-param" data-grid="method">
-          <option value="count">개수</option>
-          ${fields.length ? '<option value="sum">합계</option><option value="avg">평균</option>' : ''}
+          <option value="count">${t('개수')}</option>
+          ${fields.length ? `<option value="sum">${t('합계')}</option><option value="avg">${t('평균')}</option>` : ''}
         </select>
       </label>
       ${fields.length ? `
       <label class="public-data-field" data-grid-field-row style="display:none;">
-        <span>대상 값</span>
+        <span>${t('대상 값')}</span>
         <select class="public-data-param" data-grid="field">${fieldOptions}</select>
       </label>` : ''}
-      <button class="btn btn-primary" data-pubdata-grid-create>격자 만들기</button>
+      <button class="btn btn-primary" data-pubdata-grid-create>${t('격자 만들기')}</button>
     </div>
   `;
 }
@@ -187,7 +188,7 @@ function renderGridOptions(result) {
 export const publicDataTab = {
   /** 탭이 처음 열리기 전까지 보여줄 자리 */
   render() {
-    return `<div class="public-data-tab" data-public-data-root>${renderNotice('불러오는 중…')}</div>`;
+    return `<div class="public-data-tab" data-public-data-root>${renderNotice(t('불러오는 중…'))}</div>`;
   },
 
   /**
@@ -211,7 +212,7 @@ export const publicDataTab = {
       return;
     }
 
-    root.innerHTML = renderNotice('목록을 불러오는 중…');
+    root.innerHTML = renderNotice(t('목록을 불러오는 중…'));
 
     // 서버 첫 호출은 느릴 수 있다. 그 사이 학생이 항목을 열어 놨는데 뒤늦게
     // 도착한 목록이 화면을 덮으면 방금 고른 게 사라진다.
@@ -223,7 +224,7 @@ export const publicDataTab = {
       const body = await response.json();
 
       if (!response.ok) {
-        if (!stale()) root.innerHTML = renderNotice(body && body.error ? body.error : '목록을 불러오지 못했습니다.');
+        if (!stale()) root.innerHTML = renderNotice(body && body.error ? body.error : t('목록을 불러오지 못했습니다.'));
         return;
       }
 
@@ -231,7 +232,7 @@ export const publicDataTab = {
       if (!stale()) root.innerHTML = renderBrowse(cachedItems, state.keyword, state.region);
     } catch (e) {
       // 로컬에서 `vite dev`만 띄우면 /api가 없어 여기로 온다
-      if (!stale()) root.innerHTML = renderNotice('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      if (!stale()) root.innerHTML = renderNotice(t('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'));
     }
   },
 
@@ -308,7 +309,7 @@ export const publicDataTab = {
     const formEl = root.querySelector('[data-pubdata-form]');
     if (!resultEl) return;
 
-    resultEl.innerHTML = renderNotice('불러오는 중…');
+    resultEl.innerHTML = renderNotice(t('불러오는 중…'));
 
     const params = collectParams(formEl || root, entry);
     const search = new URLSearchParams({ id: entry.id, ...params });
@@ -319,7 +320,7 @@ export const publicDataTab = {
 
       if (!response.ok) {
         state.result = null;
-        resultEl.innerHTML = renderNotice(body && body.error ? body.error : '데이터를 불러오지 못했습니다.');
+        resultEl.innerHTML = renderNotice(body && body.error ? body.error : t('데이터를 불러오지 못했습니다.'));
         return;
       }
 
@@ -327,7 +328,7 @@ export const publicDataTab = {
       resultEl.innerHTML = renderPreview(body, entry) + (body.count > 0 ? renderActions() : '');
     } catch (e) {
       state.result = null;
-      resultEl.innerHTML = renderNotice('데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      resultEl.innerHTML = renderNotice(t('데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'));
     }
   },
 
@@ -383,7 +384,7 @@ export const publicDataTab = {
     const sizeLabel = cellSize >= 1000 ? `${cellSize / 1000}km` : `${cellSize}m`;
 
     try {
-      addGridLayer(`${entry.name} 격자 ${sizeLabel}`, result, { cellSize, method, field });
+      addGridLayer(t('{name} 격자 {size}', { name: entry.name, size: sizeLabel }), result, { cellSize, method, field });
       if (state.onLayerAdded) state.onLayerAdded();
     } catch (e) {
       this._showError(root, e);
@@ -393,7 +394,7 @@ export const publicDataTab = {
   /** 실패 이유를 미리보기 자리에 그대로 보여준다 */
   _showError(root, error) {
     const resultEl = root.querySelector('[data-pubdata-result]');
-    if (resultEl) resultEl.innerHTML = renderNotice(error.message || '레이어를 만들지 못했습니다.');
+    if (resultEl) resultEl.innerHTML = renderNotice(error.message || t('레이어를 만들지 못했습니다.'));
   },
 
   /** 무엇을 어디에서 받은 자료인지 이름에 남긴다 */

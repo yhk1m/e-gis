@@ -9,6 +9,7 @@ import {
 } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
 import { runForEachLayer, reportBatch } from '../../utils/layerBatch.js';
+import { t } from '../../i18n/index.js';
 
 class FieldCalculatorPanel {
   constructor() {
@@ -23,7 +24,7 @@ class FieldCalculatorPanel {
   show(layerId = null) {
     const layers = fieldCalculatorTool.getCompatibleLayers();
     if (layers.length === 0) {
-      showAlert('필드를 계산할 수 있는 레이어가 없습니다.\n(피처가 있는 벡터 레이어가 필요합니다)');
+      showAlert(t('필드를 계산할 수 있는 레이어가 없습니다.\n(피처가 있는 벡터 레이어가 필요합니다)'));
       return;
     }
 
@@ -69,47 +70,47 @@ class FieldCalculatorPanel {
 
     return '<div class="field-calc-content">' +
       '<div class="field-calc-header">' +
-        '<h3>필드 계산기</h3>' +
+        '<h3>' + t('필드 계산기') + '</h3>' +
         '<button class="field-calc-close" id="field-calc-close">&times;</button>' +
       '</div>' +
       '<div class="field-calc-body">' +
         '<div class="field-calc-row">' +
           '<div class="field-calc-col">' +
-            '<label for="field-calc-layer">레이어</label>' +
+            '<label for="field-calc-layer">' + t('레이어') + '</label>' +
             '<select id="field-calc-layer">' + layerOptions + '</select>' +
           '</div>' +
         '</div>' +
         '<div class="field-calc-row">' +
           '<div class="field-calc-col">' +
-            '<label>결과 필드명</label>' +
-            '<input type="text" id="field-calc-name" placeholder="새 필드명 입력">' +
+            '<label>' + t('결과 필드명') + '</label>' +
+            '<input type="text" id="field-calc-name" placeholder="' + t('새 필드명 입력') + '">' +
           '</div>' +
           '<div class="field-calc-col">' +
             '<label>' +
-              '<input type="checkbox" id="field-calc-update"> 기존 필드 업데이트' +
+              '<input type="checkbox" id="field-calc-update"> ' + t('기존 필드 업데이트') +
             '</label>' +
             '<select id="field-calc-existing" disabled></select>' +
           '</div>' +
         '</div>' +
         '<div class="field-calc-section">' +
-          '<label>계산 표현식</label>' +
-          '<textarea id="field-calc-expr" rows="3" placeholder="예: [population] / [area] * 1000"></textarea>' +
+          '<label>' + t('계산 표현식') + '</label>' +
+          '<textarea id="field-calc-expr" rows="3" placeholder="' + t('예: [population] / [area] * 1000') + '"></textarea>' +
         '</div>' +
         '<div class="field-calc-helpers">' +
           '<div class="helper-section">' +
-            '<label>필드</label>' +
+            '<label>' + t('필드') + '</label>' +
             '<div class="helper-buttons" id="field-calc-field-buttons"></div>' +
           '</div>' +
           '<div class="helper-section">' +
-            '<label>지오메트리 <small>(면적 ㎡ · ㎢ / 길이·둘레 m)</small></label>' +
+            '<label>' + t('지오메트리') + ' <small>' + t('(면적 ㎡ · ㎢ / 길이·둘레 m)') + '</small></label>' +
             '<div class="helper-buttons">' + geoButtons + '</div>' +
           '</div>' +
           '<div class="helper-section">' +
-            '<label>함수</label>' +
+            '<label>' + t('함수') + '</label>' +
             '<div class="helper-buttons">' + funcButtons + '</div>' +
           '</div>' +
           '<div class="helper-section">' +
-            '<label>연산자</label>' +
+            '<label>' + t('연산자') + '</label>' +
             '<div class="helper-buttons">' +
               '<button class="op-btn" data-op="+">+</button>' +
               '<button class="op-btn" data-op="-">-</button>' +
@@ -122,8 +123,8 @@ class FieldCalculatorPanel {
         '</div>' +
       '</div>' +
       '<div class="field-calc-footer">' +
-        '<button class="btn btn-secondary" id="field-calc-cancel">취소</button>' +
-        '<button class="btn btn-primary" id="field-calc-apply">계산 실행</button>' +
+        '<button class="btn btn-secondary" id="field-calc-cancel">' + t('취소') + '</button>' +
+        '<button class="btn btn-primary" id="field-calc-apply">' + t('계산 실행') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -207,13 +208,13 @@ class FieldCalculatorPanel {
     }
 
     if (!this.currentLayerId) {
-      buttonsEl.innerHTML = '<span class="no-fields">먼저 레이어를 선택하세요</span>';
+      buttonsEl.innerHTML = '<span class="no-fields">' + t('먼저 레이어를 선택하세요') + '</span>';
     } else {
       buttonsEl.innerHTML = fields.map(f =>
         '<button class="field-btn" data-field="' + f + '">[' + f + ']</button>'
       ).join('') || (this.currentLayerId === MULTI_LAYER_VALUE
-        ? '<span class="no-fields">모든 레이어에 있는 필드 없음</span>'
-        : '<span class="no-fields">필드 없음</span>');
+        ? '<span class="no-fields">' + t('모든 레이어에 있는 필드 없음') + '</span>'
+        : '<span class="no-fields">' + t('필드 없음') + '</span>');
     }
 
     // 필드 버튼은 레이어가 바뀔 때마다 새로 만들어지므로 여기서 다시 묶는다.
@@ -224,7 +225,7 @@ class FieldCalculatorPanel {
       });
     });
 
-    existingSelect.innerHTML = '<option value="">필드 선택...</option>' +
+    existingSelect.innerHTML = '<option value="">' + t('필드 선택...') + '</option>' +
       fields.map(f => '<option value="' + f + '">' + f + '</option>').join('');
   }
 
@@ -246,7 +247,7 @@ class FieldCalculatorPanel {
    */
   calculate() {
     if (!this.currentLayerId) {
-      showAlert('먼저 레이어를 선택해주세요.');
+      showAlert(t('먼저 레이어를 선택해주세요.'));
       return;
     }
 
@@ -255,12 +256,12 @@ class FieldCalculatorPanel {
     const updateExisting = document.getElementById('field-calc-update').checked;
 
     if (!fieldName) {
-      showAlert('결과 필드명을 입력해주세요.');
+      showAlert(t('결과 필드명을 입력해주세요.'));
       return;
     }
 
     if (!expression) {
-      showAlert('계산 표현식을 입력해주세요.');
+      showAlert(t('계산 표현식을 입력해주세요.'));
       return;
     }
 
@@ -277,13 +278,13 @@ class FieldCalculatorPanel {
         !updateExisting
       );
 
-      showAlert(`계산 완료!\n성공: ${result.success}개\n실패: ${result.error}개`);
+      showAlert(t('계산 완료!\n성공: {ok}개\n실패: {fail}개', { ok: result.success, fail: result.error }));
 
       if (result.success > 0) {
         this.close();
       }
     } catch (error) {
-      showAlert('계산 오류: ' + error.message);
+      showAlert(t('계산 오류: {msg}', { msg: error.message }));
     }
   }
 
@@ -296,10 +297,10 @@ class FieldCalculatorPanel {
     this.close();
     const result = await runForEachLayer(ids, id => {
       const r = fieldCalculatorTool.calculate(id, fieldName, expression, isNewField);
-      if (r.success === 0) throw new Error(`피처 ${r.total}개 모두 계산하지 못했습니다.`);
+      if (r.success === 0) throw new Error(t('피처 {n}개 모두 계산하지 못했습니다.', { n: r.total }));
       return r;
     }, { getName: id => (layerManager.getLayer(id) || {}).name });
-    await reportBatch(result, '필드 계산');
+    await reportBatch(result, t('필드 계산'));
   }
 
   /**

@@ -18,6 +18,7 @@ import {
 } from './globeMath.js';
 import { buildDrawList, paint, skippedSummary } from './globeRenderer.js';
 import { layerToLonLat } from './toLonLatFeatures.js';
+import { t } from '../i18n/index.js';
 
 export { PROJECTIONS, DEFAULT_PROJECTION };
 
@@ -121,7 +122,7 @@ export class GlobeController {
     if (this.active || !this.container) return;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'globe-canvas';
-    this.canvas.setAttribute('aria-label', '지구본');
+    this.canvas.setAttribute('aria-label', t('지구본'));
     this.canvas.style.touchAction = 'none';
     this.canvas.style.cursor = 'grab';
     // 더블클릭 선택·네이티브 드래그앤드롭이 회전을 끊지 않게 (CSS user-select 와 함께)

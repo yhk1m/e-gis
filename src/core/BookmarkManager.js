@@ -5,6 +5,7 @@
 
 import { mapManager } from './MapManager.js';
 import { eventBus } from '../utils/EventBus.js';
+import { t } from '../i18n/index.js';
 
 const STORAGE_KEY = 'egis_bookmarks';
 
@@ -49,7 +50,7 @@ class BookmarkManager {
   addBookmark(name, description = '') {
     const view = mapManager.getView();
     if (!view) {
-      throw new Error('지도가 초기화되지 않았습니다.');
+      throw new Error(t('지도가 초기화되지 않았습니다.'));
     }
 
     const center = view.getCenter();
@@ -81,7 +82,7 @@ class BookmarkManager {
   goToBookmark(bookmarkId) {
     const bookmark = this.bookmarks.find(b => b.id === bookmarkId);
     if (!bookmark) {
-      throw new Error('북마크를 찾을 수 없습니다.');
+      throw new Error(t('북마크를 찾을 수 없습니다.'));
     }
 
     const view = mapManager.getView();
@@ -182,7 +183,7 @@ class BookmarkManager {
     try {
       const imported = JSON.parse(jsonString);
       if (!Array.isArray(imported)) {
-        throw new Error('올바른 형식이 아닙니다.');
+        throw new Error(t('올바른 형식이 아닙니다.'));
       }
 
       // ID 중복 방지를 위해 새 ID 부여
@@ -196,7 +197,7 @@ class BookmarkManager {
 
       return imported.length;
     } catch (e) {
-      throw new Error('북마크 가져오기 실패: ' + e.message);
+      throw new Error(t('북마크 가져오기 실패: {msg}', { msg: e.message }));
     }
   }
 }

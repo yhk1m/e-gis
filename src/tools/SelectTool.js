@@ -12,6 +12,7 @@ import { mapManager } from '../core/MapManager.js';
 import { layerManager } from '../core/LayerManager.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { pickOrphanFeatures } from './selectionCleanup.js';
+import { t } from '../i18n/index.js';
 import { showConfirm } from '../utils/dialogs.js';
 
 // 선택 스타일
@@ -176,7 +177,7 @@ class SelectTool {
     // 상태 메시지
     const statusEl = document.getElementById('status-message');
     if (statusEl) {
-      statusEl.textContent = '피처를 클릭하여 선택 (Shift+클릭: 다중 선택)';
+      statusEl.textContent = t('피처를 클릭하여 선택 (Shift+클릭: 다중 선택)');
     }
 
     // 키보드 이벤트 등록 (Delete 키로 삭제)
@@ -216,9 +217,9 @@ class SelectTool {
       const statusEl = document.getElementById('status-message');
       if (statusEl) {
         if (totalSelected > 1) {
-          statusEl.textContent = `${totalSelected}개 선택됨 (Delete로 삭제)`;
+          statusEl.textContent = t('{n}개 선택됨 (Delete로 삭제)', { n: totalSelected });
         } else {
-          statusEl.textContent = `선택됨 (Delete로 삭제, 꼭짓점 드래그로 수정)`;
+          statusEl.textContent = t('선택됨 (Delete로 삭제, 꼭짓점 드래그로 수정)');
         }
       }
     }
@@ -231,15 +232,15 @@ class SelectTool {
       if (totalSelected === 0) {
         const statusEl = document.getElementById('status-message');
         if (statusEl) {
-          statusEl.textContent = '피처를 클릭하여 선택 (Shift+클릭: 다중 선택)';
+          statusEl.textContent = t('피처를 클릭하여 선택 (Shift+클릭: 다중 선택)');
         }
       } else {
         const statusEl = document.getElementById('status-message');
         if (statusEl) {
           if (totalSelected > 1) {
-            statusEl.textContent = `${totalSelected}개 선택됨 (Delete로 삭제)`;
+            statusEl.textContent = t('{n}개 선택됨 (Delete로 삭제)', { n: totalSelected });
           } else {
-            statusEl.textContent = `선택됨 (Delete로 삭제, 꼭짓점 드래그로 수정)`;
+            statusEl.textContent = t('선택됨 (Delete로 삭제, 꼭짓점 드래그로 수정)');
           }
         }
       }
@@ -283,9 +284,9 @@ class SelectTool {
     // 상태 메시지
     const statusEl = document.getElementById('status-message');
     if (statusEl) {
-      statusEl.textContent = '도형이 수정되었습니다';
+      statusEl.textContent = t('도형이 수정되었습니다');
       setTimeout(() => {
-        statusEl.textContent = '피처를 클릭하여 선택하세요';
+        statusEl.textContent = t('피처를 클릭하여 선택하세요');
       }, 2000);
     }
   }
@@ -312,7 +313,7 @@ class SelectTool {
     const features = this.selectedFeatures.getArray().slice();
 
     // 삭제 확인 (실수로 지우는 것을 방지)
-    if (!(await showConfirm(`선택한 피처 ${features.length}개를 삭제할까요?\n이 작업은 되돌릴 수 없습니다.`, { danger: true, okText: '삭제' }))) {
+    if (!(await showConfirm(t('선택한 피처 {n}개를 삭제할까요?\n이 작업은 되돌릴 수 없습니다.', { n: features.length }), { danger: true, okText: t('삭제') }))) {
       return false;
     }
 
@@ -331,7 +332,7 @@ class SelectTool {
 
           // 피처가 0개면 레이어 삭제 확인
           if (layerInfo.featureCount === 0) {
-            if (await showConfirm(`"${layerInfo.name}" 레이어에 피처가 없습니다. 레이어를 삭제할까요?`, { danger: true, okText: '삭제' })) {
+            if (await showConfirm(t('"{name}" 레이어에 피처가 없습니다. 레이어를 삭제할까요?', { name: layerInfo.name }), { danger: true, okText: t('삭제') })) {
               layerManager.removeLayer(layerInfo.id);
             }
           }
@@ -351,9 +352,9 @@ class SelectTool {
     // 상태 메시지
     const statusEl = document.getElementById('status-message');
     if (statusEl) {
-      statusEl.textContent = '삭제되었습니다';
+      statusEl.textContent = t('삭제되었습니다');
       setTimeout(() => {
-        statusEl.textContent = '피처를 클릭하여 선택하세요';
+        statusEl.textContent = t('피처를 클릭하여 선택하세요');
       }, 2000);
     }
 
@@ -411,7 +412,7 @@ class SelectTool {
     // 상태 메시지 초기화
     const statusEl = document.getElementById('status-message');
     if (statusEl) {
-      statusEl.textContent = '준비';
+      statusEl.textContent = t('준비');
     }
 
     eventBus.emit(Events.TOOL_DEACTIVATED, { tool: 'select' });

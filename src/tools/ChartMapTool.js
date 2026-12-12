@@ -18,6 +18,7 @@ import { mapManager } from '../core/MapManager.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { makeDraggable } from '../utils/DraggableElement.js';
 import { syncLegendVisibility } from './legendVisibility.js';
+import { t } from '../i18n/index.js';
 
 class ChartMapTool {
   constructor() {
@@ -172,17 +173,17 @@ class ChartMapTool {
 
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     // 흐름·래스터처럼 벡터 소스가 없는 레이어는 도형표현도를 만들 수 없다
     const sourceOfLayer = layerInfo.source || (layerInfo.olLayer.getSource && layerInfo.olLayer.getSource());
     if (!sourceOfLayer || typeof sourceOfLayer.getFeatures !== 'function') {
-      throw new Error('벡터 레이어가 아닙니다.');
+      throw new Error(t('벡터 레이어가 아닙니다.'));
     }
     const features = sourceOfLayer.getFeatures();
     if (features.length === 0) {
-      throw new Error('레이어에 피처가 없습니다.');
+      throw new Error(t('레이어에 피처가 없습니다.'));
     }
 
     // 적용할 때마다 새 레이어를 만든다 — 기존 도형표현도는 그대로 두고 나란히 쌓인다.
@@ -448,7 +449,7 @@ class ChartMapTool {
     // 이름 변경으로 저장된 커스텀 제목이 있으면 그것을, 없으면 기본 제목을 사용
     const renamedInfo = layerManager.getLayer(layerId);
     const customTitle = renamedInfo && renamedInfo._chartMapConfig && renamedInfo._chartMapConfig.title;
-    const titleText = customTitle || `${layerName} - ${this.getChartTypeLabel(chartType)} 차트`;
+    const titleText = customTitle || t('{layer} - {type} 차트', { layer: layerName, type: this.getChartTypeDisplay(chartType) });
     let legendHTML = '<div class="chart-legend-title" contenteditable="plaintext-only" spellcheck="false"></div>';
     legendHTML += '<div class="chart-legend-items">';
 
@@ -461,10 +462,10 @@ class ChartMapTool {
       if ((chartType === 'bar' || (chartType === '100bar' && singleField)) &&
           globalMaxValues && globalMaxValues[field]) {
         const maxVal = globalMaxValues[field];
-        label += ` (최대: ${this.formatNumber(maxVal)})`;
+        label += ` (${t('최대: {value}', { value: this.formatNumber(maxVal) })})`;
       } else if (chartType === 'pie' && singleField && extra.sizeRange) {
         // 지표 1개 파이 = 비례원. 원 크기가 무엇을 뜻하는지 밝힌다.
-        label += ` (원 크기: ${this.formatNumber(extra.sizeRange.min)} ~ ${this.formatNumber(extra.sizeRange.max)})`;
+        label += ` (${t('원 크기: {min} ~ {max}', { min: this.formatNumber(extra.sizeRange.min), max: this.formatNumber(extra.sizeRange.max) })})`;
       }
 
       legendHTML += `
@@ -796,6 +797,15 @@ class ChartMapTool {
     if (chartType === 'pie') return '파이';
     if (chartType === '100bar') return '100% 막대';
     return '막대';
+  }
+
+  /**
+   * 차트 유형 화면 표시용 라벨 (번역). 레이어 이름에는 getChartTypeLabel을 쓴다.
+   */
+  getChartTypeDisplay(chartType) {
+    if (chartType === 'pie') return t('파이');
+    if (chartType === '100bar') return t('100% 막대');
+    return t('막대');
   }
 
   /**

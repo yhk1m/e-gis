@@ -9,6 +9,7 @@ import { layerManager } from '../core/LayerManager.js';
 import Feature from 'ol/Feature';
 import Point from 'ol/geom/Point';
 import { fromLonLat } from 'ol/proj';
+import { t } from '../i18n/index.js';
 
 class TableLoader {
   constructor() {
@@ -23,7 +24,7 @@ class TableLoader {
   parseCSV(csvText) {
     const lines = csvText.trim().split(/\r?\n/);
     if (lines.length < 2) {
-      throw new Error("CSV 파일에 데이터가 없습니다.");
+      throw new Error(t("CSV 파일에 데이터가 없습니다."));
     }
 
     const delimiter = lines[0].includes("\t") ? "\t" : ",";
@@ -87,7 +88,7 @@ class TableLoader {
     const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
     if (jsonData.length < 2) {
-      throw new Error("XLSX 파일에 데이터가 없습니다.");
+      throw new Error(t("XLSX 파일에 데이터가 없습니다."));
     }
 
     const headers = jsonData[0].map(h => String(h || '').trim());
@@ -149,7 +150,7 @@ class TableLoader {
         }
       };
 
-      reader.onerror = () => reject(new Error("파일 읽기 실패"));
+      reader.onerror = () => reject(new Error(t("파일 읽기 실패")));
 
       if (isExcel) {
         reader.readAsArrayBuffer(file);
@@ -211,7 +212,7 @@ class TableLoader {
    */
   createPointLayer(latColumn, lonColumn, layerName = null, sourceCrs = 'EPSG:4326') {
     if (!this.data || !latColumn || !lonColumn) {
-      throw new Error("데이터와 좌표 컬럼을 지정해주세요.");
+      throw new Error(t("데이터와 좌표 컬럼을 지정해주세요."));
     }
 
     const isLonLat = sourceCrs === 'EPSG:4326';
@@ -268,7 +269,7 @@ class TableLoader {
     }
 
     if (features.length === 0) {
-      throw new Error("유효한 좌표가 있는 행이 없습니다.");
+      throw new Error(t("유효한 좌표가 있는 행이 없습니다."));
     }
 
     const name = layerName || this.fileName || '좌표 레이어';

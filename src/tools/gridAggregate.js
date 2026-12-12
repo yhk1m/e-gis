@@ -1,4 +1,5 @@
 // © 2026 김용현
+
 /**
  * gridAggregate - 점을 정사각 격자로 묶어 칸마다 집계한다.
  *
@@ -8,6 +9,7 @@
  *
  * 좌표계·레이어를 모르는 순수 모듈이다. 입력은 EPSG:3857 미터 좌표를 가정한다.
  */
+import { t } from '../i18n/index.js';
 
 /** 숫자로 쓸 수 있으면 숫자로, 아니면 null ('-', '', 'N/A' 같은 결측 표기를 걸러낸다) */
 function toNumber(value) {
@@ -37,7 +39,7 @@ export function aggregateToGrid(points, options = {}) {
   const { cellSize, method = 'count', field, includeEmpty = false } = options;
 
   if (!(cellSize > 0)) {
-    throw new Error('격자 크기는 0보다 커야 합니다.');
+    throw new Error(t('격자 크기는 0보다 커야 합니다.'));
   }
 
   const cells = new Map(); // "col,row" -> { col, row, count, sum, valueCount }

@@ -15,6 +15,7 @@
 import { layerManager } from '../core/LayerManager.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { choroplethTool } from './ChoroplethTool.js';
+import { t } from '../i18n/index.js';
 import {
   unionValues, nextIndex, subtitleFor, derivedLayerName, MAX_TIME_SERIES_FIELDS
 } from './timeSeriesModel.js';
@@ -166,14 +167,14 @@ class TimeSeriesTool {
     box.className = 'time-series-controls';
     box.id = 'time-series-controls';
     box.innerHTML = `
-      <button type="button" class="btn-icon ts-play" id="ts-play" title="재생" aria-pressed="false">${ICON_PLAY}</button>
-      <input type="range" id="ts-range" min="0" max="0" step="1" value="0" aria-label="연도">
+      <button type="button" class="btn-icon ts-play" id="ts-play" title="${t('재생')}" aria-pressed="false">${ICON_PLAY}</button>
+      <input type="range" id="ts-range" min="0" max="0" step="1" value="0" aria-label="${t('연도')}">
       <span class="time-series-field" id="ts-field"></span>
-      <select id="ts-speed" aria-label="재생 속도">
+      <select id="ts-speed" aria-label="${t('재생 속도')}">
         ${SPEEDS.map((s) => `<option value="${s}"${s === this.speed ? ' selected' : ''}>${s}×</option>`).join('')}
       </select>
-      <button type="button" class="btn btn-sm btn-outline" id="ts-save">저장</button>
-      <button type="button" class="btn-icon" id="ts-close" title="닫기">${ICON_CLOSE}</button>
+      <button type="button" class="btn btn-sm btn-outline" id="ts-save">${t('저장')}</button>
+      <button type="button" class="btn-icon" id="ts-close" title="${t('닫기')}">${ICON_CLOSE}</button>
     `;
     map.appendChild(box);
     this.controls = box;
@@ -206,7 +207,7 @@ class TimeSeriesTool {
     const play = this.controls.querySelector('#ts-play');
     const playing = this.isPlaying();
     play.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-    play.title = playing ? '일시정지' : '재생';
+    play.title = playing ? t('일시정지') : t('재생');
     play.setAttribute('aria-pressed', playing ? 'true' : 'false');
   }
 

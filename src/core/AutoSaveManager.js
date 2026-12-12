@@ -14,6 +14,7 @@ import { chartMapTool } from '../tools/ChartMapTool.js';
 import { cartogramTool } from '../tools/CartogramTool.js';
 import { heatmapTool } from '../tools/HeatmapTool.js';
 import { flowTool } from '../tools/FlowTool.js';
+import { t } from '../i18n/index.js';
 
 class AutoSaveManager {
   constructor() {
@@ -69,14 +70,14 @@ class AutoSaveManager {
       modal.innerHTML = `
         <div class="modal-content restore-content">
           <div class="modal-header">
-            <h3>이전 작업 복원</h3>
+            <h3>${t('이전 작업 복원')}</h3>
           </div>
           <div class="modal-body">
-            <p>이전에 작업하던 프로젝트가 있습니다.<br>복원하시겠습니까?</p>
+            <p>${t('이전에 작업하던 프로젝트가 있습니다.<br>복원하시겠습니까?')}</p>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-secondary" id="restore-no">새로 시작</button>
-            <button class="btn btn-primary" id="restore-yes">복원하기</button>
+            <button class="btn btn-secondary" id="restore-no">${t('새로 시작')}</button>
+            <button class="btn btn-primary" id="restore-yes">${t('복원하기')}</button>
           </div>
         </div>
       `;
@@ -389,11 +390,11 @@ class AutoSaveManager {
           window.location.reload();
           resolve();
         } catch (err) {
-          reject(new Error('프로젝트 파일을 읽을 수 없습니다.'));
+          reject(new Error(t('프로젝트 파일을 읽을 수 없습니다.')));
         }
       };
 
-      reader.onerror = () => reject(new Error('파일 읽기 실패'));
+      reader.onerror = () => reject(new Error(t('파일 읽기 실패')));
       reader.readAsText(file);
     });
   }

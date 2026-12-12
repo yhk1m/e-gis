@@ -7,6 +7,7 @@ import { layerManager } from "../../core/LayerManager.js";
 import { eventBus, Events } from "../../utils/EventBus.js";
 import { buildLayerOptions, resolveInitialLayerId } from "../../utils/layerSelect.js";
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class ChoroplethPanel {
   constructor() {
@@ -18,7 +19,7 @@ class ChoroplethPanel {
   show(layerId = null) {
     const layers = choroplethTool.getCompatibleLayers();
     if (layers.length === 0) {
-      showAlert("단계구분도를 적용할 수 있는 레이어가 없습니다.\n(숫자형 속성이 있는 벡터 레이어가 필요합니다)");
+      showAlert(t("단계구분도를 적용할 수 있는 레이어가 없습니다.\n(숫자형 속성이 있는 벡터 레이어가 필요합니다)"));
       return;
     }
 
@@ -50,62 +51,62 @@ class ChoroplethPanel {
 
     return '<div class="choropleth-content">' +
       '<div class="choropleth-header">' +
-        '<h3>단계구분도 설정</h3>' +
+        '<h3>' + t('단계구분도 설정') + '</h3>' +
         '<button class="choropleth-close" id="choropleth-close">&times;</button>' +
       '</div>' +
       '<div class="choropleth-body">' +
         '<div class="choropleth-form-group">' +
-          '<label for="choropleth-layer">레이어</label>' +
+          '<label for="choropleth-layer">' + t('레이어') + '</label>' +
           '<select id="choropleth-layer">' + layerOptions + '</select>' +
         '</div>' +
         '<div class="choropleth-form-group">' +
-          '<label for="choropleth-attr">속성 필드</label>' +
+          '<label for="choropleth-attr">' + t('속성 필드') + '</label>' +
           '<select id="choropleth-attr"></select>' +
         '</div>' +
         '<div class="choropleth-form-group">' +
-          '<label for="choropleth-ramp">색상 팔레트</label>' +
-          '<select id="choropleth-ramp">' + rampOptions + '<option value="custom">커스텀</option></select>' +
+          '<label for="choropleth-ramp">' + t('색상 팔레트') + '</label>' +
+          '<select id="choropleth-ramp">' + rampOptions + '<option value="custom">' + t('커스텀') + '</option></select>' +
           '<div class="color-ramp-preview-container">' +
             '<div id="color-ramp-preview" class="color-ramp-preview"></div>' +
             '<div class="color-ramp-preview-labels">' +
-              '<span>낮음</span>' +
-              '<span>높음</span>' +
+              '<span>' + t('낮음') + '</span>' +
+              '<span>' + t('높음') + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div class="choropleth-form-group choropleth-reverse-group">' +
           '<label class="checkbox-label">' +
             '<input type="checkbox" id="choropleth-reverse">' +
-            '<span>색상 반전 (높은 값 → 낮은 색상)</span>' +
+            '<span>' + t('색상 반전 (높은 값 → 낮은 색상)') + '</span>' +
           '</label>' +
         '</div>' +
         '<div class="choropleth-form-group custom-colors-group" id="custom-colors-group" style="display:none;">' +
-          '<label>커스텀 색상 (시작 → 끝)</label>' +
+          '<label>' + t('커스텀 색상 (시작 → 끝)') + '</label>' +
           '<div class="custom-color-inputs" id="custom-color-inputs">' +
             '<input type="color" class="custom-color-input" value="#ffffcc">' +
             '<input type="color" class="custom-color-input" value="#fd8d3c">' +
             '<input type="color" class="custom-color-input" value="#800026">' +
           '</div>' +
           '<div class="custom-color-actions">' +
-            '<button type="button" class="btn btn-sm" id="add-color-btn">+ 색상 추가</button>' +
-            '<button type="button" class="btn btn-sm" id="remove-color-btn">- 색상 제거</button>' +
+            '<button type="button" class="btn btn-sm" id="add-color-btn">' + t('+ 색상 추가') + '</button>' +
+            '<button type="button" class="btn btn-sm" id="remove-color-btn">' + t('- 색상 제거') + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="choropleth-form-group">' +
-          '<label for="choropleth-method">분류 방법</label>' +
+          '<label for="choropleth-method">' + t('분류 방법') + '</label>' +
           '<select id="choropleth-method">' + methodOptions + '</select>' +
         '</div>' +
         '<div class="choropleth-form-group">' +
-          '<label for="choropleth-classes">분류 수</label>' +
+          '<label for="choropleth-classes">' + t('분류 수') + '</label>' +
           '<input type="range" id="choropleth-classes" min="3" max="8" value="5">' +
           '<span id="classes-value">5</span>' +
         '</div>' +
         '<div id="choropleth-legend" class="choropleth-preview-legend"></div>' +
       '</div>' +
       '<div class="choropleth-footer">' +
-        '<button class="btn btn-secondary" id="choropleth-reset">초기화</button>' +
-        '<button class="btn btn-primary" id="choropleth-apply">적용</button>' +
-        '<button class="btn btn-primary" id="choropleth-ok">확인</button>' +
+        '<button class="btn btn-secondary" id="choropleth-reset">' + t('초기화') + '</button>' +
+        '<button class="btn btn-primary" id="choropleth-apply">' + t('적용') + '</button>' +
+        '<button class="btn btn-primary" id="choropleth-ok">' + t('확인') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -169,14 +170,14 @@ class ChoroplethPanel {
     if (!attrSelect) return;
 
     if (!this.currentLayerId) {
-      attrSelect.innerHTML = '<option value="">-- 먼저 레이어를 선택하세요 --</option>';
+      attrSelect.innerHTML = '<option value="">' + t('-- 먼저 레이어를 선택하세요 --') + '</option>';
       attrSelect.disabled = true;
       return;
     }
 
     const attributes = choroplethTool.getNumericAttributes(this.currentLayerId);
     if (attributes.length === 0) {
-      attrSelect.innerHTML = '<option value="">숫자형 속성이 없습니다</option>';
+      attrSelect.innerHTML = '<option value="">' + t('숫자형 속성이 없습니다') + '</option>';
       attrSelect.disabled = true;
       return;
     }
@@ -242,13 +243,13 @@ class ChoroplethPanel {
 
   apply() {
     if (!this.currentLayerId) {
-      showAlert("먼저 레이어를 선택해주세요.");
+      showAlert(t("먼저 레이어를 선택해주세요."));
       return;
     }
 
     const attribute = document.getElementById("choropleth-attr").value;
     if (!attribute) {
-      showAlert("속성 필드를 선택해주세요.");
+      showAlert(t("속성 필드를 선택해주세요."));
       return;
     }
 
@@ -270,7 +271,7 @@ class ChoroplethPanel {
       this.legendData = choroplethTool.getLegendData(result.breaks, result.colors);
       this.renderLegend();
     } else {
-      showAlert("단계구분도 적용에 실패했습니다.");
+      showAlert(t("단계구분도 적용에 실패했습니다."));
     }
   }
 
@@ -282,7 +283,7 @@ class ChoroplethPanel {
     }
 
     const attr = document.getElementById("choropleth-attr").value;
-    let html = '<div class="legend-title">' + attr + ' 범례</div>';
+    let html = '<div class="legend-title">' + t('{attr} 범례', { attr }) + '</div>';
     html += '<div class="legend-items">';
 
     this.legendData.forEach(item => {

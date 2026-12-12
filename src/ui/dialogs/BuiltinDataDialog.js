@@ -17,11 +17,12 @@ import { tableLoader } from '../../loaders/TableLoader.js';
 import { googleSheetLoader } from '../../loaders/GoogleSheetLoader.js';
 import { publicDataTab } from './publicDataTab.js';
 import { flowPanel } from '../panels/FlowPanel.js';
+import { t } from '../../i18n/index.js';
 
 const TAB_FOOTER_TEXT = {
-  basic: '점, 선, 면, 흐름, 속성 자료는 눌러서 바로, 래스터는 여러 개 골라 한꺼번에 불러와요',
-  public: '공공데이터포털의 자료를 지금 받아서 불러와요',
-  sheets: '공개된 구글 스프레드시트 링크로 속성 자료나 좌표 자료를 가져와요'
+  basic: t('점, 선, 면, 흐름, 속성 자료는 눌러서 바로, 래스터는 여러 개 골라 한꺼번에 불러와요'),
+  public: t('공공데이터포털의 자료를 지금 받아서 불러와요'),
+  sheets: t('공개된 구글 스프레드시트 링크로 속성 자료나 좌표 자료를 가져와요')
 };
 
 /** 선 SVG 아이콘 (당토 디자인: 이모지 대신 굵기 1.75, 끝 둥글게) */
@@ -55,11 +56,11 @@ const okLine = (text) => `<span class="bd-result ok">${svg(ICON.check, 14)}${tex
 const errLine = (text) => `<span class="bd-result err">${svg(ICON.x, 14)}${text}</span>`;
 
 const PRACTICE_TYPE_META = {
-  spatial: { icon: 'map', label: '공간' },
-  attribute: { icon: 'table', label: '속성' },
-  coordinate: { icon: 'pin', label: '좌표' },
-  raster: { icon: 'mountain', label: '래스터' },
-  flow: { icon: 'flow', label: '흐름' }
+  spatial: { icon: 'map', label: t('공간') },
+  attribute: { icon: 'table', label: t('속성') },
+  coordinate: { icon: 'pin', label: t('좌표') },
+  raster: { icon: 'mountain', label: t('래스터') },
+  flow: { icon: 'flow', label: t('흐름') }
 };
 
 class BuiltinDataDialog {
@@ -102,15 +103,15 @@ class BuiltinDataDialog {
       <div class="modal-overlay active" id="builtin-data-overlay">
         <div class="modal" style="width: 540px; max-height: 82vh;">
           <div class="modal-header">
-            <h3 class="bd-title">${svg(ICON.folderOpen, 18)}데이터 불러오기</h3>
+            <h3 class="bd-title">${svg(ICON.folderOpen, 18)}${t('데이터 불러오기')}</h3>
             <button class="modal-close" id="builtin-data-close">&times;</button>
           </div>
           <div class="modal-body" style="padding: 0;">
             <!-- 탭 -->
             <div class="builtin-tabs">
-              <button class="builtin-tab" data-tab="basic">${svg(ICON.book)}실습 데이터</button>
-              <button class="builtin-tab" data-tab="public">${svg(ICON.globe)}공공데이터</button>
-              <button class="builtin-tab" data-tab="sheets">${svg(ICON.sheet)}스프레드시트</button>
+              <button class="builtin-tab" data-tab="basic">${svg(ICON.book)}${t('실습 데이터')}</button>
+              <button class="builtin-tab" data-tab="public">${svg(ICON.globe)}${t('공공데이터')}</button>
+              <button class="builtin-tab" data-tab="sheets">${svg(ICON.sheet)}${t('스프레드시트')}</button>
             </div>
             <div class="builtin-tab-content" data-tab-content="basic">
               ${this._renderBasicTab()}
@@ -164,9 +165,9 @@ class BuiltinDataDialog {
       return `
         <div style="padding: 36px 24px; text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.9;">
           <div class="bd-empty-icon">${svg(ICON.folder, 32)}</div>
-          아직 등록된 실습 데이터가 없습니다.<br>
-          <code>public/data/builtin/practice_catalog.json</code>에<br>
-          데이터 형태별 그룹과 데이터셋을 추가하면 여기에 표시됩니다.
+          ${t('아직 등록된 실습 데이터가 없습니다.')}<br>
+          ${t('{file}에', { file: '<code>public/data/builtin/practice_catalog.json</code>' })}<br>
+          ${t('데이터 형태별 그룹과 데이터셋을 추가하면 여기에 표시됩니다.')}
         </div>
       `;
     }
@@ -174,7 +175,7 @@ class BuiltinDataDialog {
     return `
       <!-- 검색 -->
       <div class="bd-search-row">
-        <input type="search" id="builtin-data-search" class="bd-search" placeholder="자료 이름으로 찾기" aria-label="실습 데이터 찾기">
+        <input type="search" id="builtin-data-search" class="bd-search" placeholder="${t('자료 이름으로 찾기')}" aria-label="${t('실습 데이터 찾기')}">
       </div>
       <!-- 데이터 목록 -->
       <div id="builtin-data-list" style="overflow-y: auto; max-height: calc(82vh - 210px);">
@@ -191,7 +192,7 @@ class BuiltinDataDialog {
     return `
       <div class="builtin-category-header" data-toggle="${group.id}">
         <span class="bd-group-name">${groupIcon(group)}${group.name}</span>
-        <span class="builtin-badge" style="margin-left:auto; margin-right:8px;">${count}개</span>
+        <span class="builtin-badge" style="margin-left:auto; margin-right:8px;">${t('{n}개', { n: count })}</span>
         <svg class="builtin-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
     `;
@@ -231,7 +232,7 @@ class BuiltinDataDialog {
         ${this._renderSectionHeader(g, datasets.length)}
         <div class="builtin-category-body">
           ${g.description ? `<div class="bd-group-desc">${g.description}</div>` : ''}
-          ${datasets.length === 0 ? '<div style="padding: 14px 16px; font-size: 12px; color: var(--text-muted); text-align: center;">아직 등록된 데이터가 없습니다.</div>' : ''}
+          ${datasets.length === 0 ? '<div style="padding: 14px 16px; font-size: 12px; color: var(--text-muted); text-align: center;">' + t('아직 등록된 데이터가 없습니다.') + '</div>' : ''}
           ${folderHTML}
           ${loose.map(d => this._renderPracticeCard(g, d)).join('')}
         </div>
@@ -252,7 +253,7 @@ class BuiltinDataDialog {
           ${d.source ? `<span class="builtin-badge">${d.source}</span>` : ''}
         </div>
         <div class="builtin-dataset-loading" style="display:none;">
-          <span class="builtin-spinner"></span> 불러오는 중...
+          <span class="builtin-spinner"></span> ${t('불러오는 중...')}
         </div>
       </div>
     `;
@@ -263,13 +264,13 @@ class BuiltinDataDialog {
     const totalCount = list.length;
 
     const emptyMsg = totalCount === 0
-      ? '<div style="padding: 16px; color: var(--text-muted); font-size: 12px; text-align: center;">GeoTIFF 파일이 없습니다.<br><code>public/data/builtin/raster/</code>에 .tif 파일을 넣고<br><code>npm run catalog</code> 실행하세요.</div>'
+      ? '<div style="padding: 16px; color: var(--text-muted); font-size: 12px; text-align: center;">' + t('GeoTIFF 파일이 없습니다.') + '<br>' + t('{dir}에 .tif 파일을 넣고', { dir: '<code>public/data/builtin/raster/</code>' }) + '<br>' + t('{cmd} 실행하세요.', { cmd: '<code>npm run catalog</code>' }) + '</div>'
       : '';
 
     const groupsHTML = groups.map(g => `
       <div class="builtin-folder" data-group="${g.name}">
         <div class="builtin-folder-header">
-          <input type="checkbox" class="builtin-folder-all" data-group="${g.name}" aria-label="${g.name} 전체 선택">
+          <input type="checkbox" class="builtin-folder-all" data-group="${g.name}" aria-label="${t('{name} 전체 선택', { name: g.name })}">
           <button type="button" class="builtin-folder-name" data-toggle-group="${g.name}">
             <svg class="builtin-folder-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
             ${svg(ICON.folder, 14)}${g.name}
@@ -302,10 +303,10 @@ class BuiltinDataDialog {
           ${totalCount > 0 ? `
             <div class="raster-toolbar">
               <button type="button" class="btn btn-primary btn-sm" id="raster-load-selected" disabled>
-                선택 0개 불러오기
+                ${t('선택 {n}개 불러오기', { n: 0 })}
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="raster-clear-selection" disabled>
-                선택 해제
+                ${t('선택 해제')}
               </button>
             </div>
             ${groupsHTML}
@@ -322,41 +323,41 @@ class BuiltinDataDialog {
     return `
       <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(82vh - 170px);">
         <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.7;">
-          구글 스프레드시트의 <b>공유 링크</b>를 붙여 넣으면 자료를 가져와요.
+          ${t('구글 스프레드시트의 <b>공유 링크</b>를 붙여 넣으면 자료를 가져와요.')}
           <ul class="bd-rules">
-            <li>시트를 <b>「링크가 있는 모든 사용자」</b>에게 공개해 주세요.</li>
-            <li>첫 줄에는 열 이름(머리글)을 적어 주세요.</li>
+            <li>${t('시트를 <b>「링크가 있는 모든 사용자」</b>에게 공개해 주세요.')}</li>
+            <li>${t('첫 줄에는 열 이름(머리글)을 적어 주세요.')}</li>
           </ul>
         </div>
 
         <div>
-          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text-primary);">스프레드시트 링크</label>
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--text-primary);">${t('스프레드시트 링크')}</label>
           <input type="text" id="sheet-url-input" placeholder="https://docs.google.com/spreadsheets/d/..."
             value="${this._lastSheetUrl.replace(/"/g, '&quot;')}"
             style="width: 100%; padding: 7px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-input); color: var(--text-primary); font-size: 12px;">
         </div>
 
         <div>
-          <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">데이터 유형</div>
+          <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">${t('데이터 유형')}</div>
           <label class="sheet-type-option">
             <input type="radio" name="sheet-data-type" value="attribute" ${this._lastSheetType === 'attribute' ? 'checked' : ''}>
             <div>
-              <div class="sheet-type-name">${svg(ICON.table)}속성 데이터</div>
-              <div class="sheet-type-desc">지역 이름이나 코드 같은 열로 지금 있는 레이어에 붙여요(테이블 결합)</div>
+              <div class="sheet-type-name">${svg(ICON.table)}${t('속성 데이터')}</div>
+              <div class="sheet-type-desc">${t('지역 이름이나 코드 같은 열로 지금 있는 레이어에 붙여요(테이블 결합)')}</div>
             </div>
           </label>
           <label class="sheet-type-option">
             <input type="radio" name="sheet-data-type" value="coordinate" ${this._lastSheetType === 'coordinate' ? 'checked' : ''}>
             <div>
-              <div class="sheet-type-name">${svg(ICON.pin)}좌표 데이터</div>
-              <div class="sheet-type-desc">위도와 경도 열로 점 레이어를 만들어요</div>
+              <div class="sheet-type-name">${svg(ICON.pin)}${t('좌표 데이터')}</div>
+              <div class="sheet-type-desc">${t('위도와 경도 열로 점 레이어를 만들어요')}</div>
             </div>
           </label>
         </div>
 
         <div style="display: flex; align-items: center; gap: 12px;">
           <div id="sheet-load-status" style="flex: 1; font-size: 12px; min-height: 18px; white-space: pre-line; display: flex; align-items: center; gap: 8px;"></div>
-          <button type="button" class="btn btn-primary" id="sheet-load-btn" style="flex-shrink: 0; padding: 9px 24px; font-size: 13px;">시트 불러오기</button>
+          <button type="button" class="btn btn-primary" id="sheet-load-btn" style="flex-shrink: 0; padding: 9px 24px; font-size: 13px;">${t('시트 불러오기')}</button>
         </div>
       </div>
     `;
@@ -374,12 +375,12 @@ class BuiltinDataDialog {
     this._lastSheetType = dataType;
 
     if (!url) {
-      statusEl.innerHTML = errLine('스프레드시트 링크를 붙여 넣어 주세요.');
+      statusEl.innerHTML = errLine(t('스프레드시트 링크를 붙여 넣어 주세요.'));
       return;
     }
 
     loadBtn.disabled = true;
-    statusEl.innerHTML = '<span class="builtin-spinner"></span> 시트를 불러오는 중...';
+    statusEl.innerHTML = '<span class="builtin-spinner"></span> ' + t('시트를 불러오는 중...');
 
     try {
       const { headers, data } = await googleSheetLoader.load(url);
@@ -387,11 +388,11 @@ class BuiltinDataDialog {
       if (dataType === 'attribute') {
         this._attrData = data;
         this._attrHeaders = headers;
-        this._attrDataset = { source: 'Google 스프레드시트' };
+        this._attrDataset = { source: t('Google 스프레드시트') };
         this._showAttributePreview({
           headers,
           data,
-          fileName: '구글 스프레드시트',
+          fileName: t('구글 스프레드시트'),
           dataset: this._attrDataset
         });
       } else {
@@ -408,8 +409,8 @@ class BuiltinDataDialog {
   // ============================
   _showCoordinateImport({ headers, data, fileName, latColumn, lonColumn, sourceLabel } = {}) {
     // tableLoader를 그대로 재사용 (좌표 자동감지·포인트 레이어 생성 로직 공유)
-    const displayName = fileName || '스프레드시트 좌표';
-    const source = sourceLabel || 'Google 스프레드시트';
+    const displayName = fileName || t('스프레드시트 좌표');
+    const source = sourceLabel || t('Google 스프레드시트');
     tableLoader.data = data;
     tableLoader.headers = headers;
     tableLoader.fileName = displayName;
@@ -424,15 +425,15 @@ class BuiltinDataDialog {
     const previewRows = data.slice(0, 5);
 
     const colOptions = (selected) => {
-      let opts = '<option value="">컬럼 선택</option>';
+      let opts = '<option value="">' + t('컬럼 선택') + '</option>';
       if (numericCols.length > 0) {
-        opts += '<optgroup label="숫자형 컬럼">';
+        opts += '<optgroup label="' + t('숫자형 컬럼') + '">';
         numericCols.forEach(c => {
           opts += `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`;
         });
         opts += '</optgroup>';
       }
-      opts += '<optgroup label="모든 컬럼">';
+      opts += '<optgroup label="' + t('모든 컬럼') + '">';
       headers.forEach(c => {
         if (!numericCols.includes(c)) opts += `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`;
       });
@@ -445,12 +446,12 @@ class BuiltinDataDialog {
     const modal = this.overlay.querySelector('.modal');
     modal.innerHTML = `
       <div class="modal-header">
-        <h3 class="bd-title">${svg(ICON.pin, 18)}좌표 데이터 가져오기</h3>
+        <h3 class="bd-title">${svg(ICON.pin, 18)}${t('좌표 데이터 가져오기')}</h3>
         <button class="modal-close" id="builtin-coord-close">&times;</button>
       </div>
       <div class="modal-body" style="padding: 12px 16px; overflow-y: auto;">
         <div style="margin-bottom: 12px; font-size: 12px; color: var(--text-secondary);">
-          ${data.length}행, ${headers.length}열. 출처: ${source}
+          ${t('{rows}행, {cols}열. 출처: {source}', { rows: data.length, cols: headers.length, source })}
         </div>
 
         <!-- 미리보기 테이블 -->
@@ -461,25 +462,25 @@ class BuiltinDataDialog {
             </thead>
             <tbody>
               ${previewRows.map(row => `<tr>${headers.map(h => `<td>${row[h] ?? ''}</td>`).join('')}</tr>`).join('')}
-              ${data.length > 5 ? `<tr><td colspan="${headers.length}" style="text-align:center; color:var(--text-muted);">... 외 ${data.length - 5}행</td></tr>` : ''}
+              ${data.length > 5 ? `<tr><td colspan="${headers.length}" style="text-align:center; color:var(--text-muted);">${t('... 외 {n}행', { n: data.length - 5 })}</td></tr>` : ''}
             </tbody>
           </table>
         </div>
 
         <!-- 포인트 레이어 설정 -->
         <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; background: var(--bg-surface, var(--bg-panel));">
-          <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">포인트 레이어 설정</div>
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">${t('포인트 레이어 설정')}</div>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <label style="font-size: 12px; white-space: nowrap; min-width: 80px;">위도(Y) 컬럼</label>
+              <label style="font-size: 12px; white-space: nowrap; min-width: 80px;">${t('위도(Y) 컬럼')}</label>
               <select id="builtin-coord-lat" style="${selectStyle}">${colOptions(detected.latColumn)}</select>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <label style="font-size: 12px; white-space: nowrap; min-width: 80px;">경도(X) 컬럼</label>
+              <label style="font-size: 12px; white-space: nowrap; min-width: 80px;">${t('경도(X) 컬럼')}</label>
               <select id="builtin-coord-lon" style="${selectStyle}">${colOptions(detected.lonColumn)}</select>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <label style="font-size: 12px; white-space: nowrap; min-width: 80px;">레이어 이름</label>
+              <label style="font-size: 12px; white-space: nowrap; min-width: 80px;">${t('레이어 이름')}</label>
               <input type="text" id="builtin-coord-name" value="${displayName.replace(/"/g, '&quot;')}" style="${selectStyle}">
             </div>
             <div id="builtin-coord-preview" style="font-size: 12px; color: var(--text-muted); min-height: 18px;"></div>
@@ -487,8 +488,8 @@ class BuiltinDataDialog {
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary btn-sm bd-back" id="builtin-coord-back">${svg(ICON.back, 14)}목록으로</button>
-        <button class="btn btn-primary btn-sm" id="builtin-coord-create" disabled>레이어 생성</button>
+        <button class="btn btn-secondary btn-sm bd-back" id="builtin-coord-back">${svg(ICON.back, 14)}${t('목록으로')}</button>
+        <button class="btn btn-primary btn-sm" id="builtin-coord-create" disabled>${t('레이어 생성')}</button>
       </div>
     `;
 
@@ -513,7 +514,7 @@ class BuiltinDataDialog {
     const previewEl = document.getElementById('builtin-coord-preview');
 
     if (!latCol || !lonCol || !tableLoader.data) {
-      previewEl.textContent = '위도와 경도 컬럼을 선택하세요.';
+      previewEl.textContent = t('위도와 경도 컬럼을 선택하세요.');
       createBtn.disabled = true;
       return;
     }
@@ -532,7 +533,7 @@ class BuiltinDataDialog {
       }
     }
 
-    previewEl.innerHTML = `쓸 수 있는 좌표 <b>${validCount}</b>개, 잘못된 좌표 <b>${invalidCount}</b>개`;
+    previewEl.innerHTML = t('쓸 수 있는 좌표 <b>{valid}</b>개, 잘못된 좌표 <b>{invalid}</b>개', { valid: validCount, invalid: invalidCount });
     createBtn.disabled = validCount === 0;
   }
 
@@ -543,8 +544,10 @@ class BuiltinDataDialog {
     const previewEl = document.getElementById('builtin-coord-preview');
 
     try {
-      const result = tableLoader.createPointLayer(latCol, lonCol, layerName || '스프레드시트 좌표');
-      previewEl.innerHTML = okLine(`점 ${result.featureCount}개로 레이어를 만들었어요${result.skippedCount > 0 ? `. ${result.skippedCount}줄은 좌표가 없어 뺐어요` : ''}`);
+      const result = tableLoader.createPointLayer(latCol, lonCol, layerName || t('스프레드시트 좌표'));
+      previewEl.innerHTML = okLine(result.skippedCount > 0
+        ? t('점 {n}개로 레이어를 만들었어요. {skip}줄은 좌표가 없어 뺐어요', { n: result.featureCount, skip: result.skippedCount })
+        : t('점 {n}개로 레이어를 만들었어요', { n: result.featureCount }));
       tableLoader.clear();
       setTimeout(() => this.close(), 1200);
     } catch (error) {
@@ -586,7 +589,7 @@ class BuiltinDataDialog {
           practiceKey: `${typeId}|${datasetId}` // 패널의 실습 데이터 드롭다운이 고른 자료를 보여 주도록
         });
       } else {
-        loadingEl.innerHTML = okLine('레이어를 추가했어요');
+        loadingEl.innerHTML = okLine(t('레이어를 추가했어요'));
         setTimeout(() => this.close(), 600);
       }
     } catch (error) {
@@ -595,7 +598,7 @@ class BuiltinDataDialog {
       metaEl.style.display = 'flex';
       setTimeout(() => {
         loadingEl.style.display = 'none';
-        loadingEl.innerHTML = '<span class="builtin-spinner"></span> 불러오는 중...';
+        loadingEl.innerHTML = '<span class="builtin-spinner"></span> ' + t('불러오는 중...');
       }, 2000);
     } finally {
       this.loadingId = null;
@@ -722,7 +725,7 @@ class BuiltinDataDialog {
     const loadBtn = this.overlay.querySelector('#raster-load-selected');
     const clearBtn = this.overlay.querySelector('#raster-clear-selection');
     if (loadBtn) {
-      loadBtn.textContent = `선택 ${count}개 불러오기`;
+      loadBtn.textContent = t('선택 {n}개 불러오기', { n: count });
       loadBtn.disabled = count === 0 || this.loadingId !== null;
     }
     if (clearBtn) clearBtn.disabled = count === 0;
@@ -755,7 +758,7 @@ class BuiltinDataDialog {
       const cardEl = this.overlay.querySelector(`.raster-card[data-id="${id}"]`);
       const loadingEl = cardEl?.querySelector('.raster-card-loading');
       if (loadingEl) loadingEl.style.display = 'flex';
-      loadBtn.textContent = `불러오는 중... ${i + 1}/${ids.length}`;
+      loadBtn.textContent = t('불러오는 중... {i}/{total}', { i: i + 1, total: ids.length });
 
       try {
         // 일괄 로드 중에는 개별 fit 끄고 마지막에 통합 fit
@@ -763,10 +766,10 @@ class BuiltinDataDialog {
         success++;
         const info = layerManager.getLayer(layerId);
         if (info && info.demData) extents.push(info.demData.extent);
-        if (loadingEl) loadingEl.innerHTML = `<span class="bd-result ok" aria-label="불러옴">${svg(ICON.check, 14)}</span>`;
+        if (loadingEl) loadingEl.innerHTML = `<span class="bd-result ok" aria-label="${t('불러옴')}">${svg(ICON.check, 14)}</span>`;
       } catch (e) {
         failed++;
-        if (loadingEl) loadingEl.innerHTML = `<span class="bd-result err" title="${e.message}" aria-label="불러오지 못함">${svg(ICON.x, 14)}</span>`;
+        if (loadingEl) loadingEl.innerHTML = `<span class="bd-result err" title="${e.message}" aria-label="${t('불러오지 못함')}">${svg(ICON.x, 14)}</span>`;
       }
     }
 
@@ -781,7 +784,9 @@ class BuiltinDataDialog {
       mapManager.fitExtent(union);
     }
 
-    loadBtn.textContent = `${success}개 불러옴${failed > 0 ? `, ${failed}개 못 불러옴` : ''}`;
+    loadBtn.textContent = failed > 0
+      ? t('{ok}개 불러옴, {fail}개 못 불러옴', { ok: success, fail: failed })
+      : t('{ok}개 불러옴', { ok: success });
     this.loadingId = null;
     setTimeout(() => this.close(), 900);
   }
@@ -799,7 +804,7 @@ class BuiltinDataDialog {
     // 레이어 목록 (결합 대상)
     const layers = layerManager.getAllLayers ? layerManager.getAllLayers() : [];
     const layerOptions = layers.map(l =>
-      `<option value="${l.id}">${l.name} (${l.featureCount || '?'}개)</option>`
+      `<option value="${l.id}">${l.name} (${t('{n}개', { n: l.featureCount || '?' })})</option>`
     ).join('');
 
     const modal = this.overlay.querySelector('.modal');
@@ -811,7 +816,7 @@ class BuiltinDataDialog {
       <div class="modal-body" style="padding: 12px 16px; overflow-y: auto;">
         <!-- 데이터 요약 -->
         <div style="margin-bottom: 12px; font-size: 12px; color: var(--text-secondary);">
-          ${data.length}행, ${headers.length}열. 출처: ${dataset.source || '-'}
+          ${t('{rows}행, {cols}열. 출처: {source}', { rows: data.length, cols: headers.length, source: dataset.source || '-' })}
         </div>
 
         <!-- 미리보기 테이블 -->
@@ -822,34 +827,34 @@ class BuiltinDataDialog {
             </thead>
             <tbody>
               ${previewRows.map(row => `<tr>${headers.map(h => `<td>${row[h] ?? ''}</td>`).join('')}</tr>`).join('')}
-              ${data.length > 5 ? `<tr><td colspan="${headers.length}" style="text-align:center; color:var(--text-muted);">... 외 ${data.length - 5}행</td></tr>` : ''}
+              ${data.length > 5 ? `<tr><td colspan="${headers.length}" style="text-align:center; color:var(--text-muted);">${t('... 외 {n}행', { n: data.length - 5 })}</td></tr>` : ''}
             </tbody>
           </table>
         </div>
 
         <!-- 테이블 결합 -->
         <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px; background: var(--bg-surface, var(--bg-panel));">
-          <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">레이어에 결합</div>
+          <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">${t('레이어에 결합')}</div>
           ${layers.length === 0 ? `
             <div style="font-size: 12px; color: var(--text-muted);">
-              결합할 공간 레이어가 없습니다.<br>먼저 공간정보를 불러온 후 속성정보를 결합하세요.
+              ${t('결합할 공간 레이어가 없습니다.')}<br>${t('먼저 공간정보를 불러온 후 속성정보를 결합하세요.')}
             </div>
           ` : `
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <label style="font-size: 12px; white-space: nowrap; min-width: 70px;">대상 레이어</label>
+                <label style="font-size: 12px; white-space: nowrap; min-width: 70px;">${t('대상 레이어')}</label>
                 <select id="builtin-join-layer" style="flex:1; padding: 4px 8px; font-size: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-input); color: var(--text-primary);">
                   ${layerOptions}
                 </select>
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <label style="font-size: 12px; white-space: nowrap; min-width: 70px;">레이어 키</label>
+                <label style="font-size: 12px; white-space: nowrap; min-width: 70px;">${t('레이어 키')}</label>
                 <select id="builtin-join-layer-key" style="flex:1; padding: 4px 8px; font-size: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-input); color: var(--text-primary);">
-                  <option value="">레이어를 선택하세요</option>
+                  <option value="">${t('레이어를 선택하세요')}</option>
                 </select>
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <label style="font-size: 12px; white-space: nowrap; min-width: 70px;">속성 키</label>
+                <label style="font-size: 12px; white-space: nowrap; min-width: 70px;">${t('속성 키')}</label>
                 <select id="builtin-join-attr-key" style="flex:1; padding: 4px 8px; font-size: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-input); color: var(--text-primary);">
                   ${headers.map(h => `<option value="${h}" ${h === dataset.keyColumn ? 'selected' : ''}>${h}</option>`).join('')}
                 </select>
@@ -860,8 +865,8 @@ class BuiltinDataDialog {
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary btn-sm bd-back" id="builtin-preview-back">${svg(ICON.back, 14)}목록으로</button>
-        ${layers.length > 0 ? '<button class="btn btn-primary btn-sm" id="builtin-join-execute">테이블 결합</button>' : ''}
+        <button class="btn btn-secondary btn-sm bd-back" id="builtin-preview-back">${svg(ICON.back, 14)}${t('목록으로')}</button>
+        ${layers.length > 0 ? '<button class="btn btn-primary btn-sm" id="builtin-join-execute">' + t('테이블 결합') + '</button>' : ''}
       </div>
     `;
 
@@ -906,7 +911,7 @@ class BuiltinDataDialog {
     const resultEl = document.getElementById('builtin-join-result');
 
     if (!layerId || !layerKey || !attrKey) {
-      resultEl.innerHTML = errLine('레이어와 키 열을 모두 골라 주세요.');
+      resultEl.innerHTML = errLine(t('레이어와 키 열을 모두 골라 주세요.'));
       return;
     }
 
@@ -915,7 +920,7 @@ class BuiltinDataDialog {
 
     try {
       const result = tableJoinTool.join(layerId, layerKey, this._attrData, attrKey, joinFields);
-      resultEl.innerHTML = okLine(`붙였어요. ${result.totalFeatures}개 가운데 ${result.joinedCount}개가 맞았고, 열 ${result.fieldsAdded.length}개를 더했어요`);
+      resultEl.innerHTML = okLine(t('붙였어요. {total}개 가운데 {joined}개가 맞았고, 열 {fields}개를 더했어요', { total: result.totalFeatures, joined: result.joinedCount, fields: result.fieldsAdded.length }));
       setTimeout(() => this.close(), 1200);
     } catch (error) {
       resultEl.innerHTML = errLine(error.message);

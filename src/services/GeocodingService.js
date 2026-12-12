@@ -3,6 +3,8 @@
  * 전 세계 위치 검색 지원
  */
 
+import { t } from '../i18n/index.js';
+
 class GeocodingService {
   constructor() {
     this.baseUrl = 'https://nominatim.openstreetmap.org';
@@ -55,7 +57,7 @@ class GeocodingService {
       });
 
       if (!response.ok) {
-        throw new Error(`검색 실패: ${response.status}`);
+        throw new Error(t('검색 실패: {status}', { status: response.status }));
       }
 
       const data = await response.json();

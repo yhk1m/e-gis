@@ -7,6 +7,7 @@ import { eventBus, Events } from '../utils/EventBus.js';
 import GeoJSON from 'ol/format/GeoJSON';
 import { pickStyleFields } from './LayerManager.js';
 import { serializeChoroplethConfig } from '../tools/choroplethConfigSerial.js';
+import { t } from '../i18n/index.js';
 
 const DB_NAME = 'eGIS_DB';
 const DB_VERSION = 1;
@@ -401,7 +402,7 @@ class StateManager {
    */
   async importProject(projectData) {
     if (!projectData || !projectData.layers) {
-      throw new Error('유효하지 않은 프로젝트 파일입니다.');
+      throw new Error(t('유효하지 않은 프로젝트 파일입니다.'));
     }
 
     // 기존 데이터 삭제

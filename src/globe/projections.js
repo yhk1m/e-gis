@@ -12,6 +12,7 @@ import {
   geoOrthographic, geoMercator, geoEqualEarth, geoNaturalEarth1,
   geoAzimuthalEqualArea, geoEquirectangular
 } from 'd3';
+import { t } from '../i18n/index.js';
 
 /** 구 전체를 맞출 때 캔버스 가장자리에 남기는 여백(px) */
 export const FIT_PAD = 20;
@@ -23,12 +24,12 @@ const SPHERE = { type: 'Sphere' };
  * 원통 투영에서 φ 를 돌리면 적도가 기울어져 학생이 읽기 어렵다.
  */
 export const PROJECTIONS = [
-  { key: 'orthographic',       name: '지구본 (정사영)',        kind: 'azimuthal',   factory: geoOrthographic },
-  { key: 'mercator',           name: '메르카토르',             kind: 'cylindrical', factory: geoMercator },
-  { key: 'equalEarth',         name: '등면적 (Equal Earth)',   kind: 'cylindrical', factory: geoEqualEarth },
-  { key: 'naturalEarth',       name: '내추럴 어스',            kind: 'cylindrical', factory: geoNaturalEarth1 },
-  { key: 'azimuthalEqualArea', name: '방위 등면적',            kind: 'azimuthal',   factory: geoAzimuthalEqualArea },
-  { key: 'equirectangular',    name: '등장방형',               kind: 'cylindrical', factory: geoEquirectangular }
+  { key: 'orthographic',       name: t('지구본 (정사영)'),     kind: 'azimuthal',   factory: geoOrthographic },
+  { key: 'mercator',           name: t('메르카토르'),          kind: 'cylindrical', factory: geoMercator },
+  { key: 'equalEarth',         name: t('등면적 (Equal Earth)'), kind: 'cylindrical', factory: geoEqualEarth },
+  { key: 'naturalEarth',       name: t('내추럴 어스'),         kind: 'cylindrical', factory: geoNaturalEarth1 },
+  { key: 'azimuthalEqualArea', name: t('방위 등면적'),         kind: 'azimuthal',   factory: geoAzimuthalEqualArea },
+  { key: 'equirectangular',    name: t('등장방형'),            kind: 'cylindrical', factory: geoEquirectangular }
 ];
 
 export const DEFAULT_PROJECTION = 'orthographic';

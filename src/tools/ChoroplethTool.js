@@ -14,6 +14,7 @@ import { formatNumber } from "./legendModel.js";
 import { syncLegendVisibility } from "./legendVisibility.js";
 import { fillFor, tileDataUrl, onFillAssetsReady } from "./classFillCanvas.js";
 import { normalizeFill, isSolid } from "./classFill.js";
+import { t as tr } from "../i18n/index.js";
 
 // 색상 팔레트 정의
 const COLOR_RAMPS = {
@@ -28,9 +29,9 @@ const COLOR_RAMPS = {
 };
 
 const CLASSIFICATION_METHODS = {
-  equalInterval: "동일 간격",
-  quantile: "분위수",
-  naturalBreaks: "자연 구분점"
+  equalInterval: tr("동일 간격"),
+  quantile: tr("분위수"),
+  naturalBreaks: tr("자연 구분점")
 };
 
 class ChoroplethTool {
@@ -300,32 +301,32 @@ class ChoroplethTool {
     html += '<div class="choropleth-legend-items"></div>';
     html += `<div class="choropleth-legend-settings${controlsHidden ? ' hidden' : ''}">`;
     html += `<div class="choropleth-legend-unit-row">
-      <label>형식</label>
+      <label>${tr('형식')}</label>
       <select class="choropleth-legend-format">
         <option value="comma">1,234,567</option>
         <option value="short">1.2K / 1.5M</option>
-        <option value="decimal2">소수점 2자리</option>
+        <option value="decimal2">${tr('소수점 2자리')}</option>
       </select>
     </div>`;
     html += `<div class="choropleth-legend-unit-row">
-      <label>반올림</label>
+      <label>${tr('반올림')}</label>
       <select class="choropleth-legend-rounding">
-        <option value="0">자동</option>
-        <option value="1">1의 자리</option>
-        <option value="10">10의 자리</option>
-        <option value="100">100의 자리</option>
-        <option value="1000">1,000의 자리</option>
-        <option value="10000">10,000의 자리</option>
-        <option value="100000">100,000의 자리</option>
-        <option value="1000000">1,000,000의 자리</option>
+        <option value="0">${tr('자동')}</option>
+        <option value="1">${tr('1의 자리')}</option>
+        <option value="10">${tr('10의 자리')}</option>
+        <option value="100">${tr('100의 자리')}</option>
+        <option value="1000">${tr('1,000의 자리')}</option>
+        <option value="10000">${tr('10,000의 자리')}</option>
+        <option value="100000">${tr('100,000의 자리')}</option>
+        <option value="1000000">${tr('1,000,000의 자리')}</option>
       </select>
     </div>`;
     html += `<div class="choropleth-legend-unit-row">
-      <label>단위</label>
-      <input type="text" class="choropleth-legend-unit" value="${this.escapeHtml(unit)}" placeholder="예: 원, 명, %">
+      <label>${tr('단위')}</label>
+      <input type="text" class="choropleth-legend-unit" value="${this.escapeHtml(unit)}" placeholder="${tr('예: 원, 명, %')}">
     </div>`;
     html += `</div>`;
-    html += `<button class="choropleth-legend-toggle" title="형식·반올림·단위 설정 접기/펼치기">${controlsHidden ? '▾ 설정 펼치기' : '▴ 설정 접기'}</button>`;
+    html += `<button class="choropleth-legend-toggle" title="${tr('형식·반올림·단위 설정 접기/펼치기')}">${controlsHidden ? tr('▾ 설정 펼치기') : tr('▴ 설정 접기')}</button>`;
     legendEl.innerHTML = html;
 
     const formatSel = legendEl.querySelector('.choropleth-legend-format');
@@ -401,7 +402,7 @@ class ChoroplethTool {
     if (toggleBtn && settingsEl) {
       toggleBtn.addEventListener('click', () => {
         const hidden = settingsEl.classList.toggle('hidden');
-        toggleBtn.textContent = hidden ? '▾ 설정 펼치기' : '▴ 설정 접기';
+        toggleBtn.textContent = hidden ? tr('▾ 설정 펼치기') : tr('▴ 설정 접기');
         if (layerInfo._choroplethConfig) layerInfo._choroplethConfig.controlsHidden = hidden;
         persist();
       });

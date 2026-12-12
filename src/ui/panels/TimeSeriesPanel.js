@@ -16,6 +16,7 @@ import { layerManager } from '../../core/LayerManager.js';
 import { buildLayerOptions, resolveInitialLayerId, isVectorLayer } from '../../utils/layerSelect.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 const DEFAULT_CUSTOM = ['#ffffcc', '#fd8d3c', '#800026'];
 const MIN_CUSTOM_COLORS = 2;
@@ -52,7 +53,7 @@ class TimeSeriesPanel {
   show(layerId = null) {
     const layers = this.compatibleLayers();
     if (layers.length === 0) {
-      this.onMessage('시계열 단계구분도를 적용할 수 있는 레이어가 없습니다.\n(숫자형 속성이 2개 이상인 면 레이어가 필요합니다)');
+      this.onMessage(t('시계열 단계구분도를 적용할 수 있는 레이어가 없습니다.\n(숫자형 속성이 2개 이상인 면 레이어가 필요합니다)'));
       return;
     }
     this.currentLayerId = resolveInitialLayerId(layers, layerId || layerManager.getSelectedLayerId()) || layers[0].id;
@@ -71,55 +72,55 @@ class TimeSeriesPanel {
     this.modal.innerHTML = `
       <div class="choropleth-content time-series-content" role="dialog" aria-labelledby="ts-title">
         <div class="choropleth-header">
-          <h3 id="ts-title">시계열 단계구분도</h3>
-          <button class="choropleth-close" id="ts-close-panel" aria-label="닫기">&times;</button>
+          <h3 id="ts-title">${t('시계열 단계구분도')}</h3>
+          <button class="choropleth-close" id="ts-close-panel" aria-label="${t('닫기')}">&times;</button>
         </div>
         <div class="choropleth-body">
-          <p class="time-series-intro">연도별 열을 골라 구간을 한 번만 계산해 고정합니다. 적용 뒤 지도 아래 슬라이더로 연도를 넘깁니다.</p>
+          <p class="time-series-intro">${t('연도별 열을 골라 구간을 한 번만 계산해 고정합니다. 적용 뒤 지도 아래 슬라이더로 연도를 넘깁니다.')}</p>
           <div class="choropleth-form-group">
-            <label for="ts-layer">레이어</label>
+            <label for="ts-layer">${t('레이어')}</label>
             <select id="ts-layer">${buildLayerOptions(layers, { selectedId: this.currentLayerId })}</select>
           </div>
           <div class="choropleth-form-group">
             <div class="time-series-fields-head">
-              <label>필드 (순서 = 속성 순서, 최대 ${MAX_TIME_SERIES_FIELDS}개)</label>
-              <button type="button" class="btn btn-sm btn-outline" id="ts-auto-years">연도 자동 선택</button>
+              <label>${t('필드 (순서 = 속성 순서, 최대 {n}개)', { n: MAX_TIME_SERIES_FIELDS })}</label>
+              <button type="button" class="btn btn-sm btn-outline" id="ts-auto-years">${t('연도 자동 선택')}</button>
             </div>
             <div class="time-series-fields" id="ts-fields"></div>
           </div>
           <div class="choropleth-form-group">
-            <label for="ts-method">분류 방법</label>
+            <label for="ts-method">${t('분류 방법')}</label>
             <select id="ts-method">${methodOptions}</select>
           </div>
           <div class="choropleth-form-group">
-            <label for="ts-classes">분류 수</label>
+            <label for="ts-classes">${t('분류 수')}</label>
             <input type="range" id="ts-classes" min="3" max="8" value="5">
             <span id="ts-classes-value">5</span>
           </div>
           <div class="choropleth-form-group">
-            <label for="ts-ramp">색상 팔레트</label>
-            <select id="ts-ramp">${rampOptions}<option value="custom">커스텀</option></select>
+            <label for="ts-ramp">${t('색상 팔레트')}</label>
+            <select id="ts-ramp">${rampOptions}<option value="custom">${t('커스텀')}</option></select>
             <div class="color-ramp-preview-container">
               <div id="ts-ramp-preview" class="color-ramp-preview"></div>
-              <div class="color-ramp-preview-labels"><span>낮음</span><span>높음</span></div>
+              <div class="color-ramp-preview-labels"><span>${t('낮음')}</span><span>${t('높음')}</span></div>
             </div>
           </div>
           <div class="choropleth-form-group choropleth-reverse-group">
-            <label class="checkbox-label"><input type="checkbox" id="ts-reverse"><span>색상 반전 (높은 값 → 낮은 색상)</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="ts-reverse"><span>${t('색상 반전 (높은 값 → 낮은 색상)')}</span></label>
           </div>
           <div class="choropleth-form-group custom-colors-group" id="ts-custom-colors" style="display:none;">
-            <label>커스텀 색상 (시작 → 끝)</label>
+            <label>${t('커스텀 색상 (시작 → 끝)')}</label>
             <div class="custom-color-inputs" id="ts-custom-inputs">
               ${DEFAULT_CUSTOM.map((c) => `<input type="color" class="custom-color-input" value="${c}">`).join('')}
             </div>
             <div class="custom-color-actions">
-              <button type="button" class="btn btn-sm" id="ts-add-color">+ 색상 추가</button>
-              <button type="button" class="btn btn-sm" id="ts-remove-color">- 색상 제거</button>
+              <button type="button" class="btn btn-sm" id="ts-add-color">${t('+ 색상 추가')}</button>
+              <button type="button" class="btn btn-sm" id="ts-remove-color">${t('- 색상 제거')}</button>
             </div>
           </div>
         </div>
         <div class="choropleth-footer">
-          <button class="btn btn-primary" id="ts-apply">적용</button>
+          <button class="btn btn-primary" id="ts-apply">${t('적용')}</button>
         </div>
       </div>
     `;
@@ -163,7 +164,7 @@ class TimeSeriesPanel {
     const box = this.modal.querySelector('#ts-fields');
     const fields = this.currentLayerId ? choroplethTool.getNumericAttributes(this.currentLayerId) : [];
     if (fields.length === 0) {
-      box.innerHTML = '<p class="time-series-fields-empty">먼저 레이어를 선택하세요.</p>';
+      box.innerHTML = '<p class="time-series-fields-empty">' + t('먼저 레이어를 선택하세요.') + '</p>';
       return;
     }
     box.innerHTML = fields.map((f) => `
@@ -226,11 +227,11 @@ class TimeSeriesPanel {
   }
 
   apply() {
-    if (!this.currentLayerId) { this.onMessage('먼저 레이어를 선택해주세요.'); return; }
+    if (!this.currentLayerId) { this.onMessage(t('먼저 레이어를 선택해주세요.')); return; }
     const { checked } = this.checkedOrder();
-    if (checked.length < 2) { this.onMessage('필드를 2개 이상 선택해주세요.'); return; }
+    if (checked.length < 2) { this.onMessage(t('필드를 2개 이상 선택해주세요.')); return; }
     if (checked.length > MAX_TIME_SERIES_FIELDS) {
-      this.onMessage(`필드는 ${MAX_TIME_SERIES_FIELDS}개까지만 고를 수 있습니다. (지금 ${checked.length}개)`);
+      this.onMessage(t('필드는 {max}개까지만 고를 수 있습니다. (지금 {n}개)', { max: MAX_TIME_SERIES_FIELDS, n: checked.length }));
       return;
     }
 
@@ -244,7 +245,7 @@ class TimeSeriesPanel {
       reverse: this.modal.querySelector('#ts-reverse').checked,
       customColors: ramp === 'custom' ? this.customColors() : null
     });
-    if (!derivedId) { this.onMessage('시계열 단계구분도 적용에 실패했습니다. 선택한 필드에 숫자 값이 없습니다.'); return; }
+    if (!derivedId) { this.onMessage(t('시계열 단계구분도 적용에 실패했습니다. 선택한 필드에 숫자 값이 없습니다.')); return; }
     this.close();
   }
 

@@ -11,14 +11,15 @@
  */
 
 import { listNetworks } from '../core/localRouting.js';
+import { t } from '../i18n/index.js';
 
 /**
  * catalog.json을 못 읽어도 목록이 비지 않도록 두는 기본 도로망.
  * catalog.json을 읽으면 그 내용으로 갈아 끼운다.
  */
 const FALLBACK_NETWORKS = [
-  { name: 'korea-major', label: '전국 주요도로 (고속·국도·지방도·시도)' },
-  { name: 'korea-full', label: '전국 전체 도로 (시군도·골목 포함)' }
+  { name: 'korea-major', label: t('전국 주요도로 (고속·국도·지방도·시도)') },
+  { name: 'korea-full', label: t('전국 전체 도로 (시군도·골목 포함)') }
 ];
 
 const toOptions = (networks) => networks

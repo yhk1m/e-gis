@@ -5,6 +5,7 @@
 import proj4 from 'proj4';
 import { register } from 'ol/proj/proj4';
 import { eventBus, Events } from '../utils/EventBus.js';
+import { t } from '../i18n/index.js';
 
 // 한국에서 자주 쓰는 좌표계. 이 객체가 정의의 유일한 출처다.
 // 로더에서 따로 proj4.defs를 부르지 않는다 — 예전에 ShapefileLoader가 같은 코드를
@@ -18,7 +19,7 @@ import { eventBus, Events } from '../utils/EventBus.js';
 // 순서 = 우선순위. 역검증에서 후보가 여럿일 때 앞의 것이 기본값이 된다.
 const CRS_DEFINITIONS = {
   'EPSG:4326': {
-    name: 'WGS 84 (경위도)',
+    name: t('WGS 84 (경위도)'),
     proj4: '+proj=longlat +datum=WGS84 +no_defs',
     units: 'degrees'
   },
@@ -28,34 +29,34 @@ const CRS_DEFINITIONS = {
     units: 'meters'
   },
   'EPSG:5179': {
-    name: 'Korea 2000 / UTM-K (통합원점)',
+    name: t('Korea 2000 / UTM-K (통합원점)'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=127.5 +k=0.9996 +x_0=1000000 +y_0=2000000 +ellps=GRS80 +units=m +no_defs',
     units: 'meters'
   },
   'EPSG:5186': {
-    name: 'Korea 2000 / 중부원점',
+    name: t('Korea 2000 / 중부원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs',
     units: 'meters'
   },
   'EPSG:5187': {
-    name: 'Korea 2000 / 동부원점',
+    name: t('Korea 2000 / 동부원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=129 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs',
     units: 'meters'
   },
   'EPSG:5185': {
-    name: 'Korea 2000 / 서부원점',
+    name: t('Korea 2000 / 서부원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=125 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs',
     units: 'meters'
   },
   'EPSG:5188': {
     // 예전에는 이 자리에 lon_0=125(서부원점 값)가 들어 있었다. EPSG:5188은 동해원점이다.
-    name: 'Korea 2000 / 동해원점',
+    name: t('Korea 2000 / 동해원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=131 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs',
     units: 'meters'
   },
   'EPSG:5181': {
     // 5186과 원점은 같고 y_0만 다르다(50만/60만). 서울시 공원 등 옛 자료가 이 계열을 쓴다.
-    name: 'Korea 2000 / 중부원점 (y_0=500000)',
+    name: t('Korea 2000 / 중부원점 (y_0=500000)'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=500000 +ellps=GRS80 +units=m +no_defs',
     units: 'meters'
   },
@@ -85,7 +86,7 @@ const CRS_DEFINITIONS = {
     // EPSG 공식값(-145.907, 505.034, 685.756, …)은 이것과 다른 한 벌이고 이 자료에는
     // 맞지 않았다. 섞어 쓰지 말 것. 국내 공공데이터 .prj가 선언하는 값과 같으므로
     // 같은 파일을 읽는 QGIS 등과 결과가 일치한다.
-    name: 'Korean 1985 / 중부원점 (서울 인허가)',
+    name: t('Korean 1985 / 중부원점 (서울 인허가)'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=127.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.8,474.99,674.11,1.16,-2.31,-1.63,6.43',
     units: 'meters'
   },
@@ -94,27 +95,27 @@ const CRS_DEFINITIONS = {
     // 원점(lon_0)만 다르다. 그래서 towgs84는 전부 5174와 같은 값을 쓴다.
     // EPSG 공식값(-145.907, 505.034, 685.756, …)은 이것과 다른 한 벌이다.
     // 섞어 쓰지 말 것 — 한 벌 안에서만 뜻이 있다.
-    name: 'Korean 1985 / 중부원점',
+    name: t('Korean 1985 / 중부원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.8,474.99,674.11,1.16,-2.31,-1.63,6.43',
     units: 'meters'
   },
   'EPSG:5173': {
-    name: 'Korean 1985 / 서부원점',
+    name: t('Korean 1985 / 서부원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=125.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.8,474.99,674.11,1.16,-2.31,-1.63,6.43',
     units: 'meters'
   },
   'EPSG:5176': {
-    name: 'Korean 1985 / 동부원점',
+    name: t('Korean 1985 / 동부원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=129.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.8,474.99,674.11,1.16,-2.31,-1.63,6.43',
     units: 'meters'
   },
   'EPSG:5177': {
-    name: 'Korean 1985 / 동해원점',
+    name: t('Korean 1985 / 동해원점'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=131.0028902777778 +k=1 +x_0=200000 +y_0=500000 +ellps=bessel +units=m +no_defs +towgs84=-115.8,474.99,674.11,1.16,-2.31,-1.63,6.43',
     units: 'meters'
   },
   'EPSG:5178': {
-    name: 'Korean 1985 / UTM-K (통합원점)',
+    name: t('Korean 1985 / UTM-K (통합원점)'),
     proj4: '+proj=tmerc +lat_0=38 +lon_0=127.5 +k=0.9996 +x_0=1000000 +y_0=2000000 +ellps=bessel +units=m +no_defs +towgs84=-115.8,474.99,674.11,1.16,-2.31,-1.63,6.43',
     units: 'meters'
   },

@@ -15,6 +15,7 @@
  */
 import proj4 from 'proj4';
 import { coordinateSystem } from './CoordinateSystem.js';
+import { t } from '../i18n/index.js';
 
 /**
  * 숫자 EPSG 코드를 'EPSG:xxxx' 로 바꾼다.
@@ -279,7 +280,7 @@ function certainUnlessContradicted(crs, reason, sampleCoords) {
         return {
           crs,
           confidence: 'ambiguous',
-          reason: reason + '라는데 좌표가 한국 밖에 떨어진다',
+          reason: t('{reason}라는데 좌표가 한국 밖에 떨어진다', { reason }),
           candidates: [declared, ...alternatives]
         };
       }
@@ -307,34 +308,34 @@ export function detectCrs(input = {}) {
 
   // 1. 명시적 근거 — 표본 좌표와 모순되면 certainUnlessContradicted가 ambiguous로 낮춘다
   const fromPrj = parseEpsgFromPrj(prj);
-  if (fromPrj) return certainUnlessContradicted(fromPrj, '.prj의 EPSG 코드', sampleCoords);
+  if (fromPrj) return certainUnlessContradicted(fromPrj, t('.prj의 EPSG 코드'), sampleCoords);
 
   const fromSrsId = epsgFromNumber(srsId);
   if (fromSrsId) return certainUnlessContradicted(fromSrsId, 'GeoPackage srs_id', sampleCoords);
 
   const fromGeoJson = parseEpsgFromGeoJsonCrs(geojsonCrs);
-  if (fromGeoJson) return certainUnlessContradicted(fromGeoJson, 'GeoJSON crs 멤버', sampleCoords);
+  if (fromGeoJson) return certainUnlessContradicted(fromGeoJson, t('GeoJSON crs 멤버'), sampleCoords);
 
   const fromEpsgCode = epsgFromNumber(epsgCode);
-  if (fromEpsgCode) return certainUnlessContradicted(fromEpsgCode, 'GeoTIFF EPSG 코드', sampleCoords);
+  if (fromEpsgCode) return certainUnlessContradicted(fromEpsgCode, t('GeoTIFF EPSG 코드'), sampleCoords);
 
   // 2. 투영 파라미터
   const byParams = matchByProjParams(parsePrjParams(prj) || projParams || null);
-  if (byParams) return certain(byParams, '투영 파라미터');
+  if (byParams) return certain(byParams, t('투영 파라미터'));
 
   // 3. 좌표 역검증
   let candidates = validateByReprojection(sampleCoords, KOREA_BOUNDS);
-  let scope = '한국 영역';
+  let scope = t('한국 영역');
   if (candidates.length === 0) {
     candidates = validateByReprojection(sampleCoords, WORLD_BOUNDS);
-    scope = '전 지구 영역';
+    scope = t('전 지구 영역');
   }
 
   if (candidates.length === 1) {
     return {
       crs: candidates[0].crs,
       confidence: 'certain',
-      reason: '좌표 역검증 (' + scope + '에 맞는 후보 하나)',
+      reason: t('좌표 역검증 ({scope}에 맞는 후보 하나)', { scope }),
       candidates
     };
   }
@@ -342,7 +343,7 @@ export function detectCrs(input = {}) {
     return {
       crs: candidates[0].crs,
       confidence: 'ambiguous',
-      reason: '좌표 역검증 (' + scope + '에 맞는 후보 ' + candidates.length + '개)',
+      reason: t('좌표 역검증 ({scope}에 맞는 후보 {n}개)', { scope, n: candidates.length }),
       candidates
     };
   }
@@ -350,7 +351,7 @@ export function detectCrs(input = {}) {
   return {
     crs: 'EPSG:4326',
     confidence: 'unknown',
-    reason: '판단할 근거가 없다',
+    reason: t('판단할 근거가 없다'),
     candidates: allCandidates()
   };
 }

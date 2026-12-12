@@ -8,12 +8,13 @@
  */
 import * as XLSX from 'xlsx';
 import Papa from 'papaparse';
+import { t } from '../i18n/index.js';
 
 function readFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => resolve(e.target.result);
-    reader.onerror = () => reject(new Error('파일 읽기 실패'));
+    reader.onerror = () => reject(new Error(t('파일 읽기 실패')));
     reader.readAsArrayBuffer(file);
   });
 }
@@ -24,7 +25,7 @@ function readFile(file) {
  * 그 밖의 빈 헤더 열은 버린다. 데이터 행이 하나도 안 남으면(빈 행만 있었어도) 예외.
  */
 function rowsToTable(rows) {
-  if (!rows || rows.length === 0) throw new Error('표에 데이터가 없습니다.');
+  if (!rows || rows.length === 0) throw new Error(t('표에 데이터가 없습니다.'));
   // XLSX 의 sheet_to_json({header:1})은 빈 A1을 배열의 "구멍"으로 낸다. Array#map은 구멍을 건너뛰므로
   // Array.from으로 구멍도 undefined로 채워 방문한다 (CSV는 구멍이 없어 어느 쪽이든 상관없다).
   const headers = Array.from(rows[0], (h, idx) => {
@@ -39,7 +40,7 @@ function rowsToTable(rows) {
     headers.forEach((h, idx) => { if (h) row[h] = values[idx] === undefined || values[idx] === null ? '' : values[idx]; });
     data.push(row);
   }
-  if (data.length === 0) throw new Error('표에 데이터가 없습니다.');
+  if (data.length === 0) throw new Error(t('표에 데이터가 없습니다.'));
   return { headers: headers.filter((h) => h), data };
 }
 
@@ -89,7 +90,7 @@ export function locationsFromTable({ headers, data }) {
   const find = (pat) => headers.find((h) => pat.test(String(h).trim()));
   const latCol = find(LAT_PAT);
   const lonCol = find(LON_PAT);
-  if (!latCol || !lonCol) throw new Error('위치 표에 위도·경도 열이 필요합니다 (예: 위도, 경도 / lat, lon).');
+  if (!latCol || !lonCol) throw new Error(t('위치 표에 위도·경도 열이 필요합니다 (예: 위도, 경도 / lat, lon).'));
   const idCol = find(ID_PAT);
   const nameCol = find(NAME_PAT) || headers.find((h) => h !== latCol && h !== lonCol && h !== idCol) || idCol;
   // 빈 셀은 Number('') === 0 이 되어 (0,0)에 찍히므로 빈 문자열은 NaN으로 처리해 건너뛴다
@@ -105,6 +106,6 @@ export function locationsFromTable({ headers, data }) {
     const code = idCol ? String(row[idCol] ?? '').trim() : '';
     out.push({ id: code || `loc-${i}`, name, code, lon, lat });
   });
-  if (out.length < 2) throw new Error('위치가 2개 이상 필요합니다 (위도·경도는 십진수 도 단위여야 합니다).');
+  if (out.length < 2) throw new Error(t('위치가 2개 이상 필요합니다 (위도·경도는 십진수 도 단위여야 합니다).'));
   return out;
 }

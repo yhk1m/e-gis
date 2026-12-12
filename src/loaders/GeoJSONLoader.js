@@ -6,6 +6,7 @@ import GeoJSON from 'ol/format/GeoJSON';
 import { layerManager } from '../core/LayerManager.js';
 import { resolveSourceCrs } from '../core/crsResolver.js';
 import { sampleCoordsFromGeoJSON } from '../core/CrsDetector.js';
+import { t } from '../i18n/index.js';
 
 export class GeoJSONLoader {
   constructor() {
@@ -27,12 +28,12 @@ export class GeoJSONLoader {
           const layerId = await this.loadFromString(content, file.name);
           resolve(layerId);
         } catch (error) {
-          reject(new Error('GeoJSON 파싱 실패: ' + error.message));
+          reject(new Error(t('GeoJSON 파싱 실패: {msg}', { msg: error.message })));
         }
       };
 
       reader.onerror = () => {
-        reject(new Error('파일 읽기 실패'));
+        reject(new Error(t('파일 읽기 실패')));
       };
 
       reader.readAsText(file);
@@ -49,7 +50,7 @@ export class GeoJSONLoader {
    * @param {string} name - 레이어 이름
    * @returns {Promise<string|null>} 레이어 ID, 사용자가 좌표계 선택을 취소하면 null
    */
-  async loadFromString(geojsonStr, name = '새 레이어') {
+  async loadFromString(geojsonStr, name = t('새 레이어')) {
     const geojsonObj = typeof geojsonStr === 'string'
       ? JSON.parse(geojsonStr)
       : geojsonStr;
@@ -70,7 +71,7 @@ export class GeoJSONLoader {
     });
 
     if (features.length === 0) {
-      throw new Error('GeoJSON에 피처가 없습니다.');
+      throw new Error(t('GeoJSON에 피처가 없습니다.'));
     }
 
     const layerName = name.replace(/\.(geojson|json)$/i, '');
@@ -89,10 +90,10 @@ export class GeoJSONLoader {
    * @param {string} name - 레이어 이름
    * @returns {Promise<string>} 생성된 레이어 ID
    */
-  async loadFromUrl(url, name = '새 레이어') {
+  async loadFromUrl(url, name = t('새 레이어')) {
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error('GeoJSON 로드 실패: ' + response.statusText);
+      throw new Error(t('GeoJSON 로드 실패: {msg}', { msg: response.statusText }));
     }
 
     const geojsonStr = await response.text();

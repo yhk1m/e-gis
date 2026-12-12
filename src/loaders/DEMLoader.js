@@ -13,6 +13,7 @@ import { detectCrs } from '../core/CrsDetector.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { eventBus, Events } from '../utils/EventBus.js';
 import { makeDraggable } from '../utils/DraggableElement.js';
+import { t } from '../i18n/index.js';
 
 // 기본 색상 램프 (저고도 -> 고고도)
 const DEFAULT_COLOR_RAMP = [
@@ -71,9 +72,9 @@ class DEMLoader {
       console.error('DEM 로드 에러:', error);
       // IMG 파일이 GeoTIFF 형식이 아닌 경우 에러 처리
       if (file.name.toLowerCase().endsWith('.img')) {
-        throw new Error('IMG 파일을 읽을 수 없습니다. GeoTIFF 형식의 IMG 파일만 지원됩니다.');
+        throw new Error(t('IMG 파일을 읽을 수 없습니다. GeoTIFF 형식의 IMG 파일만 지원됩니다.'));
       }
-      throw new Error('래스터 파일 로드 실패: ' + error.message);
+      throw new Error(t('래스터 파일 로드 실패: {msg}', { msg: error.message }));
     }
   }
 

@@ -11,6 +11,7 @@ import { Style, Fill, Stroke, Circle as CircleStyle } from "ol/style";
 import { unByKey } from "ol/Observable";
 import { mapManager } from "../core/MapManager.js";
 import { eventBus, Events } from "../utils/EventBus.js";
+import { t } from "../i18n/index.js";
 
 const MEASURE_STYLE = new Style({
   fill: new Fill({
@@ -196,7 +197,7 @@ class MeasureTool {
 
     var statusEl = document.getElementById("status-message");
     if (statusEl) {
-      statusEl.textContent = "준비";
+      statusEl.textContent = t('준비');
     }
   }
 
@@ -292,9 +293,9 @@ class MeasureTool {
     if (!statusEl) return;
 
     if (type === "distance") {
-      statusEl.textContent = "거리 측정: 좌클릭으로 점 추가, 우클릭 또는 더블클릭으로 완료";
+      statusEl.textContent = t('거리 측정: 좌클릭으로 점 추가, 우클릭 또는 더블클릭으로 완료');
     } else {
-      statusEl.textContent = "면적 측정: 좌클릭으로 점 추가, 우클릭 또는 더블클릭으로 완료";
+      statusEl.textContent = t('면적 측정: 좌클릭으로 점 추가, 우클릭 또는 더블클릭으로 완료');
     }
   }
 

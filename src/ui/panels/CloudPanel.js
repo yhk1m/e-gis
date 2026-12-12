@@ -8,6 +8,7 @@ import { eventBus } from '../../utils/EventBus.js';
 import { privacyPolicyPanel } from './PrivacyPolicyPanel.js';
 import { consentManager } from '../../core/ConsentManager.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t as tr } from '../../i18n/index.js';
 
 class CloudPanel {
   constructor() {
@@ -52,15 +53,15 @@ class CloudPanel {
     return `
       <div class="modal-content cloud-content">
         <div class="modal-header">
-          <h3>로그인 설정</h3>
+          <h3>${tr('로그인 설정')}</h3>
           <button class="modal-close" id="cloud-close">&times;</button>
         </div>
         <div class="modal-body">
           <div class="cloud-info">
-            <p>로그인 기능을 사용하려면 Supabase 설정이 필요합니다.</p>
+            <p>${tr('로그인 기능을 사용하려면 Supabase 설정이 필요합니다.')}</p>
             <ol>
-              <li><a href="https://supabase.com" target="_blank">supabase.com</a>에서 무료 프로젝트 생성</li>
-              <li>Project URL과 anon key를 아래에 입력</li>
+              <li>${tr('{link}에서 무료 프로젝트 생성', { link: '<a href="https://supabase.com" target="_blank">supabase.com</a>' })}</li>
+              <li>${tr('Project URL과 anon key를 아래에 입력')}</li>
             </ol>
           </div>
           <div class="form-group">
@@ -73,8 +74,8 @@ class CloudPanel {
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" id="cloud-cancel">취소</button>
-          <button class="btn btn-primary" id="cloud-configure">설정 저장</button>
+          <button class="btn btn-secondary" id="cloud-cancel">${tr('취소')}</button>
+          <button class="btn btn-primary" id="cloud-configure">${tr('설정 저장')}</button>
         </div>
       </div>
     `;
@@ -87,67 +88,67 @@ class CloudPanel {
     return `
       <div class="modal-content cloud-content">
         <div class="modal-header">
-          <h3>로그인</h3>
+          <h3>${tr('로그인')}</h3>
           <button class="modal-close" id="cloud-close">&times;</button>
         </div>
         <div class="modal-body">
           <div class="cloud-tabs">
-            <button class="cloud-tab active" data-tab="login">로그인</button>
-            <button class="cloud-tab" data-tab="signup">회원가입</button>
+            <button class="cloud-tab active" data-tab="login">${tr('로그인')}</button>
+            <button class="cloud-tab" data-tab="signup">${tr('회원가입')}</button>
           </div>
           <div class="cloud-tab-content" id="login-tab">
             <div class="form-group">
-              <label for="login-email">이메일</label>
+              <label for="login-email">${tr('이메일')}</label>
               <input type="email" id="login-email" placeholder="email@example.com">
             </div>
             <div class="form-group">
-              <label for="login-password">비밀번호</label>
-              <input type="password" id="login-password" placeholder="비밀번호">
+              <label for="login-password">${tr('비밀번호')}</label>
+              <input type="password" id="login-password" placeholder="${tr('비밀번호')}">
             </div>
-            <button class="btn btn-primary btn-full" id="login-btn">로그인</button>
+            <button class="btn btn-primary btn-full" id="login-btn">${tr('로그인')}</button>
           </div>
           <div class="cloud-tab-content" id="signup-tab" style="display:none;">
             <div class="form-group">
-              <label for="signup-email">이메일</label>
+              <label for="signup-email">${tr('이메일')}</label>
               <input type="email" id="signup-email" placeholder="email@example.com">
             </div>
             <div class="form-group">
-              <label for="signup-password">비밀번호</label>
-              <input type="password" id="signup-password" placeholder="비밀번호 (6자 이상)">
+              <label for="signup-password">${tr('비밀번호')}</label>
+              <input type="password" id="signup-password" placeholder="${tr('비밀번호 (6자 이상)')}">
             </div>
             <div class="form-group">
-              <label for="signup-password-confirm">비밀번호 확인</label>
-              <input type="password" id="signup-password-confirm" placeholder="비밀번호 확인">
+              <label for="signup-password-confirm">${tr('비밀번호 확인')}</label>
+              <input type="password" id="signup-password-confirm" placeholder="${tr('비밀번호 확인')}">
             </div>
 
             <!-- 개인정보 수집·이용 동의 -->
             <div class="privacy-consent-section">
               <div class="privacy-consent-box">
                 <div class="privacy-consent-header">
-                  <span class="privacy-required-badge">필수</span>
-                  <span>개인정보 수집·이용 동의</span>
+                  <span class="privacy-required-badge">${tr('필수')}</span>
+                  <span>${tr('개인정보 수집·이용 동의')}</span>
                 </div>
                 <div class="privacy-consent-summary">
                   <div class="privacy-consent-item">
-                    <span class="consent-label">수집 항목</span>
-                    <span class="consent-value">이메일 주소</span>
+                    <span class="consent-label">${tr('수집 항목')}</span>
+                    <span class="consent-value">${tr('이메일 주소')}</span>
                   </div>
                   <div class="privacy-consent-item">
-                    <span class="consent-label">수집 목적</span>
-                    <span class="consent-value">회원 식별, 클라우드 저장 서비스 제공</span>
+                    <span class="consent-label">${tr('수집 목적')}</span>
+                    <span class="consent-value">${tr('회원 식별, 클라우드 저장 서비스 제공')}</span>
                   </div>
                   <div class="privacy-consent-item">
-                    <span class="consent-label">보유 기간</span>
-                    <span class="consent-value">회원 탈퇴 시까지</span>
+                    <span class="consent-label">${tr('보유 기간')}</span>
+                    <span class="consent-value">${tr('회원 탈퇴 시까지')}</span>
                   </div>
                 </div>
                 <button type="button" class="btn btn-link privacy-full-link" id="show-privacy-full">
-                  개인정보처리방침 전문 보기
+                  ${tr('개인정보처리방침 전문 보기')}
                 </button>
               </div>
               <label class="privacy-consent-checkbox">
                 <input type="checkbox" id="privacy-consent-check">
-                <span>개인정보 수집·이용에 동의합니다 <em>(필수)</em></span>
+                <span>${tr('개인정보 수집·이용에 동의합니다')} <em>${tr('(필수)')}</em></span>
               </label>
             </div>
 
@@ -155,25 +156,24 @@ class CloudPanel {
             <div class="privacy-consent-section age-gate-section">
               <div class="privacy-consent-box">
                 <div class="privacy-consent-header">
-                  <span class="privacy-required-badge">필수</span>
-                  <span>나이 확인</span>
+                  <span class="privacy-required-badge">${tr('필수')}</span>
+                  <span>${tr('나이 확인')}</span>
                 </div>
                 <label class="privacy-consent-checkbox">
                   <input type="checkbox" id="age-14-check">
-                  <span>만 14세 이상입니다 <em>(필수)</em></span>
+                  <span>${tr('만 14세 이상입니다')} <em>${tr('(필수)')}</em></span>
                 </label>
                 <label class="privacy-consent-checkbox">
                   <input type="checkbox" id="guardian-consent-check">
-                  <span>만 14세 미만이며, 법정대리인(보호자)의 동의를 받았습니다</span>
+                  <span>${tr('만 14세 미만이며, 법정대리인(보호자)의 동의를 받았습니다')}</span>
                 </label>
                 <p class="privacy-consent-note">
-                  만 14세 미만 학생은 학기 초 가정통신문(개인정보 수집·이용 동의서)으로
-                  법정대리인 동의를 받은 뒤 가입해야 합니다. 담당 교사가 동의 여부를 확인합니다.
+                  ${tr('만 14세 미만 학생은 학기 초 가정통신문(개인정보 수집·이용 동의서)으로 법정대리인 동의를 받은 뒤 가입해야 합니다. 담당 교사가 동의 여부를 확인합니다.')}
                 </p>
               </div>
             </div>
 
-            <button class="btn btn-primary btn-full" id="signup-btn">회원가입</button>
+            <button class="btn btn-primary btn-full" id="signup-btn">${tr('회원가입')}</button>
           </div>
         </div>
       </div>
@@ -259,7 +259,7 @@ class CloudPanel {
     const key = document.getElementById('supabase-key').value.trim();
 
     if (!url || !key) {
-      showAlert('URL과 Key를 모두 입력해주세요.');
+      showAlert(tr('URL과 Key를 모두 입력해주세요.'));
       return;
     }
 
@@ -275,7 +275,7 @@ class CloudPanel {
     const password = document.getElementById('login-password').value;
 
     if (!email || !password) {
-      showAlert('이메일과 비밀번호를 입력해주세요.');
+      showAlert(tr('이메일과 비밀번호를 입력해주세요.'));
       return;
     }
 
@@ -284,7 +284,7 @@ class CloudPanel {
       eventBus.emit('auth:login');
       this.close();
     } catch (error) {
-      showAlert('로그인 실패: ' + error.message);
+      showAlert(tr('로그인 실패: {msg}', { msg: error.message }));
     }
   }
 
@@ -298,23 +298,23 @@ class CloudPanel {
     const privacyConsent = document.getElementById('privacy-consent-check')?.checked;
 
     if (!email || !password) {
-      showAlert('이메일과 비밀번호를 입력해주세요.');
+      showAlert(tr('이메일과 비밀번호를 입력해주세요.'));
       return;
     }
 
     if (password.length < 6) {
-      showAlert('비밀번호는 6자 이상이어야 합니다.');
+      showAlert(tr('비밀번호는 6자 이상이어야 합니다.'));
       return;
     }
 
     if (password !== passwordConfirm) {
-      showAlert('비밀번호가 일치하지 않습니다.');
+      showAlert(tr('비밀번호가 일치하지 않습니다.'));
       return;
     }
 
     // 개인정보 동의 확인
     if (!privacyConsent) {
-      showAlert('개인정보 수집·이용에 동의해주세요.');
+      showAlert(tr('개인정보 수집·이용에 동의해주세요.'));
       return;
     }
 
@@ -323,12 +323,12 @@ class CloudPanel {
     const hasGuardianConsent = document.getElementById('guardian-consent-check')?.checked;
 
     if (!isOver14 && !hasGuardianConsent) {
-      showAlert('나이 확인이 필요합니다.\n만 14세 이상이거나, 만 14세 미만이면 법정대리인 동의를 받았는지 선택해주세요.');
+      showAlert(tr('나이 확인이 필요합니다.\n만 14세 이상이거나, 만 14세 미만이면 법정대리인 동의를 받았는지 선택해주세요.'));
       return;
     }
 
     if (isOver14 && hasGuardianConsent) {
-      showAlert('만 14세 이상과 만 14세 미만 중 하나만 선택해주세요.');
+      showAlert(tr('만 14세 이상과 만 14세 미만 중 하나만 선택해주세요.'));
       return;
     }
 
@@ -336,10 +336,10 @@ class CloudPanel {
       // 동의 정보와 함께 회원가입
       const consentData = consentManager.createConsentData({ isOver14, hasGuardianConsent });
       await supabaseManager.signUpWithConsent(email, password, consentData);
-      showAlert('회원가입 완료! 로그인해주세요.');
+      showAlert(tr('회원가입 완료! 로그인해주세요.'));
       this.switchTab('login');
     } catch (error) {
-      showAlert('회원가입 실패: ' + error.message);
+      showAlert(tr('회원가입 실패: {msg}', { msg: error.message }));
     }
   }
 

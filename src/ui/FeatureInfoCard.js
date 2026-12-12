@@ -14,6 +14,7 @@ import { buildFeatureInfoSections } from './featureInfoModel.js';
 import { layerManager } from '../core/LayerManager.js';
 import { labelTool } from '../tools/LabelTool.js';
 import { selectTool } from '../tools/SelectTool.js';
+import { t } from '../i18n/index.js';
 
 class FeatureInfoCard {
   constructor() {
@@ -66,7 +67,7 @@ class FeatureInfoCard {
     if (!el) return;
 
     const titleEl = el.querySelector('.feature-info-title');
-    if (titleEl) titleEl.textContent = `속성 정보 (${sections.length}개 선택)`;
+    if (titleEl) titleEl.textContent = t('속성 정보 ({n}개 선택)', { n: sections.length });
 
     const body = el.querySelector('.feature-info-body');
     const scrollTop = body.scrollTop;
@@ -103,11 +104,11 @@ class FeatureInfoCard {
     el.className = 'feature-info-card';
     el.innerHTML = `
       <div class="feature-info-header">
-        <span class="feature-info-title">속성 정보</span>
-        <button type="button" class="feature-info-close" title="닫기">&times;</button>
+        <span class="feature-info-title">${t('속성 정보')}</span>
+        <button type="button" class="feature-info-close" title="${t('닫기')}">&times;</button>
       </div>
       <div class="feature-info-body"></div>
-      <div class="feature-info-resize" title="끌어서 카드 크기 조절"></div>`;
+      <div class="feature-info-resize" title="${t('끌어서 카드 크기 조절')}"></div>`;
 
     // 마지막으로 옮긴 자리·크기 그대로 다시 띄운다
     if (this.position) {

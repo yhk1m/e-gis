@@ -18,6 +18,7 @@
  */
 import OSM from 'ol/source/OSM';
 import XYZ from 'ol/source/XYZ';
+import { t } from '../i18n/index.js';
 
 // 배경 타일은 예외 없이 익명 CORS 로 받는다.
 // crossOrigin 을 주지 않으면 타일 이미지가 캔버스를 오염시켜(tainted canvas)
@@ -31,8 +32,8 @@ export const DEFAULT_BASEMAP = 'OSM';
 export const VWORLD_KEY = import.meta.env.VITE_VWORLD_KEY || '';
 
 export const BASEMAP_GROUPS = [
-  { id: 'korea', label: '한국 (VWorld)', tabLabel: '한국' },
-  { id: 'world', label: '세계', tabLabel: '세계' }
+  { id: 'korea', label: t('한국 (VWorld)'), tabLabel: t('한국') },
+  { id: 'world', label: t('세계'), tabLabel: t('세계') }
 ];
 
 /** VWorld WMTS 타일 주소. 경로가 z/y/x 순서라 OL 기본({z}/{x}/{y})과 다르다. */
@@ -40,7 +41,7 @@ export function vworldTileUrl(layer, ext, key) {
   return `https://api.vworld.kr/req/wmts/1.0.0/${key}/${layer}/{z}/{y}/{x}.${ext}`;
 }
 
-const VWORLD_ATTRIBUTION = '&copy; <a href="https://www.vworld.kr/">VWorld</a>(국토교통부)';
+const VWORLD_ATTRIBUTION = '&copy; <a href="https://www.vworld.kr/">VWorld</a>(' + t('국토교통부') + ')';
 
 // VWorld 는 줌 6~19 만 제공한다. 그 밖의 줌은 요청하지 않는다 (404 대신 빈 화면).
 const vworldSource = (layer, ext, key) => () => new XYZ({
@@ -53,13 +54,13 @@ const vworldSource = (layer, ext, key) => () => new XYZ({
 
 function koreaBasemaps(key) {
   return [
-    { key: 'VW_BASE', label: '일반', group: 'korea', source: vworldSource('Base', 'png', key) },
+    { key: 'VW_BASE', label: t('일반'), group: 'korea', source: vworldSource('Base', 'png', key) },
     // 이 엔드포인트가 주는 타일 종류는 Base·midnight·Hybrid·Satellite·white 뿐이다 (gray 없음, 2026-09-14 확인)
-    { key: 'VW_WHITE', label: '흰색', group: 'korea', source: vworldSource('white', 'png', key) },
-    { key: 'VW_MIDNIGHT', label: '야간', group: 'korea', source: vworldSource('midnight', 'png', key) },
-    { key: 'VW_SATELLITE', label: '위성', group: 'korea', source: vworldSource('Satellite', 'jpeg', key) },
+    { key: 'VW_WHITE', label: t('흰색'), group: 'korea', source: vworldSource('white', 'png', key) },
+    { key: 'VW_MIDNIGHT', label: t('야간'), group: 'korea', source: vworldSource('midnight', 'png', key) },
+    { key: 'VW_SATELLITE', label: t('위성'), group: 'korea', source: vworldSource('Satellite', 'jpeg', key) },
     {
-      key: 'VW_HYBRID', label: '위성 + 라벨', group: 'korea',
+      key: 'VW_HYBRID', label: t('위성 + 라벨'), group: 'korea',
       source: vworldSource('Satellite', 'jpeg', key),
       labels: vworldSource('Hybrid', 'png', key)
     }
@@ -88,11 +89,11 @@ const cartoLabels = () => new XYZ({
 
 const WORLD_BASEMAPS = [
   {
-    key: 'OSM', label: 'OSM 표준', group: 'world',
+    key: 'OSM', label: t('OSM 표준'), group: 'world',
     source: () => new OSM({ crossOrigin: TILE_CROSS_ORIGIN })
   },
   {
-    key: 'OPENTOPO', label: '지형도 (OpenTopoMap)', group: 'world',
+    key: 'OPENTOPO', label: t('지형도 (OpenTopoMap)'), group: 'world',
     source: () => new XYZ({
       url: 'https://{a-c}.tile.opentopomap.org/{z}/{x}/{y}.png',
       maxZoom: 17,
@@ -100,10 +101,10 @@ const WORLD_BASEMAPS = [
       attributions: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | map style &copy; <a href="https://opentopomap.org/">OpenTopoMap</a> (CC-BY-SA)'
     })
   },
-  { key: 'SATELLITE', label: '위성 (Esri)', group: 'world', source: esriImagery },
-  { key: 'SATELLITE_LABELS', label: '위성 + 라벨', group: 'world', source: esriImagery, labels: cartoLabels },
+  { key: 'SATELLITE', label: t('위성 (Esri)'), group: 'world', source: esriImagery },
+  { key: 'SATELLITE_LABELS', label: t('위성 + 라벨'), group: 'world', source: esriImagery, labels: cartoLabels },
   {
-    key: 'ESRI_DARK', label: '어두운 지도 (Esri)', group: 'world',
+    key: 'ESRI_DARK', label: t('어두운 지도 (Esri)'), group: 'world',
     source: () => new XYZ({
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       maxZoom: 16,
@@ -112,7 +113,7 @@ const WORLD_BASEMAPS = [
     })
   },
   {
-    key: 'NONE', label: '없음', group: 'hidden',
+    key: 'NONE', label: t('없음'), group: 'hidden',
     source: () => new XYZ({ url: '', crossOrigin: TILE_CROSS_ORIGIN })
   }
 ];

@@ -16,6 +16,7 @@ import GeoJSON from 'ol/format/GeoJSON';
 import { getArea } from 'ol/sphere';
 import { layerManager } from '../core/LayerManager.js';
 import { dedupeSeeds, computeBBox, resolveFieldName } from './voronoiHelpers.js';
+import { t } from '../i18n/index.js';
 
 const AREA_FIELD = 'area_km2';
 const DEFAULT_COLOR = '#3388ff';
@@ -60,7 +61,7 @@ class VoronoiTool {
   createVoronoi(layerId, options = {}) {
     const layerInfo = layerManager.getLayer(layerId);
     if (!layerInfo) {
-      throw new Error('레이어를 찾을 수 없습니다.');
+      throw new Error(t('레이어를 찾을 수 없습니다.'));
     }
 
     // 1~2. 시드 추출 + 중복 제거
@@ -70,7 +71,7 @@ class VoronoiTool {
     // 3. 최소 개수
     if (seeds.length < 2) {
       throw new Error(
-        `보로노이를 만들려면 서로 다른 위치의 점이 2개 이상 필요합니다 (현재 ${seeds.length}개).`
+        t('보로노이를 만들려면 서로 다른 위치의 점이 2개 이상 필요합니다 (현재 {n}개).', { n: seeds.length })
       );
     }
 
@@ -99,7 +100,7 @@ class VoronoiTool {
 
     if (cells.length === 0) {
       throw new Error(
-        '경계 레이어와 겹치는 셀이 없습니다. 포인트와 경계가 같은 지역인지 확인해 주세요.'
+        t('경계 레이어와 겹치는 셀이 없습니다. 포인트와 경계가 같은 지역인지 확인해 주세요.')
       );
     }
 
@@ -107,7 +108,7 @@ class VoronoiTool {
     const { features: olFeatures, slivers } = this.toOLFeaturesWithArea(cells);
 
     if (olFeatures.length === 0) {
-      throw new Error('남은 셀이 없습니다. 포인트가 서로 너무 가깝거나 경계와 거의 겹치지 않습니다.');
+      throw new Error(t('남은 셀이 없습니다. 포인트가 서로 너무 가깝거나 경계와 거의 겹치지 않습니다.'));
     }
 
     // 8. 레이어 생성
@@ -188,7 +189,7 @@ class VoronoiTool {
   buildBoundary(boundaryLayerId) {
     const layerInfo = layerManager.getLayer(boundaryLayerId);
     if (!layerInfo) {
-      throw new Error('경계 레이어를 찾을 수 없습니다.');
+      throw new Error(t('경계 레이어를 찾을 수 없습니다.'));
     }
 
     // 옵션 없이 write → 3857 원좌표 유지
@@ -198,7 +199,7 @@ class VoronoiTool {
         (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon'));
 
     if (geoFeatures.length === 0) {
-      throw new Error('경계 레이어에 폴리곤 피처가 없습니다.');
+      throw new Error(t('경계 레이어에 폴리곤 피처가 없습니다.'));
     }
     if (geoFeatures.length === 1) {
       return geoFeatures[0];
@@ -206,13 +207,12 @@ class VoronoiTool {
 
     try {
       const merged = turf.union(turf.featureCollection(geoFeatures));
-      if (!merged) throw new Error('union 결과가 비어 있습니다.');
+      if (!merged) throw new Error(t('union 결과가 비어 있습니다.'));
       return merged;
     } catch (error) {
       console.warn('경계 union 실패:', error);
       throw new Error(
-        '경계 레이어의 도형을 합치는 데 실패했습니다. ' +
-        '다른 경계 레이어를 쓰거나 사각형 모드로 시도해 주세요.'
+        t('경계 레이어의 도형을 합치는 데 실패했습니다. 다른 경계 레이어를 쓰거나 사각형 모드로 시도해 주세요.')
       );
     }
   }
@@ -268,7 +268,7 @@ class VoronoiTool {
       // filter(Boolean)은 sparse가 새어 나올 경우를 막는 방어용이다.
       return turf.voronoi(points, { bbox }).features.filter(Boolean);
     } catch (error) {
-      throw new Error('보로노이 생성에 실패했습니다: ' + error.message);
+      throw new Error(t('보로노이 생성에 실패했습니다: {msg}', { msg: error.message }));
     }
   }
 

@@ -9,6 +9,7 @@ import {
 } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
 import { runForEachLayer, reportBatch } from '../../utils/layerBatch.js';
+import { t } from '../../i18n/index.js';
 
 class HeatmapPanel {
   constructor() {
@@ -34,7 +35,7 @@ class HeatmapPanel {
     const gradients = heatmapTool.getGradients();
 
     if (pointLayers.length === 0) {
-      showAlert('히트맵을 생성하려면 포인트 레이어가 필요합니다.');
+      showAlert(t('히트맵을 생성하려면 포인트 레이어가 필요합니다.'));
       return;
     }
 
@@ -65,54 +66,54 @@ class HeatmapPanel {
 
     return '<div class="modal-content heatmap-content">' +
       '<div class="modal-header">' +
-        '<h3>히트맵 생성</h3>' +
+        '<h3>' + t('히트맵 생성') + '</h3>' +
         '<button class="modal-close" id="heatmap-close">&times;</button>' +
       '</div>' +
       '<div class="modal-body">' +
         '<div class="form-group">' +
-          '<label for="heatmap-layer">포인트 레이어</label>' +
+          '<label for="heatmap-layer">' + t('포인트 레이어') + '</label>' +
           '<select id="heatmap-layer">' + layerOptions + '</select>' +
         '</div>' +
         '<div class="form-group">' +
-          '<label for="heatmap-radius">반경: <span id="radius-value">10</span>px</label>' +
+          '<label for="heatmap-radius">' + t('반경:') + ' <span id="radius-value">10</span>px</label>' +
           '<input type="range" id="heatmap-radius" min="1" max="50" value="10">' +
         '</div>' +
         '<div class="form-group">' +
-          '<label for="heatmap-blur">흐림: <span id="blur-value">15</span>px</label>' +
+          '<label for="heatmap-blur">' + t('흐림:') + ' <span id="blur-value">15</span>px</label>' +
           '<input type="range" id="heatmap-blur" min="1" max="50" value="15">' +
         '</div>' +
         '<div class="form-group">' +
-          '<label for="heatmap-gradient">색상 그라디언트</label>' +
+          '<label for="heatmap-gradient">' + t('색상 그라디언트') + '</label>' +
           '<select id="heatmap-gradient">' + gradientOptions + '</select>' +
           '<div class="gradient-preview-container">' +
             '<div class="gradient-preview" id="gradient-preview"></div>' +
             '<div class="gradient-preview-labels">' +
-              '<span>낮음</span>' +
-              '<span>높음</span>' +
+              '<span>' + t('낮음') + '</span>' +
+              '<span>' + t('높음') + '</span>' +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div class="form-group">' +
           '<label class="checkbox-label">' +
             '<input type="checkbox" id="heatmap-reverse">' +
-            '<span>색상 반전</span>' +
+            '<span>' + t('색상 반전') + '</span>' +
           '</label>' +
         '</div>' +
         '<div class="form-group">' +
-          '<label for="heatmap-weight">가중치 필드 (선택)</label>' +
+          '<label for="heatmap-weight">' + t('가중치 필드 (선택)') + '</label>' +
           '<select id="heatmap-weight">' +
-            '<option value="">없음</option>' +
+            '<option value="">' + t('없음') + '</option>' +
           '</select>' +
         '</div>' +
         '<div class="form-group">' +
           '<label>' +
-            '<input type="checkbox" id="heatmap-hide-source"> 원본 레이어 숨기기' +
+            '<input type="checkbox" id="heatmap-hide-source"> ' + t('원본 레이어 숨기기') +
           '</label>' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
-        '<button class="btn btn-secondary" id="heatmap-cancel">취소</button>' +
-        '<button class="btn btn-primary" id="heatmap-apply">히트맵 생성</button>' +
+        '<button class="btn btn-secondary" id="heatmap-cancel">' + t('취소') + '</button>' +
+        '<button class="btn btn-primary" id="heatmap-apply">' + t('히트맵 생성') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -173,7 +174,7 @@ class HeatmapPanel {
       fields = heatmapTool.getNumericFields(this.selectedLayerId);
     }
 
-    let options = '<option value="">없음</option>';
+    let options = '<option value="">' + t('없음') + '</option>';
     fields.forEach(field => {
       options += '<option value="' + field + '">' + field + '</option>';
     });
@@ -207,7 +208,7 @@ class HeatmapPanel {
   createHeatmap() {
     const layerId = document.getElementById('heatmap-layer').value;
     if (!layerId) {
-      showAlert('먼저 포인트 레이어를 선택해주세요.');
+      showAlert(t('먼저 포인트 레이어를 선택해주세요.'));
       return;
     }
 
@@ -235,17 +236,17 @@ class HeatmapPanel {
 
     const applyBtn = document.getElementById('heatmap-apply');
     applyBtn.disabled = true;
-    applyBtn.textContent = '생성 중...';
+    applyBtn.textContent = t('생성 중...');
 
     try {
       heatmapTool.createHeatmap(layerId, options);
 
-      showAlert('히트맵이 생성되었습니다.');
+      showAlert(t('히트맵이 생성되었습니다.'));
       this.close();
     } catch (error) {
-      showAlert('히트맵 생성 실패: ' + error.message);
+      showAlert(t('히트맵 생성 실패: {msg}', { msg: error.message }));
       applyBtn.disabled = false;
-      applyBtn.textContent = '히트맵 생성';
+      applyBtn.textContent = t('히트맵 생성');
     }
   }
 
@@ -256,7 +257,7 @@ class HeatmapPanel {
     const result = await runForEachLayer(ids,
       id => heatmapTool.createHeatmap(id, { ...options }),
       { getName: id => (layerManager.getLayer(id) || {}).name });
-    await reportBatch(result, '히트맵 만들기');
+    await reportBatch(result, t('히트맵 만들기'));
   }
 
   /**

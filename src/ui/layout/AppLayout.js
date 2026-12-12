@@ -2,9 +2,9 @@
  * AppLayout - 전체 앱 레이아웃 구조 생성
  */
 
-import { createLangSlider } from './langSlider.js';
-import { LANGUAGES } from '../../i18n/languages.js';
-import { getLang, setLang } from '../../i18n/index.js';
+import { createLangList } from './langMenu.js';
+import { LANGUAGES, FAMILIES } from '../../i18n/languages.js';
+import { getLang, setLang, t as tr } from '../../i18n/index.js';
 
 // SVG를 Base64 데이터 URI로 인코딩하여 파일 서빙 문제 해결
 const faviconSvg = `data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iX+ugiOydtOyWtF8yIiBkYXRhLW5hbWU9IuugiOydtOyWtCAyIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1OTIgNTkyIj4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xLCAuY2xzLTIgewogICAgICAgIGZpbGw6ICNlNjAwMTI7CiAgICAgIH0KCiAgICAgIC5jbHMtMywgLmNscy00IHsKICAgICAgICBmaWxsOiAjZmZmOwogICAgICB9CgogICAgICAuY2xzLTUgewogICAgICAgIGZpbGw6ICM0Y2FmNTA7CiAgICAgIH0KCiAgICAgIC5jbHMtNSwgLmNscy02LCAuY2xzLTIsIC5jbHMtNCwgLmNscy03IHsKICAgICAgICBzdHJva2UtbWl0ZXJsaW1pdDogMTA7CiAgICAgIH0KCiAgICAgIC5jbHMtNSwgLmNscy0yLCAuY2xzLTQsIC5jbHMtNyB7CiAgICAgICAgc3Ryb2tlOiAjZmZmOwogICAgICAgIHN0cm9rZS13aWR0aDogODBweDsKICAgICAgfQoKICAgICAgLmNscy02IHsKICAgICAgICBzdHJva2U6ICM4NDg3ODQ7CiAgICAgICAgc3Ryb2tlLXdpZHRoOiA1cHg7CiAgICAgIH0KCiAgICAgIC5jbHMtNiwgLmNscy03IHsKICAgICAgICBmaWxsOiBub25lOwogICAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgfQoKICAgICAgLmNscy04IHsKICAgICAgICBmaWxsOiAjMDZjOwogICAgICB9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8ZyBpZD0iX+ugiOydtOyWtF8xLTIiIGRhdGEtbmFtZT0i66CI7J207Ja0IDEiPgogICAgPGc+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNSIgZD0iTTU1MiwyOTZjMCwxNDEuMzgtMTE0LjYyLDI1Ni0yNTYsMjU2UzQwLDQzNy4zOSw0MCwyOTYsMTU0LjYyLDQwLDI5Niw0MGM0LjM1LDAsMTAuMTYtLjAzLDE3LjM5LjU4LDk5LjU2LDguNDEsMjM4LjYxLDEwMy4wMSwyMzguNjEsMjU1LjQyWiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTciIGQ9Ik03OS40MSwxNjQuODZjMTMuNzIsMzAuNjMsNTEuOTgsMTAzLjUsMTMzLjIsMTUxLjksMTQ3LjMzLDg3LjgsMzExLjYxLDMxLjMyLDMyOS44NSwyNC43MyIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTciIGQ9Ik0xODUuMDYsNjYuNjNjMTEuMywyOS45NCw0Mi43NywxMDEuNTcsMTA0Ljk0LDE0Ni4wMywxMTIuNzgsODAuNjUsMjMzLjAzLDE2LjM5LDI0Ni4zNyw4LjkzIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNyIgZD0iTTQyLjM0LDMwMy4yNmMxNC4wOCwzMi4yOCw1NC41NiwxMDcuNDUsMTMyLDE1NS4zOSwxNDAuNDgsODYuOTcsMjkwLjI2LDE3LjY3LDMwNi44OCw5LjYzIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNyIgZD0iTTMxNS43OCw0Ni4xOGMtMjUuODQsNy41My0xMjQuMzIsMzkuNC0xODguMDksMTM3LjMzLTc0LjQyLDExNC4yOC00Mi42OCwyNDAuMjctMzcuMTYsMjYwLjYyIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNyIgZD0iTTMyNi41MSw0Ni4xOGMxOS43NCwzMC45NCw4My40MSwxMzkuMDEsNjguOTMsMjg2LjAxLTEwLjU5LDEwNy41Mi01OS42NCwxODMuNzctODMuMTEsMjE2LjM1Ii8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNyIgZD0iTTMyNi41MSw0Ni4xOGM4LjA4LDMuNjgsMTcxLjY4LDgxLjQyLDE4Mi4yLDI0My42NSw5LjIxLDE0MS45NC0xMDYuNDIsMjMwLjYzLTExOS42MywyNDAuNDIiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy03IiBkPSJNMzIwLjM3LDQ0LjM5Yy0yOS4yMSwyMy41NS04Mi4zNyw3OC45Ny0xMTcuOTQsMTQ1Ljc5LTQ2LjM2LDg3LjA4LTUwLjI3LDE2Ni42Ny01MC41NSwxOTYuMDgtLjQ3LDQ5LjAzLDEzLjkyLDEwNC4yMywyMS40NSwxMzEuMzkiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy03IiBkPSJNMzIxLjkxLDQ0LjY0Yy02LjAyLDgxLjE5LTE4LjA2LDE5My4wMy0zNS4yMywyODcuOTktMTMuMzEsNzMuNTYtMzAuNTgsMTQ4LjIzLTQ3LjQ5LDIxMS40Ii8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNCIgZD0iTTMwOC41MywzMjMuNDhjLTIzLjE0LDAtNDMuNzEtMS4xMS02MS43LTMuMzctMTgtMi4yNC0zMy4xMS01LjYyLTQ1LjMxLTEwLjEyLDAsMTUuNDIsMi4yNCwyOS40LDYuNzUsNDEuOTQsNC40OSwxMi41MywxMS41NywyMi45OSwyMS4yMSwzMS4zMyw5LjY0LDkuNjQsMjAuNTYsMTYuMzksMzIuNzgsMjAuMjQsMTIuMiwzLjg2LDI2LjAzLDUuNzgsNDEuNDUsNS43OCwxMC45MiwwLDIzLjI5LS44LDM3LjEyLTIuNDEsMTMuODEtMS42LDI4Ljc2LTQuOTcsNDQuODMtMTAuMTIsOC45OS0yLjU2LDE2LjIyLTIuNTYsMjEuNjksMCw1LjQ1LDIuNTgsOS40Nyw3LjQsMTIuMDUsMTQuNDYsMS45Myw5LjAxLjYzLDE2LjM5LTMuODYsMjIuMTctNC41LDUuNzgtMTEuNTcsMTAuMjktMjEuMjEsMTMuNS0xMy41LDUuMTUtMjcuODEsOC42OC00Mi45LDEwLjYtMTUuMTEsMS45My0zMS4wMSwyLjg5LTQ3LjcyLDIuODktMjUuMDYsMC00Ny4yNC0zLjM3LTY2LjUyLTEwLjEycy0zNS4zNS0xNy41LTQ4LjItMzIuMjljLTE0LjE0LTEzLjUtMjQuNTgtMjkuNzItMzEuMzMtNDguNjgtNi43NS0xOC45NS0xMC4xMi00MC4wMS0xMC4xMi02My4xNCwwLTI1LjA2LDMuNjktNDguMDQsMTEuMDktNjguOTMsNy4zOC0yMC44OCwxOC44LTM5LjY4LDM0LjIyLTU2LjQsMTQuMTMtMTUuNDIsMzIuMjktMjcuNDgsNTQuNDctMzYuMTUsMjIuMTctOC42OCw0OC4wNC0xMy4wMSw3Ny42LTEzLjAxLDE3LjM1LDAsMzMuMDksMi43NCw0Ny4yNCw4LjE5LDE0LjEzLDUuNDcsMjYuOTksMTIuMzgsMzguNTYsMjAuNzMsMTAuMjcsOS42NCwxOC40NywyMC4wOSwyNC41OCwzMS4zMyw2LjEsMTEuMjUsOS4xNiwyMi45OSw5LjE2LDM1LjE5LDAsMTYuMDctMy4wNiwzMC4wNS05LjE2LDQxLjk0LTYuMTIsMTEuOS0xNC45NCwyMS42OS0yNi41MSwyOS40LTExLjU3LDguMzYtMjUuNzEsMTQuNjMtNDIuNDIsMTguOC0xNi43Miw0LjE5LTM2LDYuMjctNTcuODQsNi4yN1pNMjA4LjI3LDI1OC44OWMxMi44NSw1LjE1LDI4LjQ0LDguODQsNDYuNzYsMTEuMDksMTguMzIsMi4yNiwzOC43MSwzLjM3LDYxLjIyLDMuMzcsMTEuNTcsMCwyMS44NC0uNjMsMzAuODUtMS45Myw4Ljk5LTEuMjgsMTcuMDItMy44NiwyNC4xLTcuNzEsNi40Mi0yLjU2LDExLjI0LTYuOSwxNC40Ni0xMy4wMSwzLjIxLTYuMSw0LjgyLTEzLjk4LDQuODItMjMuNjIsMC00LjQ5LTEuMy05LjMxLTMuODYtMTQuNDYtMi41OC01LjE0LTYuMTItMTAuMjctMTAuNi0xNS40Mi01Ljc4LTQuNDktMTIuODYtOC4wMy0yMS4yMS0xMC42LTguMzYtMi41Ni0xOC4zMi0zLjg2LTI5Ljg5LTMuODYtMjAuNTgsMC0zOC40MSwyLjg5LTUzLjUsOC42OC0xNS4xMSw1Ljc4LTI3LjgxLDE0LjE0LTM4LjA4LDI1LjA2LTUuNzgsNi40My0xMC45NCwxMy4xOC0xNS40MiwyMC4yNC00LjUsNy4wOC03LjcxLDE0LjQ2LTkuNjQsMjIuMTdaIi8+CiAgICAgIDxnPgogICAgICAgIDxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTU1MiwxMTVjMC00MS40Mi0zMy41OC03NS03NS03NS0uMDMsMC0uMDUsMC0uMDgsMC0uMDMsMC0uMDUsMC0uMDgsMC00MS40MiwwLTc1LDMzLjU4LTc1LDc1czYwLjI5LDE3MS40Niw3NSwyMDEuMDhjLjAyLjA0LjA0LjA4LjA2LjEydi4wNnMuMDEtLjAyLjAyLS4wM2MwLC4wMS4wMS4wMi4wMi4wM3YtLjA2cy4wNC0uMDguMDYtLjEyYzE0LjcxLTI5LjYyLDc1LTE1OS42NSw3NS0yMDEuMDhaIi8+CiAgICAgICAgPGNpcmNsZSBjbGFzcz0iY2xzLTQiIGN4PSI0NzYuOTIiIGN5PSIxMTQuNDIiIHI9IjQ0LjUiLz4KICAgICAgPC9nPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTgiIGQ9Ik01NTIsMjk2YzAsMTQxLjM4LTExNC42MiwyNTYtMjU2LDI1NlM0MCw0MzcuMzksNDAsMjk2LDE1NC42Miw0MCwyOTYsNDBjNC4zNSwwLDEwLjE2LS4wMywxNy4zOS41OCw5OS41Niw4LjQxLDIzOC42MSwxMDMuMDEsMjM4LjYxLDI1NS40MloiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy02IiBkPSJNNzkuNDEsMTY0Ljg2YzEzLjcyLDMwLjYzLDUxLjk4LDEwMy41LDEzMy4yLDE1MS45LDE0Ny4zMyw4Ny44LDMxMS42MSwzMS4zMiwzMjkuODUsMjQuNzMiLz4KICAgICAgPHBhdGggY2xhc3M9ImNscy02IiBkPSJNMTg1LjA2LDY2LjYzYzExLjMsMjkuOTQsNDIuNzcsMTAxLjU3LDEwNC45NCwxNDYuMDMsMTEyLjc4LDgwLjY1LDIzMy4wMywxNi4zOSwyNDYuMzcsOC45MyIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTYiIGQ9Ik00Mi4zNCwzMDMuMjZjMTQuMDgsMzIuMjgsNTQuNTYsMTA3LjQ1LDEzMiwxNTUuMzksMTQwLjQ4LDg2Ljk3LDI5MC4yNiwxNy42NywzMDYuODgsOS42MyIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTYiIGQ9Ik0zMTUuNzgsNDYuMThjLTI1Ljg0LDcuNTMtMTI0LjMyLDM5LjQtMTg4LjA5LDEzNy4zMy03NC40MiwxMTQuMjgtNDIuNjgsMjQwLjI3LTM3LjE2LDI2MC42MiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTYiIGQ9Ik0zMjYuNTEsNDYuMThjMTkuNzQsMzAuOTQsODMuNDEsMTM5LjAxLDY4LjkzLDI4Ni4wMS0xMC41OSwxMDcuNTItNTkuNjQsMTgzLjc3LTgzLjExLDIxNi4zNSIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTYiIGQ9Ik0zMjYuNTEsNDYuMThjOC4wOCwzLjY4LDE3MS42OCw4MS40MiwxODIuMiwyNDMuNjUsOS4yMSwxNDEuOTQtMTA2LjQyLDIzMC42My0xMTkuNjMsMjQwLjQyIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNiIgZD0iTTMyMC4zNyw0NC4zOWMtMjkuMjEsMjMuNTUtODIuMzcsNzguOTctMTE3Ljk0LDE0NS43OS00Ni4zNiw4Ny4wOC01MC4yNywxNjYuNjctNTAuNTUsMTk2LjA4LS40Nyw0OS4wMywxMy45MiwxMDQuMjMsMjEuNDUsMTMxLjM5Ii8+CiAgICAgIDxwYXRoIGNsYXNzPSJjbHMtNiIgZD0iTTMyMS45MSw0NC42NGMtNi4wMiw4MS4xOS0xOC4wNiwxOTMuMDMtMzUuMjMsMjg3Ljk5LTEzLjMxLDczLjU2LTMwLjU4LDE0OC4yMy00Ny40OSwyMTEuNCIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTMiIGQ9Ik0zMDguNTMsMzIzLjQ4Yy0yMy4xNCwwLTQzLjcxLTEuMTEtNjEuNy0zLjM3LTE4LTIuMjQtMzMuMTEtNS42Mi00NS4zMS0xMC4xMiwwLDE1LjQyLDIuMjQsMjkuNCw2Ljc1LDQxLjk0LDQuNDksMTIuNTMsMTEuNTcsMjIuOTksMjEuMjEsMzEuMzMsOS42NCw5LjY0LDIwLjU2LDE2LjM5LDMyLjc4LDIwLjI0LDEyLjIsMy44NiwyNi4wMyw1Ljc4LDQxLjQ1LDUuNzgsMTAuOTIsMCwyMy4yOS0uOCwzNy4xMi0yLjQxLDEzLjgxLTEuNiwyOC43Ni00Ljk3LDQ0LjgzLTEwLjEyLDguOTktMi41NiwxNi4yMi0yLjU2LDIxLjY5LDAsNS40NSwyLjU4LDkuNDcsNy40LDEyLjA1LDE0LjQ2LDEuOTMsOS4wMS42MywxNi4zOS0zLjg2LDIyLjE3LTQuNSw1Ljc4LTExLjU3LDEwLjI5LTIxLjIxLDEzLjUtMTMuNSw1LjE1LTI3LjgxLDguNjgtNDIuOSwxMC42LTE1LjExLDEuOTMtMzEuMDEsMi44OS00Ny43MiwyLjg5LTI1LjA2LDAtNDcuMjQtMy4zNy02Ni41Mi0xMC4xMnMtMzUuMzUtMTcuNS00OC4yLTMyLjI5Yy0xNC4xNC0xMy41LTI0LjU4LTI5LjcyLTMxLjMzLTQ4LjY4LTYuNzUtMTguOTUtMTAuMTItNDAuMDEtMTAuMTItNjMuMTQsMC0yNS4wNiwzLjY5LTQ4LjA0LDExLjA5LTY4LjkzLDcuMzgtMjAuODgsMTguOC0zOS42OCwzNC4yMi01Ni40LDE0LjEzLTE1LjQyLDMyLjI5LTI3LjQ4LDU0LjQ3LTM2LjE1LDIyLjE3LTguNjgsNDguMDQtMTMuMDEsNzcuNi0xMy4wMSwxNy4zNSwwLDMzLjA5LDIuNzQsNDcuMjQsOC4xOSwxNC4xMyw1LjQ3LDI2Ljk5LDEyLjM4LDM4LjU2LDIwLjczLDEwLjI3LDkuNjQsMTguNDcsMjAuMDksMjQuNTgsMzEuMzMsNi4xLDExLjI1LDkuMTYsMjIuOTksOS4xNiwzNS4xOSwwLDE2LjA3LTMuMDYsMzAuMDUtOS4xNiw0MS45NC02LjEyLDExLjktMTQuOTQsMjEuNjktMjYuNTEsMjkuNC0xMS41Nyw4LjM2LTI1LjcxLDE0LjYzLTQyLjQyLDE4LjgtMTYuNzIsNC4xOS0zNiw2LjI3LTU3Ljg0LDYuMjdaTTIwOC4yNywyNTguODljMTIuODUsNS4xNSwyOC40NCw4Ljg0LDQ2Ljc2LDExLjA5LDE4LjMyLDIuMjYsMzguNzEsMy4zNyw2MS4yMiwzLjM3LDExLjU3LDAsMjEuODQtLjYzLDMwLjg1LTEuOTMsOC45OS0xLjI4LDE3LjAyLTMuODYsMjQuMS03LjcxLDYuNDItMi41NiwxMS4yNC02LjksMTQuNDYtMTMuMDEsMy4yMS02LjEsNC44Mi0xMy45OCw0LjgyLTIzLjYyLDAtNC40OS0xLjMtOS4zMS0zLjg2LTE0LjQ2LTIuNTgtNS4xNC02LjEyLTEwLjI3LTEwLjYtMTUuNDItNS43OC00LjQ5LTEyLjg2LTguMDMtMjEuMjEtMTAuNi04LjM2LTIuNTYtMTguMzItMy44Ni0yOS44OS0zLjg2LTIwLjU4LDAtMzguNDEsMi44OS01My41LDguNjgtMTUuMTEsNS43OC0yNy44MSwxNC4xNC0zOC4wOCwyNS4wNi01Ljc4LDYuNDMtMTAuOTQsMTMuMTgtMTUuNDIsMjAuMjQtNC41LDcuMDgtNy43MSwxNC40Ni05LjY0LDIyLjE3WiIvPgogICAgICA8cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01NTIsMTE1YzAtNDEuNDItMzMuNTgtNzUtNzUtNzUtLjAzLDAtLjA1LDAtLjA4LDAtLjAzLDAtLjA1LDAtLjA4LDAtNDEuNDIsMC03NSwzMy41OC03NSw3NXM2MC4yOSwxNzEuNDYsNzUsMjAxLjA4Yy4wMi4wNC4wNC4wOC4wNi4xMnYuMDZzLjAxLS4wMi4wMi0uMDNjMCwuMDEuMDEuMDIuMDIuMDN2LS4wNnMuMDQtLjA4LjA2LS4xMmMxNC43MS0yOS42Miw3NS0xNTkuNjUsNzUtMjAxLjA4WiIvPgogICAgICA8Y2lyY2xlIGNsYXNzPSJjbHMtMyIgY3g9IjQ3Ni45MiIgY3k9IjExNC40MiIgcj0iNDQuNSIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+`;
@@ -21,7 +21,7 @@ export class AppLayout {
     this.container.innerHTML = `
       <!-- 메뉴바 -->
       <header id="menubar">
-        <button class="mobile-only mobile-menu-btn" id="mobile-menu-btn" title="메뉴" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-drawer">
+        <button class="mobile-only mobile-menu-btn" id="mobile-menu-btn" title="${tr('메뉴')}" aria-label="${tr('메뉴 열기')}" aria-expanded="false" aria-controls="mobile-drawer">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
         </button>
         <div class="menu-left">
@@ -37,117 +37,117 @@ export class AppLayout {
         <div class="menu-center">
           <div class="menu-items">
             <div class="menu-item dropdown" data-menu="project">
-              <button class="menu-button" title="프로젝트"><span class="menu-btn-icon">📁</span><span class="menu-btn-label">프로젝트</span></button>
+              <button class="menu-button" title="${tr('프로젝트')}"><span class="menu-btn-icon">📁</span><span class="menu-btn-label">${tr('프로젝트')}</span></button>
               <div class="dropdown-menu" id="menu-project">
-                <div class="dropdown-item" data-action="project-new">새 프로젝트</div>
+                <div class="dropdown-item" data-action="project-new">${tr('새 프로젝트')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="project-open">열기...</div>
-                <div class="dropdown-item" data-action="project-save">저장</div>
+                <div class="dropdown-item" data-action="project-open">${tr('열기...')}</div>
+                <div class="dropdown-item" data-action="project-save">${tr('저장')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item submenu-label">최근 파일</div>
+                <div class="dropdown-item submenu-label">${tr('최근 파일')}</div>
                 <div class="recent-files-list" id="recent-files-list">
-                  <div class="dropdown-item disabled">최근 파일 없음</div>
+                  <div class="dropdown-item disabled">${tr('최근 파일 없음')}</div>
                 </div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="project-export">지도 내보내기</div>
+                <div class="dropdown-item" data-action="project-export">${tr('지도 내보내기')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="edit">
-              <button class="menu-button" title="편집"><span class="menu-btn-icon">✏️</span><span class="menu-btn-label">편집</span></button>
+              <button class="menu-button" title="${tr('편집')}"><span class="menu-btn-icon">✏️</span><span class="menu-btn-label">${tr('편집')}</span></button>
               <div class="dropdown-menu" id="menu-edit">
-                <div class="dropdown-item" data-action="edit-merge">피처 합치기</div>
-                <div class="dropdown-item" data-action="edit-split">피처 자르기</div>
+                <div class="dropdown-item" data-action="edit-merge">${tr('피처 합치기')}</div>
+                <div class="dropdown-item" data-action="edit-split">${tr('피처 자르기')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="edit-delete">선택 피처 삭제</div>
-                <div class="dropdown-item" data-action="edit-select-all">모두 선택</div>
-                <div class="dropdown-item" data-action="edit-deselect">선택 해제</div>
+                <div class="dropdown-item" data-action="edit-delete">${tr('선택 피처 삭제')}</div>
+                <div class="dropdown-item" data-action="edit-select-all">${tr('모두 선택')}</div>
+                <div class="dropdown-item" data-action="edit-deselect">${tr('선택 해제')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="view">
-              <button class="menu-button" title="보기"><span class="menu-btn-icon">🔍</span><span class="menu-btn-label">보기</span></button>
+              <button class="menu-button" title="${tr('보기')}"><span class="menu-btn-icon">🔍</span><span class="menu-btn-label">${tr('보기')}</span></button>
               <div class="dropdown-menu" id="menu-view">
-                <div class="dropdown-item" data-action="view-zoom-in">확대</div>
-                <div class="dropdown-item" data-action="view-zoom-out">축소</div>
-                <div class="dropdown-item" data-action="view-full-extent">전체 범위</div>
+                <div class="dropdown-item" data-action="view-zoom-in">${tr('확대')}</div>
+                <div class="dropdown-item" data-action="view-zoom-out">${tr('축소')}</div>
+                <div class="dropdown-item" data-action="view-full-extent">${tr('전체 범위')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="view-zoom-layer">선택 레이어로 이동</div>
+                <div class="dropdown-item" data-action="view-zoom-layer">${tr('선택 레이어로 이동')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="view-toggle-panel">패널 표시/숨기기</div>
+                <div class="dropdown-item" data-action="view-toggle-panel">${tr('패널 표시/숨기기')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="view-bookmarks">북마크 관리</div>
+                <div class="dropdown-item" data-action="view-bookmarks">${tr('북마크 관리')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="layer">
-              <button class="menu-button" title="레이어"><span class="menu-btn-icon">📑</span><span class="menu-btn-label">레이어</span></button>
+              <button class="menu-button" title="${tr('레이어')}"><span class="menu-btn-icon">📑</span><span class="menu-btn-label">${tr('레이어')}</span></button>
               <div class="dropdown-menu" id="menu-layer">
-                <div class="dropdown-item" data-action="layer-from-coords">좌표 데이터 가져오기</div>
-                <div class="dropdown-item" data-action="layer-remove">레이어 삭제</div>
-                <div class="dropdown-item" data-action="layer-rename">이름 변경</div>
+                <div class="dropdown-item" data-action="layer-from-coords">${tr('좌표 데이터 가져오기')}</div>
+                <div class="dropdown-item" data-action="layer-remove">${tr('레이어 삭제')}</div>
+                <div class="dropdown-item" data-action="layer-rename">${tr('이름 변경')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="layer-attribute-table">속성 테이블</div>
-                <div class="dropdown-item" data-action="layer-table-join">테이블 결합</div>
-                <div class="dropdown-item" data-action="layer-label">라벨 설정</div>
-                <div class="dropdown-item" data-action="layer-field-calculator">필드 계산기</div>
+                <div class="dropdown-item" data-action="layer-attribute-table">${tr('속성 테이블')}</div>
+                <div class="dropdown-item" data-action="layer-table-join">${tr('테이블 결합')}</div>
+                <div class="dropdown-item" data-action="layer-label">${tr('라벨 설정')}</div>
+                <div class="dropdown-item" data-action="layer-field-calculator">${tr('필드 계산기')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="layer-merge">레이어 합치기</div>
-                <div class="dropdown-item" data-action="layer-split">레이어 나누기</div>
+                <div class="dropdown-item" data-action="layer-merge">${tr('레이어 합치기')}</div>
+                <div class="dropdown-item" data-action="layer-split">${tr('레이어 나누기')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="layer-export">레이어 내보내기</div>
+                <div class="dropdown-item" data-action="layer-export">${tr('레이어 내보내기')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="layer-clear-all">모든 레이어 삭제</div>
+                <div class="dropdown-item" data-action="layer-clear-all">${tr('모든 레이어 삭제')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="measure">
-              <button class="menu-button" title="측정"><span class="menu-btn-icon">📏</span><span class="menu-btn-label">측정</span></button>
+              <button class="menu-button" title="${tr('측정')}"><span class="menu-btn-icon">📏</span><span class="menu-btn-label">${tr('측정')}</span></button>
               <div class="dropdown-menu" id="menu-measure">
-                <div class="dropdown-item" data-action="analysis-measure-distance">거리 측정</div>
-                <div class="dropdown-item" data-action="analysis-measure-area">면적 측정</div>
+                <div class="dropdown-item" data-action="analysis-measure-distance">${tr('거리 측정')}</div>
+                <div class="dropdown-item" data-action="analysis-measure-area">${tr('면적 측정')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="analysis-clear-measures">측정 결과 지우기</div>
+                <div class="dropdown-item" data-action="analysis-clear-measures">${tr('측정 결과 지우기')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="vector-analysis">
-              <button class="menu-button" title="벡터 분석"><span class="menu-btn-icon">📊</span><span class="menu-btn-label">벡터 분석</span></button>
+              <button class="menu-button" title="${tr('벡터 분석')}"><span class="menu-btn-icon">📊</span><span class="menu-btn-label">${tr('벡터 분석')}</span></button>
               <div class="dropdown-menu" id="menu-vector-analysis">
-                <div class="dropdown-item" data-action="analysis-grid">격자 만들기</div>
-                <div class="dropdown-item" data-action="analysis-buffer">버퍼 분석</div>
-                <div class="dropdown-item" data-action="analysis-voronoi">보로노이 다이어그램 (티센&nbsp;폴리곤)</div>
-                <div class="dropdown-item" data-action="analysis-spatial-ops">공간 연산</div>
+                <div class="dropdown-item" data-action="analysis-grid">${tr('격자 만들기')}</div>
+                <div class="dropdown-item" data-action="analysis-buffer">${tr('버퍼 분석')}</div>
+                <div class="dropdown-item" data-action="analysis-voronoi">${tr('보로노이 다이어그램 (티센&nbsp;폴리곤)')}</div>
+                <div class="dropdown-item" data-action="analysis-spatial-ops">${tr('공간 연산')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="analysis-isochrone">등시선 분석</div>
-                <div class="dropdown-item" data-action="analysis-routing">최단경로 분석</div>
+                <div class="dropdown-item" data-action="analysis-isochrone">${tr('등시선 분석')}</div>
+                <div class="dropdown-item" data-action="analysis-routing">${tr('최단경로 분석')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="raster-analysis">
-              <button class="menu-button" title="래스터 분석"><span class="menu-btn-icon">🏔</span><span class="menu-btn-label">래스터 분석</span></button>
+              <button class="menu-button" title="${tr('래스터 분석')}"><span class="menu-btn-icon">🏔</span><span class="menu-btn-label">${tr('래스터 분석')}</span></button>
               <div class="dropdown-menu" id="menu-raster-analysis">
-                <div class="dropdown-item" data-action="analysis-terrain">해발고도 (지형음영)</div>
-                <div class="dropdown-item" data-action="analysis-slope">경사도 (Slope)</div>
-                <div class="dropdown-item" data-action="analysis-aspect">경사방향 (Aspect)</div>
+                <div class="dropdown-item" data-action="analysis-terrain">${tr('해발고도 (지형음영)')}</div>
+                <div class="dropdown-item" data-action="analysis-slope">${tr('경사도 (Slope)')}</div>
+                <div class="dropdown-item" data-action="analysis-aspect">${tr('경사방향 (Aspect)')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="analysis-raster-filter">래스터 계산기 (값 필터)</div>
-                <div class="dropdown-item" data-action="analysis-contour">등고선 생성</div>
+                <div class="dropdown-item" data-action="analysis-raster-filter">${tr('래스터 계산기 (값 필터)')}</div>
+                <div class="dropdown-item" data-action="analysis-contour">${tr('등고선 생성')}</div>
                 <div class="dropdown-divider"></div>
-                <div class="dropdown-item" data-action="georeference">지리참조 (Georeferencing)</div>
+                <div class="dropdown-item" data-action="georeference">${tr('지리참조 (Georeferencing)')}</div>
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="thematic-map">
-              <button class="menu-button" title="주제도"><span class="menu-btn-icon">🗺️</span><span class="menu-btn-label">주제도</span></button>
+              <button class="menu-button" title="${tr('주제도')}"><span class="menu-btn-icon">🗺️</span><span class="menu-btn-label">${tr('주제도')}</span></button>
               <div class="dropdown-menu" id="menu-thematic-map">
-                <div class="dropdown-item" data-action="analysis-choropleth">단계구분도</div>
-                <div class="dropdown-item" data-action="analysis-time-series" data-lab="time-series" hidden>시계열 단계구분도</div>
-                <div class="dropdown-item" data-action="analysis-chart-map">도형표현도</div>
-                <div class="dropdown-item" data-action="analysis-heatmap">히트맵</div>
-                <div class="dropdown-item" data-action="analysis-cartogram">카토그램</div>
-                <div class="dropdown-item" data-action="analysis-flow">흐름도</div>
+                <div class="dropdown-item" data-action="analysis-choropleth">${tr('단계구분도')}</div>
+                <div class="dropdown-item" data-action="analysis-time-series" data-lab="time-series" hidden>${tr('시계열 단계구분도')}</div>
+                <div class="dropdown-item" data-action="analysis-chart-map">${tr('도형표현도')}</div>
+                <div class="dropdown-item" data-action="analysis-heatmap">${tr('히트맵')}</div>
+                <div class="dropdown-item" data-action="analysis-cartogram">${tr('카토그램')}</div>
+                <div class="dropdown-item" data-action="analysis-flow">${tr('흐름도')}</div>
               </div>
             </div>
             <div class="menu-item" data-menu="builtin-data">
-              <button class="btn-community btn-community-primary" data-action="builtin-data" title="데이터 불러오기">
+              <button class="btn-community btn-community-primary" data-action="builtin-data" title="${tr('데이터 불러오기')}">
                 <svg class="icon-folder-open" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"></path>
                 </svg>
-                <span class="btn-community-label">데이터 불러오기</span>
+                <span class="btn-community-label">${tr('데이터 불러오기')}</span>
               </button>
             </div>
             <div class="menu-item dropdown" data-menu="about">
@@ -160,23 +160,23 @@ export class AppLayout {
                 About e-GIS
               </button>
               <div class="dropdown-menu" id="menu-about">
-                <a href="/guide" class="dropdown-item dropdown-link" id="btn-guide" target="_blank" rel="noopener" title="e-GIS 사용 설명서">
+                <a href="/guide" class="dropdown-item dropdown-link" id="btn-guide" target="_blank" rel="noopener" title="${tr('e-GIS 사용 설명서')}">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                   </svg>
                   GUIDE
                 </a>
-                <a href="https://cafe.naver.com/egiskr" class="dropdown-item dropdown-link" target="_blank" rel="noopener" title="e-GIS 커뮤니티">
+                <a href="https://cafe.naver.com/egiskr" class="dropdown-item dropdown-link" target="_blank" rel="noopener" title="${tr('e-GIS 커뮤니티')}">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                     <circle cx="9" cy="7" r="4"></circle>
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                     <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                   </svg>
-                  커뮤니티
+                  ${tr('커뮤니티')}
                 </a>
-                <a href="https://github.com/yhk1m/e-gis/releases/latest" class="dropdown-item dropdown-link" target="_blank" rel="noopener" title="e-GIStory(이지스토리) 데스크톱 앱 다운로드 — GitHub Releases">
+                <a href="https://github.com/yhk1m/e-gis/releases/latest" class="dropdown-item dropdown-link" target="_blank" rel="noopener" title="${tr('e-GIStory(이지스토리) 데스크톱 앱 다운로드 — GitHub Releases')}">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -184,7 +184,7 @@ export class AppLayout {
                   </svg>
                   e-GIStory
                 </a>
-                <a href="https://github.com/yhk1m/e-gis" class="dropdown-item dropdown-link" id="btn-github" target="_blank" rel="noopener" title="e-GIS 코드 저장소(GitHub)">
+                <a href="https://github.com/yhk1m/e-gis" class="dropdown-item dropdown-link" id="btn-github" target="_blank" rel="noopener" title="${tr('e-GIS 코드 저장소(GitHub)')}">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
                     <path d="M9 18c-4.51 2-5-2-7-2"></path>
@@ -192,28 +192,28 @@ export class AppLayout {
                   GitHub
                 </a>
                 <!-- 홈 화면에 추가 — 태블릿·휴대폰(터치)에서만 installPrompt.js 가 보인다 -->
-                <button type="button" class="dropdown-item dropdown-link install-btn" id="install-app" title="홈 화면에 추가 — 앱처럼 꽉 찬 화면으로 열기" hidden>
+                <button type="button" class="dropdown-item dropdown-link install-btn" id="install-app" title="${tr('홈 화면에 추가 — 앱처럼 꽉 찬 화면으로 열기')}" hidden>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
-                  <span class="install-label">홈 화면에 추가</span>
+                  <span class="install-label">${tr('홈 화면에 추가')}</span>
                 </button>
               </div>
             </div>
           </div>
         </div>
         <div class="menu-right">
-          <a href="/privacy" class="header-privacy-link" target="_blank" title="개인정보 처리방침">개인정보 처리방침</a>
-          <button class="mobile-only mobile-header-btn" id="mobile-search-btn" title="장소 검색" aria-label="장소 검색" aria-expanded="false" aria-controls="mobile-search-row">
+          <a href="/privacy" class="header-privacy-link" target="_blank" title="${tr('개인정보 처리방침')}">${tr('개인정보 처리방침')}</a>
+          <button class="mobile-only mobile-header-btn" id="mobile-search-btn" title="${tr('장소 검색')}" aria-label="${tr('장소 검색')}" aria-expanded="false" aria-controls="mobile-search-row">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </button>
-          <button class="mobile-only mobile-header-btn" id="mobile-layers-btn" title="레이어 목록" aria-label="레이어 목록" aria-pressed="false">
+          <button class="mobile-only mobile-header-btn" id="mobile-layers-btn" title="${tr('레이어 목록')}" aria-label="${tr('레이어 목록')}" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
             <span class="mobile-layers-count" id="mobile-layers-count" hidden>0</span>
           </button>
           <div class="header-auth" id="header-auth">
-            <button class="btn btn-sm btn-primary" id="header-login-btn"><span class="auth-label-ko">로그인</span><span class="auth-label-en">Login</span></button>
+            <button class="btn btn-sm btn-primary" id="header-login-btn"><span class="auth-label-ko">${tr('로그인')}</span><span class="auth-label-en">Login</span></button>
           </div>
           <!-- 전체화면 — 지원하는 기기(iPad·Android·데스크톱)에서만 fullscreenToggle.js 가 보인다 -->
-          <button id="fullscreen-toggle" class="theme-toggle fullscreen-toggle" title="전체화면" aria-label="전체화면" aria-pressed="false" hidden>
+          <button id="fullscreen-toggle" class="theme-toggle fullscreen-toggle" title="${tr('전체화면')}" aria-label="${tr('전체화면')}" aria-pressed="false" hidden>
             <svg class="icon-fs-enter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
             </svg>
@@ -221,7 +221,7 @@ export class AppLayout {
               <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>
             </svg>
           </button>
-          <button id="theme-toggle" class="theme-toggle" title="테마 전환">
+          <button id="theme-toggle" class="theme-toggle" title="${tr('테마 전환')}">
             <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="5"></circle>
               <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -238,7 +238,7 @@ export class AppLayout {
             </svg>
           </button>
           <!-- 도구 모음 접기/펴기 — 접으면 툴바 줄이 통째로 사라진다 -->
-          <button class="toolbar-collapse-btn" id="toolbar-collapse" title="도구 모음 접기/펴기" aria-label="도구 모음 접기/펴기">
+          <button class="toolbar-collapse-btn" id="toolbar-collapse" title="${tr('도구 모음 접기/펴기')}" aria-label="${tr('도구 모음 접기/펴기')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
@@ -252,7 +252,7 @@ export class AppLayout {
       <!-- 툴바 -->
       <div id="toolbar">
         <div class="toolbar-group" data-group="navigation">
-          <button class="btn-icon" data-tool="zoom-in" data-label="확대" title="확대">
+          <button class="btn-icon" data-tool="zoom-in" data-label="${tr('확대')}" title="${tr('확대')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -260,14 +260,14 @@ export class AppLayout {
               <line x1="8" y1="11" x2="14" y2="11"></line>
             </svg>
           </button>
-          <button class="btn-icon" data-tool="zoom-out" data-label="축소" title="축소">
+          <button class="btn-icon" data-tool="zoom-out" data-label="${tr('축소')}" title="${tr('축소')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               <line x1="8" y1="11" x2="14" y2="11"></line>
             </svg>
           </button>
-          <button class="btn-icon" data-tool="zoom-extent" data-label="전체 범위" title="전체 범위">
+          <button class="btn-icon" data-tool="zoom-extent" data-label="${tr('전체 범위')}" title="${tr('전체 범위')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
             </svg>
@@ -275,24 +275,24 @@ export class AppLayout {
         </div>
 
         <div class="toolbar-group" data-group="select" data-collapsible>
-          <button class="btn-icon toolbar-group-head" data-tool="select" data-label="선택" title="선택 (드래그로 범위 선택) — 켜면 속성 보기·합치기·자르기가 펼쳐집니다">
+          <button class="btn-icon toolbar-group-head" data-tool="select" data-label="${tr('선택')}" title="${tr('선택 (드래그로 범위 선택) — 켜면 속성 보기·합치기·자르기가 펼쳐집니다')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" id="btn-feature-info" data-label="속성 보기" title="선택한 피처 속성 보기" style="display:none">
+          <button class="btn-icon toolbar-sub" id="btn-feature-info" data-label="${tr('속성 보기')}" title="${tr('선택한 피처 속성 보기')}" style="display:none">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <circle cx="12" cy="12" r="9.6"></circle>
               <circle cx="12" cy="7" r="1.6" fill="currentColor" stroke="none"></circle>
               <line x1="12" y1="10.8" x2="12" y2="17.4" stroke-width="3.2"></line>
             </svg>
           </button>
-          <button class="btn-icon selection-action" id="btn-clear-selection" data-label="선택 취소" title="선택 취소" style="display:none">
+          <button class="btn-icon selection-action" id="btn-clear-selection" data-label="${tr('선택 취소')}" title="${tr('선택 취소')}" style="display:none">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-          <button class="btn-icon selection-action btn-icon-danger" id="btn-delete-selection" data-label="선택 삭제" title="선택 피처 삭제" style="display:none">
+          <button class="btn-icon selection-action btn-icon-danger" id="btn-delete-selection" data-label="${tr('선택 삭제')}" title="${tr('선택 피처 삭제')}" style="display:none">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
@@ -300,14 +300,14 @@ export class AppLayout {
               <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" id="btn-merge-features" data-label="합치기" title="피처 합치기 (선택한 피처들을 박음질하듯 하나로. 다른 레이어끼리 합치면 새 레이어가 생깁니다)">
+          <button class="btn-icon toolbar-sub" id="btn-merge-features" data-label="${tr('합치기')}" title="${tr('피처 합치기 (선택한 피처들을 박음질하듯 하나로. 다른 레이어끼리 합치면 새 레이어가 생깁니다)')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="4" width="8.5" height="16" rx="1.5"/>
               <rect x="13.5" y="4" width="8.5" height="16" rx="1.5"/>
               <path d="M12 3.5 L10 7 L14 10.5 L10 14 L14 17.5 L12 20.5" fill="none"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="edit-split" data-label="자르기" title="피처 자르기 (선을 그어 분할)">
+          <button class="btn-icon toolbar-sub" data-tool="edit-split" data-label="${tr('자르기')}" title="${tr('피처 자르기 (선을 그어 분할)')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="6" cy="6" r="3"/>
               <circle cx="6" cy="18" r="3"/>
@@ -320,8 +320,8 @@ export class AppLayout {
 
         <div class="toolbar-group" data-group="draw" data-collapsible>
           <!-- 묶음 머리: 꼭짓점 셋을 이은 도형 + 연필 = 점·선·면 그리기 -->
-          <button class="btn-icon toolbar-group-head" data-group-toggle="draw" data-label="그리기"
-                  title="그리기 — 점·선·면, 멀티 점·선·면" aria-expanded="false">
+          <button class="btn-icon toolbar-group-head" data-group-toggle="draw" data-label="${tr('그리기')}"
+                  title="${tr('그리기 — 점·선·면, 멀티 점·선·면')}" aria-expanded="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3.5 16.5 5 5l10.5-2"/>
               <circle cx="3.5" cy="16.5" r="1.9" fill="currentColor" stroke="none"/>
@@ -331,37 +331,37 @@ export class AppLayout {
               <path d="m17.6 10.9 2.3 2.3"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="draw-point" data-label="점" title="점 그리기">
+          <button class="btn-icon toolbar-sub" data-tool="draw-point" data-label="${tr('점')}" title="${tr('점 그리기')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="12" cy="12" r="4"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="draw-line" data-label="선" title="선 그리기">
+          <button class="btn-icon toolbar-sub" data-tool="draw-line" data-label="${tr('선')}" title="${tr('선 그리기')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="5" y1="19" x2="19" y2="5"/>
               <circle cx="5" cy="19" r="2" fill="currentColor"/>
               <circle cx="19" cy="5" r="2" fill="currentColor"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="draw-polygon" data-label="면" title="면 그리기">
+          <button class="btn-icon toolbar-sub" data-tool="draw-polygon" data-label="${tr('면')}" title="${tr('면 그리기')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="draw-multipoint" data-label="멀티포인트" title="멀티포인트 (다시 클릭하면 저장)">
+          <button class="btn-icon toolbar-sub" data-tool="draw-multipoint" data-label="${tr('멀티포인트')}" title="${tr('멀티포인트 (다시 클릭하면 저장)')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <circle cx="6" cy="12" r="3"/>
               <circle cx="12" cy="6" r="3"/>
               <circle cx="18" cy="14" r="3"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="draw-multiline" data-label="멀티라인" title="멀티라인 (다시 클릭하면 저장)">
+          <button class="btn-icon toolbar-sub" data-tool="draw-multiline" data-label="${tr('멀티라인')}" title="${tr('멀티라인 (다시 클릭하면 저장)')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M2 8 L8 4 L14 10"/>
               <path d="M10 20 L16 14 L22 18"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="draw-multipolygon" data-label="멀티폴리곤" title="멀티폴리곤 (다시 클릭하면 저장)">
+          <button class="btn-icon toolbar-sub" data-tool="draw-multipolygon" data-label="${tr('멀티폴리곤')}" title="${tr('멀티폴리곤 (다시 클릭하면 저장)')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.5" stroke="currentColor" stroke-width="1">
               <rect x="2" y="2" width="9" height="9"/>
               <rect x="13" y="13" width="9" height="9"/>
@@ -371,25 +371,25 @@ export class AppLayout {
 
         <div class="toolbar-group" data-group="measure" data-collapsible>
           <!-- 묶음 머리: 눈금 자 = 거리·면적 측정 -->
-          <button class="btn-icon toolbar-group-head" data-group-toggle="measure" data-label="측정"
-                  title="측정 — 거리·면적, 측정 지우기" aria-expanded="false">
+          <button class="btn-icon toolbar-group-head" data-group-toggle="measure" data-label="${tr('측정')}"
+                  title="${tr('측정 — 거리·면적, 측정 지우기')}" aria-expanded="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/>
               <path d="m5 14 2 2M8 11l3 3M11 8l2 2M14 5l3 3"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="measure-distance" data-label="거리" title="거리 측정">
+          <button class="btn-icon toolbar-sub" data-tool="measure-distance" data-label="${tr('거리')}" title="${tr('거리 측정')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M2 12h20M2 12l4-4M2 12l4 4M22 12l-4-4M22 12l-4 4"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="measure-area" data-label="면적" title="면적 측정">
+          <button class="btn-icon toolbar-sub" data-tool="measure-area" data-label="${tr('면적')}" title="${tr('면적 측정')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="18" height="18" rx="2"/>
               <path d="M3 9h18M9 3v18"/>
             </svg>
           </button>
-          <button class="btn-icon toolbar-sub" data-tool="clear-measures" data-label="측정 지우기" title="측정 결과 지우기">
+          <button class="btn-icon toolbar-sub" data-tool="clear-measures" data-label="${tr('측정 지우기')}" title="${tr('측정 결과 지우기')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
               <path d="M10 11v5M14 11v5"/>
@@ -398,7 +398,7 @@ export class AppLayout {
         </div>
 
         <div class="toolbar-group" data-group="image">
-          <button class="btn-icon" data-tool="upload-image" data-label="이미지" title="이미지 업로드 (PNG/JPG/SVG)">
+          <button class="btn-icon" data-tool="upload-image" data-label="${tr('이미지')}" title="${tr('이미지 업로드 (PNG/JPG/SVG)')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
               <circle cx="8.5" cy="8.5" r="1.5"/>
@@ -409,7 +409,7 @@ export class AppLayout {
 
         <div class="toolbar-group" data-group="geocoding">
           <button class="btn btn-tool-labeled btn-geocoding" id="geocoding-toggle" data-tool="geocoding"
-                  title="주소를 좌표로 (Geocoding)" aria-label="Geocoding">
+                  title="${tr('주소를 좌표로 (Geocoding)')}" aria-label="Geocoding">
             <!-- 지도 위에 찍힌 핀 + 양옆 위·아래 화살표 (주소 ↔ 좌표) -->
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 22 6 17h12l4 5z"/>
@@ -424,7 +424,7 @@ export class AppLayout {
 
         <div class="toolbar-group" data-group="view3d">
           <button class="btn btn-tool-labeled" id="view3d-toggle" data-tool="view3d"
-                  title="3D로 보기" aria-pressed="false">
+                  title="${tr('3D로 보기')}" aria-pressed="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
               <path d="M12 2 22 7.5v9L12 22 2 16.5v-9L12 2z"/>
               <path d="M2 7.5 12 13l10-5.5M12 13v9"/>
@@ -435,34 +435,34 @@ export class AppLayout {
 
         <div class="toolbar-group" data-group="labs">
           <button class="btn btn-tool-labeled btn-labs" id="labs-toggle" data-tool="labs"
-                  title="실험실 — 검증 중인 기능" aria-label="실험실">
+                  title="${tr('실험실 — 검증 중인 기능')}" aria-label="${tr('실험실')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 3h6"/>
               <path d="M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3"/>
               <path d="M7.5 15h9"/>
             </svg>
-            <span class="btn-tool-label">실험실</span>
+            <span class="btn-tool-label">${tr('실험실')}</span>
             <span class="labs-badge" hidden></span>
           </button>
           <!-- 실험 도구 토글(지구본·스와이프)은 뒤 단계에서 이 묶음에 hidden 으로 추가된다 -->
           <button class="btn btn-tool-labeled" id="globe-toggle" data-tool="globe"
-                  title="지구본으로 보기" aria-pressed="false" hidden>
+                  title="${tr('지구본으로 보기')}" aria-pressed="false" hidden>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9"/>
               <path d="M3 12h18"/>
               <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/>
             </svg>
-            <span class="btn-tool-label">지구본</span>
+            <span class="btn-tool-label">${tr('지구본')}</span>
           </button>
           <button class="btn btn-tool-labeled" id="swipe-toggle" data-tool="swipe" hidden
-                  title="스와이프 비교 — 레이어나 배경지도 둘을 막대로 비교" aria-pressed="false">
+                  title="${tr('스와이프 비교 — 레이어나 배경지도 둘을 막대로 비교')}" aria-pressed="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="16" rx="2"/>
               <line x1="12" y1="4" x2="12" y2="20"/>
               <polyline points="8 9 5 12 8 15"/>
               <polyline points="16 9 19 12 16 15"/>
             </svg>
-            <span class="btn-tool-label">스와이프</span>
+            <span class="btn-tool-label">${tr('스와이프')}</span>
           </button>
         </div>
 
@@ -471,7 +471,7 @@ export class AppLayout {
         <!-- 카피라이트 — 데스크톱은 글자 그대로, 태블릿은 ⓒ 버튼을 누르면 말풍선으로 (copyrightToggle.js) -->
         <div class="toolbar-copyright-wrap">
           <button type="button" class="btn-icon toolbar-copyright-btn" id="toolbar-copyright-btn"
-                  aria-expanded="false" aria-controls="toolbar-copyright-text" title="저작권 정보" aria-label="저작권 정보">
+                  aria-expanded="false" aria-controls="toolbar-copyright-text" title="${tr('저작권 정보')}" aria-label="${tr('저작권 정보')}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5"/>
               <path d="M15.41 9.17A4 4 0 1 0 15.41 14.83"/>
@@ -487,8 +487,8 @@ export class AppLayout {
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="location-search-input" placeholder="장소 검색..." autocomplete="off">
-            <button class="search-clear" id="search-clear" title="지우기" style="display:none;">
+            <input type="text" id="location-search-input" placeholder="${tr('장소 검색...')}" autocomplete="off">
+            <button class="search-clear" id="search-clear" title="${tr('지우기')}" style="display:none;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -504,23 +504,23 @@ export class AppLayout {
         <!-- 왼쪽 패널 (탭) -->
         <aside id="left-panel">
           <div class="panel-tabs">
-            <button class="panel-tab active" data-tab="layers"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>레이어</button>
-            <button class="panel-tab" data-tab="browser"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>브라우저</button>
+            <button class="panel-tab active" data-tab="layers"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>${tr('레이어')}</button>
+            <button class="panel-tab" data-tab="browser"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>${tr('브라우저')}</button>
           </div>
           <div id="tab-layers" class="tab-content active">
-            <div class="panel-header"><label class="layer-select-all" title="전체 표시/숨김"><input type="checkbox" id="layer-select-all"></label><span class="panel-header-title">레이어 목록</span><div class="panel-header-actions"><button class="btn-icon btn-small" id="btn-add-layer" title="새 레이어 추가"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div></div>
+            <div class="panel-header"><label class="layer-select-all" title="${tr('전체 표시/숨김')}"><input type="checkbox" id="layer-select-all"></label><span class="panel-header-title">${tr('레이어 목록')}</span><div class="panel-header-actions"><button class="btn-icon btn-small" id="btn-add-layer" title="${tr('새 레이어 추가')}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div></div>
             <div class="panel-content"><ul id="layer-list" class="layer-list"></ul></div>
           </div>
           <div id="tab-browser" class="tab-content">
-            <div class="panel-header"><span class="panel-header-title">파일 업로드</span></div>
+            <div class="panel-header"><span class="panel-header-title">${tr('파일 업로드')}</span></div>
             <div class="panel-content">
               <div class="file-drop-zone" id="file-drop-zone">
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:8px;opacity:0.6;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                <p>파일·폴더를 드래그하거나<br>클릭하여 업로드</p>
-                <p class="file-types">GeoJSON, Shapefile(ZIP/폴더), GPKG, DEM(TIF/IMG)</p>
+                <p>${tr('파일·폴더를 드래그하거나<br>클릭하여 업로드')}</p>
+                <p class="file-types">${tr('GeoJSON, Shapefile(ZIP/폴더), GPKG, DEM(TIF/IMG)')}</p>
               </div>
-              <button type="button" class="btn btn-sm" id="btn-open-folder" style="width:100%;margin-top:8px;">📁 Shapefile 폴더 열기</button>
-              <p class="file-types" style="margin-top:6px;opacity:0.7;font-size:11px;">Shapefile은 폴더째 드래그하거나 ZIP으로 넣으면 속성(.dbf)까지 함께 불러옵니다.</p>
+              <button type="button" class="btn btn-sm" id="btn-open-folder" style="width:100%;margin-top:8px;">📁 ${tr('Shapefile 폴더 열기')}</button>
+              <p class="file-types" style="margin-top:6px;opacity:0.7;font-size:11px;">${tr('Shapefile은 폴더째 드래그하거나 ZIP으로 넣으면 속성(.dbf)까지 함께 불러옵니다.')}</p>
             </div>
           </div>
           <!-- 사이드바 맨 아래 패밀리 사이트 드롭다운 (https://bgnl.kr/family.js 가 그린다) -->
@@ -533,7 +533,7 @@ export class AppLayout {
         <!-- 지도 컨테이너 -->
         <main id="map-container">
           <div id="map"></div>
-          <button id="sidebar-toggle" class="sidebar-toggle" title="사이드바 접기/펴기" aria-label="사이드바 접기/펴기">
+          <button id="sidebar-toggle" class="sidebar-toggle" title="${tr('사이드바 접기/펴기')}" aria-label="${tr('사이드바 접기/펴기')}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
@@ -541,34 +541,34 @@ export class AppLayout {
           <div id="view3d-controls" class="view3d-controls">
             <div id="view3d-panel" class="view3d-panel" hidden>
               <label class="view3d-row">
-                세로 과장
+                ${tr('세로 과장')}
                 <input type="range" id="view3d-exaggeration" min="1" max="10" step="0.5" value="2">
                 <span class="view3d-num-wrap">
                   <input type="number" id="view3d-exaggeration-value" min="0.1" max="100" step="0.1" value="2"
-                         aria-label="세로 과장 배율">배
+                         aria-label="${tr('세로 과장 배율')}">${tr('배')}
                 </span>
               </label>
               <label class="view3d-row">
-                지형
+                ${tr('지형')}
                 <select id="view3d-terrain"></select>
               </label>
               <label class="view3d-row">
-                배경지도
+                ${tr('배경지도')}
                 <select id="view3d-basemap"></select>
               </label>
               <label class="view3d-row view3d-check">
                 <input type="checkbox" id="view3d-hide-pivot">
-                중심점 숨기기
+                ${tr('중심점 숨기기')}
               </label>
               <p class="view3d-hint">
-                <span class="view3d-hint-line">표면에 무엇을 올릴지는 레이어 목록에서 켜고 끄면 됩니다.</span>
-                <span class="view3d-hint-line">더블클릭한 곳이 회전 중심(빨간 점)이 됩니다.</span>
+                <span class="view3d-hint-line">${tr('표면에 무엇을 올릴지는 레이어 목록에서 켜고 끄면 됩니다.')}</span>
+                <span class="view3d-hint-line">${tr('더블클릭한 곳이 회전 중심(빨간 점)이 됩니다.')}</span>
               </p>
               <div class="view3d-actions">
-                <button id="view3d-save" class="btn btn-primary view3d-save">PNG로 저장</button>
+                <button id="view3d-save" class="btn btn-primary view3d-save">${tr('PNG로 저장')}</button>
               </div>
             </div>
-            <div id="view3d-compass" class="view3d-compass" hidden aria-label="방위">
+            <div id="view3d-compass" class="view3d-compass" hidden aria-label="${tr('방위')}">
               <svg viewBox="0 0 36 36" width="36" height="36">
                 <circle cx="18" cy="18" r="16" class="view3d-compass-face"/>
                 <g id="view3d-compass-needle">
@@ -580,54 +580,54 @@ export class AppLayout {
             </div>
           </div>
           <div id="globe-controls" class="globe-controls" hidden>
-            <div class="globe-panel" role="group" aria-label="지구본">
+            <div class="globe-panel" role="group" aria-label="${tr('지구본')}">
               <label class="globe-row">
-                투영법
-                <select id="globe-projection" aria-label="투영법"></select>
+                ${tr('투영법')}
+                <select id="globe-projection" aria-label="${tr('투영법')}"></select>
               </label>
               <label class="globe-row globe-check">
                 <input type="checkbox" id="globe-graticule" checked>
-                경위선
+                ${tr('경위선')}
               </label>
               <label class="globe-row globe-check">
                 <input type="checkbox" id="globe-land" checked>
-                배경 육지
+                ${tr('배경 육지')}
               </label>
               <p id="globe-skipped" class="globe-hint" hidden></p>
-              <p id="globe-land-error" class="globe-hint globe-hint-warn" hidden>배경 육지를 불러오지 못했습니다.</p>
+              <p id="globe-land-error" class="globe-hint globe-hint-warn" hidden>${tr('배경 육지를 불러오지 못했습니다.')}</p>
               <p class="globe-hint">
-                <span class="globe-hint-line">끌어서 돌리고, 휠이나 두 손가락으로 확대합니다.</span>
-                <span class="globe-hint-line">더블클릭하면 처음 자세로 돌아갑니다.</span>
+                <span class="globe-hint-line">${tr('끌어서 돌리고, 휠이나 두 손가락으로 확대합니다.')}</span>
+                <span class="globe-hint-line">${tr('더블클릭하면 처음 자세로 돌아갑니다.')}</span>
               </p>
               <div class="globe-actions">
-                <button id="globe-save" class="btn btn-primary globe-save" type="button">PNG로 저장</button>
-                <button id="globe-close" class="btn globe-close" type="button">닫기</button>
+                <button id="globe-save" class="btn btn-primary globe-save" type="button">${tr('PNG로 저장')}</button>
+                <button id="globe-close" class="btn globe-close" type="button">${tr('닫기')}</button>
               </div>
             </div>
           </div>
           <div id="swipe-controls" class="swipe-controls" hidden>
-            <div class="swipe-panel" role="group" aria-label="스와이프 비교">
+            <div class="swipe-panel" role="group" aria-label="${tr('스와이프 비교')}">
               <label class="swipe-row">
-                비교 대상
-                <select id="swipe-target" aria-label="비교 대상"></select>
+                ${tr('비교 대상')}
+                <select id="swipe-target" aria-label="${tr('비교 대상')}"></select>
               </label>
               <label class="swipe-row">
-                방향
-                <select id="swipe-orientation" aria-label="막대 방향">
-                  <option value="vertical">세로 막대</option>
-                  <option value="horizontal">가로 막대</option>
+                ${tr('방향')}
+                <select id="swipe-orientation" aria-label="${tr('막대 방향')}">
+                  <option value="vertical">${tr('세로 막대')}</option>
+                  <option value="horizontal">${tr('가로 막대')}</option>
                 </select>
               </label>
               <p class="swipe-hint">
-                <span class="swipe-hint-line">막대 왼쪽(위)에만 비교 대상이 보입니다.</span>
-                <span class="swipe-hint-line">막대를 끌어 옮기세요.</span>
+                <span class="swipe-hint-line">${tr('막대 왼쪽(위)에만 비교 대상이 보입니다.')}</span>
+                <span class="swipe-hint-line">${tr('막대를 끌어 옮기세요.')}</span>
               </p>
               <div class="swipe-actions">
-                <button id="swipe-close" class="btn btn-sm swipe-close" type="button">닫기</button>
+                <button id="swipe-close" class="btn btn-sm swipe-close" type="button">${tr('닫기')}</button>
               </div>
             </div>
           </div>
-          <div id="swipe-divider" class="swipe-divider" hidden role="separator" aria-orientation="vertical" aria-label="스와이프 막대">
+          <div id="swipe-divider" class="swipe-divider" hidden role="separator" aria-orientation="vertical" aria-label="${tr('스와이프 막대')}">
             <div class="swipe-handle">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="9 6 4 12 9 18"/>
@@ -641,18 +641,18 @@ export class AppLayout {
       <!-- 상태표시줄 -->
       <footer id="statusbar">
         <div class="statusbar-item coordinates" id="status-coords">
-          <span class="coord-label">좌표:</span>
+          <span class="coord-label">${tr('좌표:')}</span>
           <span class="coord-value">---, ---</span>
         </div>
         <div class="statusbar-item scale" id="status-scale">
           <span class="scale-label">1:</span>
-          <input type="text" class="scale-input" id="scale-input" value="---" title="축척 입력 (Enter로 적용)">
+          <input type="text" class="scale-input" id="scale-input" value="---" title="${tr('축척 입력 (Enter로 적용)')}">
         </div>
-        <div class="statusbar-item crs" id="status-crs" title="좌표계 변경">
+        <div class="statusbar-item crs" id="status-crs" title="${tr('좌표계 변경')}">
           <span class="crs-value">EPSG:4326</span>
         </div>
         <div class="statusbar-spacer"></div>
-        <div class="statusbar-item visitor-counter" title="조회수">
+        <div class="statusbar-item visitor-counter" title="${tr('조회수')}">
           <span class="visitor-label">Today</span>
           <span class="visitor-value" id="visitor-today">-</span>
           <span class="visitor-sep">|</span>
@@ -660,25 +660,25 @@ export class AppLayout {
           <span class="visitor-value" id="visitor-total">-</span>
         </div>
         <div class="statusbar-item">
-          <span id="status-message">준비</span>
+          <span id="status-message">${tr('준비')}</span>
         </div>
       </footer>
 
       <!-- 휴대폰 서랍 — MobileShell 이 #toolbar 와 .menu-center 를 여기로 옮긴다 -->
       <div id="mobile-drawer" class="mobile-drawer" hidden>
         <div class="mobile-drawer-scrim" data-drawer-close></div>
-        <aside class="mobile-drawer-sheet" role="dialog" aria-modal="true" aria-label="메뉴">
+        <aside class="mobile-drawer-sheet" role="dialog" aria-modal="true" aria-label="${tr('메뉴')}">
           <div class="mobile-drawer-head">
             <span class="mobile-drawer-title">e-GIS</span>
-            <button class="btn-icon mobile-drawer-close" data-drawer-close title="닫기" aria-label="메뉴 닫기">
+            <button class="btn-icon mobile-drawer-close" data-drawer-close title="${tr('닫기')}" aria-label="${tr('메뉴 닫기')}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
           <div class="drawer-lang" id="drawer-lang"></div>
           <div class="mobile-drawer-body">
-            <h3 class="mobile-drawer-heading">도구</h3>
+            <h3 class="mobile-drawer-heading">${tr('도구')}</h3>
             <div class="mobile-drawer-tools" id="mobile-drawer-tools"></div>
-            <h3 class="mobile-drawer-heading">메뉴</h3>
+            <h3 class="mobile-drawer-heading">${tr('메뉴')}</h3>
             <div class="mobile-drawer-menus" id="mobile-drawer-menus"></div>
           </div>
         </aside>
@@ -698,32 +698,38 @@ export class AppLayout {
    * 헤더 왼쪽 언어 버튼: 누르면 단계 슬라이더 판이 뜬다. 휴대폰은 서랍 맨 위에 같은 슬라이더.
    */
   initLangMenu() {
-    const btn = this.container.querySelector('#lang-button');
-    const pop = this.container.querySelector('#lang-pop');
-    const drawer = this.container.querySelector('#drawer-lang');
-    if (!btn || !pop) return;
+    const headerMenu = this.container.querySelector('#menubar .lang-menu');
+    if (!headerMenu) return;
     const cur = getLang();
     const curLang = LANGUAGES.find(l => l.code === cur) || LANGUAGES[0];
-    btn.querySelector('.lang-button-name').textContent = curLang.name;
-    const make = () => createLangSlider({ languages: LANGUAGES, current: cur, onCommit: setLang });
-    if (drawer) drawer.append(make());
-
-    const close = (focusBtn) => {
-      if (pop.hidden) return;
-      pop.hidden = true;
-      btn.setAttribute('aria-expanded', 'false');
-      if (focusBtn) btn.focus();
-    };
-    const open = () => {
-      document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
-      pop.replaceChildren(make()); // 열 때마다 지금 언어 칸에서 시작
-      pop.hidden = false;
-      btn.setAttribute('aria-expanded', 'true');
-      pop.querySelector('.lang-track')?.focus();
-    };
-    btn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden ? open() : close(false); });
-    document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(false); });
-    pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(true); } });
+    // 휴대폰 서랍에도 같은 버튼과 목록을 둔다 (id 만 바꿔서)
+    const drawer = this.container.querySelector('#drawer-lang');
+    if (drawer) {
+      drawer.innerHTML = headerMenu.outerHTML.replace('id="lang-button"', 'id="drawer-lang-button"').replace(/lang-pop/g, 'drawer-lang-pop');
+      drawer.querySelector('.drawer-lang-pop')?.classList.add('lang-pop');
+    }
+    [headerMenu, drawer?.querySelector('.lang-menu')].filter(Boolean).forEach((menu, i) => {
+      const btn = menu.querySelector('.lang-button');
+      const pop = menu.querySelector('.lang-pop');
+      btn.querySelector('.lang-button-name').textContent = curLang.name;
+      const close = (focusBtn) => {
+        if (pop.hidden) return;
+        pop.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (focusBtn) btn.focus();
+      };
+      const open = () => {
+        document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+        const list = createLangList({ languages: LANGUAGES, families: FAMILIES, current: cur, onCommit: setLang, idPrefix: `lang${i}` });
+        pop.replaceChildren(list);
+        pop.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        list.focusCurrent();
+      };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden ? open() : close(false); });
+      document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !menu.contains(e.target)) close(false); });
+      pop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(true); } });
+    });
   }
 
   /**
@@ -738,7 +744,7 @@ export class AppLayout {
       const collapsed = toolbar.classList.toggle('collapsed');
       // 화살표 방향과 안내 문구를 상태에 맞춘다
       btn.classList.toggle('collapsed', collapsed);
-      btn.title = collapsed ? '도구 모음 펴기' : '도구 모음 접기';
+      btn.title = collapsed ? tr('도구 모음 펴기') : tr('도구 모음 접기');
       // 툴바가 사라지면 지도 높이가 바뀌므로 다시 재도록 알린다
       window.dispatchEvent(new Event('resize'));
     });

@@ -6,6 +6,7 @@
  * 시계열은 단계구분도 설정(_choroplethConfig)에 `timeSeries: { fields, index }` 를 더한 것이다.
  * 설계: docs/superpowers/specs/2026-09-25-labs-design.md 「4단계」
  */
+import { t } from '../i18n/index.js';
 
 /** 한 시계열에 넣을 수 있는 필드 수 (스펙: 30개까지) */
 export const MAX_TIME_SERIES_FIELDS = 30;
@@ -51,7 +52,7 @@ export function subtitleFor(field, index, count) {
 
 /** 파생 레이어 이름 규칙 — 스펙: 원본_시계열_첫필드~끝필드 */
 export function derivedLayerName(sourceName, fields) {
-  return `${sourceName}_시계열_${fields[0]}~${fields[fields.length - 1]}`;
+  return t('{source}_시계열_{first}~{last}', { source: sourceName, first: fields[0], last: fields[fields.length - 1] });
 }
 
 /**

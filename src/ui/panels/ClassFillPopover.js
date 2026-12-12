@@ -14,16 +14,17 @@ import { choroplethTool } from '../../tools/ChoroplethTool.js';
 import { normalizeFill, presetFills, fillSpecBytes, TEXTURE_NAMES, HATCH_ANGLES } from '../../tools/classFill.js';
 import { tileDataUrl, reencodeImageFile } from '../../tools/classFillCanvas.js';
 import { eventBus, Events } from '../../utils/EventBus.js';
+import { t as tr } from '../../i18n/index.js';
 
 const KIND_TABS = [
-  { kind: 'solid', label: '단색' },
-  { kind: 'pattern', label: '패턴' },
-  { kind: 'image', label: '이미지' },
-  { kind: 'texture', label: '질감' }
+  { kind: 'solid', label: tr('단색') },
+  { kind: 'pattern', label: tr('패턴') },
+  { kind: 'image', label: tr('이미지') },
+  { kind: 'texture', label: tr('질감') }
 ];
 
-const TEXTURE_LABELS = { paper: '종이', gloss: '광택', sand: '모래', forest: '숲', water: '물' };
-const PRESET_LABELS = { 'bw-hatch': '흑백 인쇄용 사선(밀도 단계)', 'dots-density': '점 밀도 단계', 'texture-uniform': '종이 질감 통일' };
+const TEXTURE_LABELS = { paper: tr('종이'), gloss: tr('광택'), sand: tr('모래'), forest: tr('숲'), water: tr('물') };
+const PRESET_LABELS = { 'bw-hatch': tr('흑백 인쇄용 사선(밀도 단계)'), 'dots-density': tr('점 밀도 단계'), 'texture-uniform': tr('종이 질감 통일') };
 
 const CLOSE_ICON = `
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -46,7 +47,7 @@ function defaultMessage(message) {
   const el = document.getElementById('status-message');
   if (!el) return;
   el.textContent = message;
-  setTimeout(() => { if (el.textContent === message) el.textContent = '준비'; }, 3000);
+  setTimeout(() => { if (el.textContent === message) el.textContent = tr('준비'); }, 3000);
 }
 
 export class ClassFillPopover {
@@ -82,11 +83,11 @@ export class ClassFillPopover {
     this.el = document.createElement('div');
     this.el.className = 'class-fill-popover';
     this.el.setAttribute('role', 'dialog');
-    this.el.setAttribute('aria-label', '구간 채움');
+    this.el.setAttribute('aria-label', tr('구간 채움'));
     this.el.innerHTML = `
       <div class="class-fill-head">
-        <span class="class-fill-title">${classIndex + 1}구간 채움</span>
-        <button type="button" class="class-fill-close" aria-label="닫기">${CLOSE_ICON}</button>
+        <span class="class-fill-title">${tr('{n}구간 채움', { n: classIndex + 1 })}</span>
+        <button type="button" class="class-fill-close" aria-label="${tr('닫기')}">${CLOSE_ICON}</button>
       </div>
       <div class="class-fill-kinds" role="tablist">
         ${KIND_TABS.map((t) => `<button type="button" class="class-fill-kind" role="tab" data-kind="${t.kind}" aria-selected="${t.kind === this.tab}">${t.label}</button>`).join('')}
@@ -94,13 +95,13 @@ export class ClassFillPopover {
       <div class="class-fill-body"></div>
       <div class="class-fill-foot">
         <div class="class-fill-row">
-          <select class="class-fill-preset" aria-label="모든 구간에 프리셋">
-            <option value="">모든 구간에 프리셋…</option>
+          <select class="class-fill-preset" aria-label="${tr('모든 구간에 프리셋')}">
+            <option value="">${tr('모든 구간에 프리셋…')}</option>
             ${Object.keys(PRESET_LABELS).map((k) => `<option value="${k}">${PRESET_LABELS[k]}</option>`).join('')}
           </select>
-          <button type="button" class="btn btn-sm class-fill-preset-apply">적용</button>
+          <button type="button" class="btn btn-sm class-fill-preset-apply">${tr('적용')}</button>
         </div>
-        <button type="button" class="btn btn-sm btn-outline class-fill-reset">팔레트로 되돌리기</button>
+        <button type="button" class="btn btn-sm btn-outline class-fill-reset">${tr('팔레트로 되돌리기')}</button>
       </div>`;
     map.appendChild(this.el);
     this.renderBody();
@@ -135,7 +136,7 @@ export class ClassFillPopover {
 
     if (this.tab === 'solid') {
       body.innerHTML = `
-        <div class="class-fill-row"><label>색 <input type="color" class="cf-color" value="${base}"></label></div>`;
+        <div class="class-fill-row"><label>${tr('색')} <input type="color" class="cf-color" value="${base}"></label></div>`;
       body.querySelector('.cf-color').addEventListener('input', (e) => {
         this.tool.setClassColor(this.layerId, this.classIndex, e.target.value);
       });
@@ -148,21 +149,21 @@ export class ClassFillPopover {
       const isDots = p.kind === 'dots';
       const customBg = p.background !== 'class' && p.background !== 'none';
       body.innerHTML = `
-        <div class="class-fill-row"><label>종류
+        <div class="class-fill-row"><label>${tr('종류')}
           <select class="cf-ptype">
-            <option value="hatch">사선</option><option value="dots">점</option><option value="cross">격자</option>
+            <option value="hatch">${tr('사선')}</option><option value="dots">${tr('점')}</option><option value="cross">${tr('격자')}</option>
           </select></label>
-          <label>색 <input type="color" class="cf-pcolor" value="${p.color}"></label></div>
-        <div class="class-fill-row"><label>간격 <input type="range" class="cf-spacing" min="4" max="24" step="1" value="${p.spacing}"><span class="cf-val cf-spacing-val">${p.spacing}</span></label></div>
-        <div class="class-fill-row cf-row-width"><label>굵기 <input type="range" class="cf-width" min="0.5" max="6" step="0.5" value="${isDots ? 1.5 : p.width}"><span class="cf-val cf-width-val">${isDots ? 1.5 : p.width}</span></label></div>
-        <div class="class-fill-row cf-row-radius"><label>점 크기 <input type="range" class="cf-radius" min="0.5" max="6" step="0.1" value="${isDots ? p.radius : 1.6}"><span class="cf-val cf-radius-val">${isDots ? p.radius : 1.6}</span></label></div>
-        <div class="class-fill-row cf-row-angle"><label>각도
+          <label>${tr('색')} <input type="color" class="cf-pcolor" value="${p.color}"></label></div>
+        <div class="class-fill-row"><label>${tr('간격')} <input type="range" class="cf-spacing" min="4" max="24" step="1" value="${p.spacing}"><span class="cf-val cf-spacing-val">${p.spacing}</span></label></div>
+        <div class="class-fill-row cf-row-width"><label>${tr('굵기')} <input type="range" class="cf-width" min="0.5" max="6" step="0.5" value="${isDots ? 1.5 : p.width}"><span class="cf-val cf-width-val">${isDots ? 1.5 : p.width}</span></label></div>
+        <div class="class-fill-row cf-row-radius"><label>${tr('점 크기')} <input type="range" class="cf-radius" min="0.5" max="6" step="0.1" value="${isDots ? p.radius : 1.6}"><span class="cf-val cf-radius-val">${isDots ? p.radius : 1.6}</span></label></div>
+        <div class="class-fill-row cf-row-angle"><label>${tr('각도')}
           <select class="cf-angle">${HATCH_ANGLES.map((a) => `<option value="${a}">${a}°</option>`).join('')}</select></label></div>
-        <div class="class-fill-row"><label>배경
+        <div class="class-fill-row"><label>${tr('배경')}
           <select class="cf-bg">
-            <option value="class">구간 색</option><option value="none">없음</option><option value="custom">직접</option>
+            <option value="class">${tr('구간 색')}</option><option value="none">${tr('없음')}</option><option value="custom">${tr('직접')}</option>
           </select></label>
-          <input type="color" class="cf-bgcolor" value="${customBg ? p.background : '#ffffff'}" aria-label="배경 색"></div>`;
+          <input type="color" class="cf-bgcolor" value="${customBg ? p.background : '#ffffff'}" aria-label="${tr('배경 색')}"></div>`;
       body.querySelector('.cf-ptype').value = p.kind;
       body.querySelector('.cf-angle').value = String(isHatch ? p.angle : 45);
       body.querySelector('.cf-bg').value = customBg ? 'custom' : p.background;
@@ -194,10 +195,10 @@ export class ClassFillPopover {
     if (this.tab === 'image') {
       const img = spec.kind === 'image' ? spec : null;
       body.innerHTML = `
-        <div class="class-fill-row"><label class="cf-file-label">이미지 파일 <input type="file" class="cf-file" accept="image/png,image/jpeg,image/svg+xml"></label></div>
-        <div class="class-fill-row"><label>배율 <input type="range" class="cf-iscale" min="0.25" max="4" step="0.25" value="${img ? img.scale : 1}" ${img ? '' : 'disabled'}><span class="cf-val cf-iscale-val">${img ? img.scale : 1}</span></label></div>
-        <div class="class-fill-row"><label>불투명도 <input type="range" class="cf-iopacity" min="0" max="1" step="0.05" value="${img ? img.opacity : 1}" ${img ? '' : 'disabled'}><span class="cf-val cf-iopacity-val">${img ? img.opacity : 1}</span></label></div>
-        <div class="class-fill-row class-fill-note"><span class="cf-isize">${img ? `${img.width}×${img.height}px · 저장 크기 약 ${formatBytes(fillSpecBytes(img))}` : ''}</span></div>`;
+        <div class="class-fill-row"><label class="cf-file-label">${tr('이미지 파일')} <input type="file" class="cf-file" accept="image/png,image/jpeg,image/svg+xml"></label></div>
+        <div class="class-fill-row"><label>${tr('배율')} <input type="range" class="cf-iscale" min="0.25" max="4" step="0.25" value="${img ? img.scale : 1}" ${img ? '' : 'disabled'}><span class="cf-val cf-iscale-val">${img ? img.scale : 1}</span></label></div>
+        <div class="class-fill-row"><label>${tr('불투명도')} <input type="range" class="cf-iopacity" min="0" max="1" step="0.05" value="${img ? img.opacity : 1}" ${img ? '' : 'disabled'}><span class="cf-val cf-iopacity-val">${img ? img.opacity : 1}</span></label></div>
+        <div class="class-fill-row class-fill-note"><span class="cf-isize">${img ? `${img.width}×${img.height}px · ${tr('저장 크기 약 {size}', { size: formatBytes(fillSpecBytes(img)) })}` : ''}</span></div>`;
       body.querySelector('.cf-file').addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -214,7 +215,7 @@ export class ClassFillPopover {
           this.renderBody();
           this.position(document.getElementById('map'));
         } catch (err) {
-          this.onMessage((err && err.message) || '이미지를 읽을 수 없습니다.');
+          this.onMessage((err && err.message) || tr('이미지를 읽을 수 없습니다.'));
         }
       });
       const applyRanges = () => {
@@ -244,7 +245,7 @@ export class ClassFillPopover {
             <span class="cf-texture-tile" style="${style}"></span><span class="cf-texture-label">${TEXTURE_LABELS[name]}</span></button>`;
         }).join('')}
       </div>
-      <div class="class-fill-row"><label>강도 <input type="range" class="cf-strength" min="0" max="1" step="0.05" value="${t.strength}"><span class="cf-val cf-strength-val">${t.strength}</span></label></div>`;
+      <div class="class-fill-row"><label>${tr('강도')} <input type="range" class="cf-strength" min="0" max="1" step="0.05" value="${t.strength}"><span class="cf-val cf-strength-val">${t.strength}</span></label></div>`;
     const applyTexture = (name) => {
       const next = { kind: 'texture', name, strength: Number(body.querySelector('.cf-strength').value) };
       this.drafts.texture = next;

@@ -7,6 +7,7 @@
  */
 
 import { makeDraggable } from '../utils/DraggableElement.js';
+import { t } from '../i18n/index.js';
 
 let counter = 0;
 
@@ -31,13 +32,13 @@ export class MapImageOverlay {
 
     const resize = document.createElement('div');
     resize.className = 'map-image-resize';
-    resize.title = '크기 조절';
+    resize.title = t('크기 조절');
 
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'map-image-delete';
     del.innerHTML = '×';
-    del.title = '삭제';
+    del.title = t('삭제');
 
     wrapper.appendChild(img);
     wrapper.appendChild(resize);

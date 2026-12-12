@@ -6,6 +6,7 @@
  * - 글래스 실험이 켜져 지도가 창 전체에 깔리면, 그 위에 뜬 메뉴바·툴바(위)·왼쪽 패널(왼쪽)·상태줄(아래)
  *   밑으로는 못 들어가게 glass.js 가 두는 --glass-*-offset 만큼 영역을 줄인다(꺼져 있으면 0)
  */
+import { t } from '../i18n/index.js';
 
 const GLASS_GAP = 4;
 
@@ -43,7 +44,7 @@ export function makeDraggable(el, boundsElGetter) {
   el.style.userSelect = 'none';
   el.style.touchAction = 'none';
   el.style.pointerEvents = 'auto';
-  el.title = '드래그해 위치 옮기기';
+  el.title = t('드래그해 위치 옮기기');
 
   const onDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;

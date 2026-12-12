@@ -15,6 +15,7 @@ import { labs as defaultLabs } from '../../labs/labs.js';
 import { buildFeedbackPayload } from '../../labs/feedbackPayload.js';
 import { encodeImage, encodeImageFile } from '../../labs/feedbackImage.js';
 import { escapeHtml } from '../../utils/escapeHtml.js';
+import { t } from '../../i18n/index.js';
 
 const OTHER = '실험실 전체·기타';
 
@@ -61,15 +62,15 @@ export class LabFeedbackPanel {
     this.modal.innerHTML = `
       <div class="modal-content labs-feedback-content" role="dialog" aria-labelledby="lab-fb-heading">
         <div class="modal-header">
-          <h3 id="lab-fb-heading">실험실 의견 보내기</h3>
-          <button class="modal-close" id="lab-fb-close" aria-label="닫기">&times;</button>
+          <h3 id="lab-fb-heading">${t('실험실 의견 보내기')}</h3>
+          <button class="modal-close" id="lab-fb-close" aria-label="${t('닫기')}">&times;</button>
         </div>
         <form class="modal-body lab-fb-form" id="lab-fb-form" novalidate>
           <fieldset class="lab-fb-field">
-            <legend>어떤 기능에 대한 의견인가요? <span class="lab-fb-hint">고른 기능마다 의견 칸이 생깁니다</span></legend>
+            <legend>${t('어떤 기능에 대한 의견인가요?')} <span class="lab-fb-hint">${t('고른 기능마다 의견 칸이 생깁니다')}</span></legend>
             <div class="lab-fb-exp">
               ${this.names.map((n) => `
-                <label class="lab-fb-chip"><input type="checkbox" value="${escapeHtml(n)}"><span>${escapeHtml(n)}${onNames.has(n) ? '<i class="lab-fb-on" title="지금 켜 둔 기능">켜 둠</i>' : ''}</span></label>`).join('')}
+                <label class="lab-fb-chip"><input type="checkbox" value="${escapeHtml(n)}"><span>${escapeHtml(n)}${onNames.has(n) ? '<i class="lab-fb-on" title="' + t('지금 켜 둔 기능') + '">' + t('켜 둠') + '</i>' : ''}</span></label>`).join('')}
             </div>
             <div class="lab-fb-error" id="lab-fb-items-error" role="alert"></div>
           </fieldset>
@@ -78,16 +79,16 @@ export class LabFeedbackPanel {
 
           <div class="lab-fb-field lab-fb-two">
             <fieldset>
-              <legend>역할 <span class="lab-fb-hint">선택</span></legend>
+              <legend>${t('역할')} <span class="lab-fb-hint">${t('선택')}</span></legend>
               <div class="lab-fb-roles">
-                <label class="lab-fb-chip"><input type="radio" name="lab-fb-role" value="teacher"><span>교사</span></label>
-                <label class="lab-fb-chip"><input type="radio" name="lab-fb-role" value="student"><span>학생</span></label>
-                <label class="lab-fb-chip"><input type="radio" name="lab-fb-role" value="other"><span>기타</span></label>
+                <label class="lab-fb-chip"><input type="radio" name="lab-fb-role" value="teacher"><span>${t('교사')}</span></label>
+                <label class="lab-fb-chip"><input type="radio" name="lab-fb-role" value="student"><span>${t('학생')}</span></label>
+                <label class="lab-fb-chip"><input type="radio" name="lab-fb-role" value="other"><span>${t('기타')}</span></label>
               </div>
             </fieldset>
             <div>
-              <label for="lab-fb-email">답장 받을 이메일 <span class="lab-fb-hint">선택</span></label>
-              <input type="email" id="lab-fb-email" maxlength="200" placeholder="비워 두어도 됩니다" autocomplete="email">
+              <label for="lab-fb-email">${t('답장 받을 이메일')} <span class="lab-fb-hint">${t('선택')}</span></label>
+              <input type="email" id="lab-fb-email" maxlength="200" placeholder="${t('비워 두어도 됩니다')}" autocomplete="email">
               <div class="lab-fb-error" id="lab-fb-email-error" role="alert"></div>
             </div>
           </div>
@@ -95,12 +96,12 @@ export class LabFeedbackPanel {
           <!-- 봇 막이: 사람에게는 안 보이는 칸 -->
           <input type="text" id="lab-fb-website" name="website" class="lab-fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-          <p class="lab-fb-privacy">보낸 내용은 기능 개선에만 쓰고 1년간 보관합니다. 이메일은 답장할 때만 씁니다.
-            <a href="/privacy" target="_blank" rel="noopener">개인정보 처리방침</a></p>
+          <p class="lab-fb-privacy">${t('보낸 내용은 기능 개선에만 쓰고 1년간 보관합니다. 이메일은 답장할 때만 씁니다.')}
+            <a href="/privacy" target="_blank" rel="noopener">${t('개인정보 처리방침')}</a></p>
 
           <div class="lab-fb-actions">
             <span class="lab-fb-status" id="lab-fb-status" role="status"></span>
-            <button type="submit" class="btn btn-primary" id="lab-fb-submit">보내기</button>
+            <button type="submit" class="btn btn-primary" id="lab-fb-submit">${t('보내기')}</button>
           </div>
         </form>
       </div>`;
@@ -192,17 +193,17 @@ export class LabFeedbackPanel {
     el.dataset.name = name;
     el.innerHTML = `
       <h4 class="lab-fb-item-title">${escapeHtml(name)}</h4>
-      <textarea rows="4" maxlength="3000" aria-label="${escapeHtml(name)} 의견"
-        placeholder="좋았던 점, 불편한 점, 이렇게 바뀌면 좋겠다는 점을 적어 주세요."></textarea>
+      <textarea rows="4" maxlength="3000" aria-label="${t('{name} 의견', { name: escapeHtml(name) })}"
+        placeholder="${t('좋았던 점, 불편한 점, 이렇게 바뀌면 좋겠다는 점을 적어 주세요.')}"></textarea>
       <div class="lab-fb-error lab-fb-text-error" role="alert"></div>
       <div class="lab-fb-image-row">
-        <label class="btn btn-sm btn-outline lab-fb-file">이미지 고르기<input type="file" class="lab-fb-file-input" accept="image/*" hidden></label>
-        <button type="button" class="btn btn-sm btn-outline lab-fb-capture">지금 지도 담기</button>
-        <span class="lab-fb-hint lab-fb-paste-hint">붙여넣기(Ctrl+V)도 됩니다</span>
+        <label class="btn btn-sm btn-outline lab-fb-file">${t('이미지 고르기')}<input type="file" class="lab-fb-file-input" accept="image/*" hidden></label>
+        <button type="button" class="btn btn-sm btn-outline lab-fb-capture">${t('지금 지도 담기')}</button>
+        <span class="lab-fb-hint lab-fb-paste-hint">${t('붙여넣기(Ctrl+V)도 됩니다')}</span>
       </div>
       <div class="lab-fb-preview" hidden>
-        <img alt="${escapeHtml(name)} 첨부 이미지 미리보기">
-        <button type="button" class="lab-fb-remove" aria-label="이미지 빼기">&times;</button>
+        <img alt="${t('{name} 첨부 이미지 미리보기', { name: escapeHtml(name) })}">
+        <button type="button" class="lab-fb-remove" aria-label="${t('이미지 빼기')}">&times;</button>
       </div>
       <div class="lab-fb-error lab-fb-image-error" role="alert"></div>`;
     el.querySelector('textarea').value = d.text;
@@ -232,20 +233,20 @@ export class LabFeedbackPanel {
     try {
       this.setImage(name, await encodeImageFile(file));
     } catch (e) {
-      this.imageError(name, e.message || '이미지를 붙이지 못했습니다.');
+      this.imageError(name, e.message || t('이미지를 붙이지 못했습니다.'));
     }
   }
 
   async attachMap(name) {
     try {
       const canvas = await this.captureMap();
-      if (!canvas) throw new Error('담을 지도 화면이 없습니다.');
+      if (!canvas) throw new Error(t('담을 지도 화면이 없습니다.'));
       this.setImage(name, encodeImage(canvas, 'map.jpg'));
     } catch (e) {
       // 교차 출처 배경지도는 캔버스를 읽을 수 없게 만든다(SecurityError)
       this.imageError(name, e?.name === 'SecurityError'
-        ? '지금 배경지도는 캡처할 수 없습니다. 화면을 캡처해 파일로 붙여 주세요.'
-        : (e.message || '지도를 담지 못했습니다.'));
+        ? t('지금 배경지도는 캡처할 수 없습니다. 화면을 캡처해 파일로 붙여 주세요.')
+        : (e.message || t('지도를 담지 못했습니다.')));
     }
   }
 
@@ -288,7 +289,7 @@ export class LabFeedbackPanel {
 
     const btn = q('#lab-fb-submit');
     btn.disabled = true;
-    status.textContent = '보내는 중…';
+    status.textContent = t('보내는 중…');
     try {
       const res = await this.fetchFn(this.endpoint, {
         method: 'POST',
@@ -296,12 +297,12 @@ export class LabFeedbackPanel {
         body: JSON.stringify(r.payload),
       });
       const data = res.ok ? await res.json() : null;
-      if (!data?.ok) throw new Error(data?.error || '보내지 못했습니다. 잠시 뒤에 다시 해 주세요.');
+      if (!data?.ok) throw new Error(data?.error || t('보내지 못했습니다. 잠시 뒤에 다시 해 주세요.'));
       this.drafts.clear();
       this.showDone();
     } catch (e) {
       if (!this.modal) return;
-      status.textContent = e.message && !/fetch|network/i.test(e.message) ? e.message : '보내지 못했습니다. 인터넷 연결을 확인해 주세요.';
+      status.textContent = e.message && !/fetch|network/i.test(e.message) ? e.message : t('보내지 못했습니다. 인터넷 연결을 확인해 주세요.');
       btn.disabled = false;
     }
   }
@@ -311,9 +312,9 @@ export class LabFeedbackPanel {
     const form = this.modal.querySelector('#lab-fb-form');
     form.outerHTML = `
       <div class="modal-body lab-fb-done">
-        <strong>고맙습니다!</strong>
-        <p>보내 주신 의견은 실험 기능을 다듬는 데 씁니다.</p>
-        <button type="button" class="btn btn-primary" id="lab-fb-done-close">닫기</button>
+        <strong>${t('고맙습니다!')}</strong>
+        <p>${t('보내 주신 의견은 실험 기능을 다듬는 데 씁니다.')}</p>
+        <button type="button" class="btn btn-primary" id="lab-fb-done-close">${t('닫기')}</button>
       </div>`;
     this.modal.querySelector('#lab-fb-done-close').addEventListener('click', () => this.close());
   }

@@ -12,6 +12,7 @@ import VectorSource from 'ol/source/Vector';
 import * as math from 'mathjs';
 import { mapManager } from '../core/MapManager.js';
 import { layerManager } from '../core/LayerManager.js';
+import { t as tr } from '../i18n/index.js';
 
 /** 최소제곱 아핀: (x=a·u+b·v+c, y=d·u+e·v+f). 3점 미만·특이 → null. */
 export function computeAffine(gcps) {
@@ -243,7 +244,7 @@ class GeoreferenceTool {
     const img = this.renderState && this.renderState.image;
     map.removeLayer(layer);
     const layerId = layerManager.addLayer({
-      name: name || '지리참조 이미지', type: 'raster', olLayer: layer, source: null, geometryType: 'Raster',
+      name: name || tr('지리참조 이미지'), type: 'raster', olLayer: layer, source: null, geometryType: 'Raster',
     });
     const info = layerManager.getLayer(layerId);
     if (info) {
@@ -275,7 +276,7 @@ class GeoreferenceTool {
         const op = typeof georefData.opacity === 'number' ? georefData.opacity : 0.7;
         const { layer } = makeWarpLayer(img, t, op);
         const layerId = layerManager.addLayer({
-          name: name || '지리참조 이미지', type: 'raster', olLayer: layer, source: null, geometryType: 'Raster',
+          name: name || tr('지리참조 이미지'), type: 'raster', olLayer: layer, source: null, geometryType: 'Raster',
         });
         const info = layerManager.getLayer(layerId);
         if (info) { info.opacity = op; info.georefData = georefData; } // 재저장 시에도 유지

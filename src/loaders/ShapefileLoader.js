@@ -11,6 +11,7 @@ import GeoJSON from 'ol/format/GeoJSON';
 import { layerManager } from '../core/LayerManager.js';
 import { resolveSourceCrs } from '../core/crsResolver.js';
 import { sampleCoordsFromGeoJSON } from '../core/CrsDetector.js';
+import { t } from '../i18n/index.js';
 
 /**
  * shpjs에 넘길 zip에서 .prj를 걷어낸다.
@@ -51,7 +52,7 @@ class ShapefileLoader {
     } else if (ext === 'shp' || ext === 'dbf' || ext === 'shx' || ext === 'prj') {
       return this.handleShapefileComponent(file);
     } else {
-      throw new Error('지원하지 않는 파일 형식입니다.');
+      throw new Error(t('지원하지 않는 파일 형식입니다.'));
     }
   }
 
@@ -150,7 +151,7 @@ class ShapefileLoader {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => resolve(e.target.result);
-      reader.onerror = () => reject(new Error('파일 읽기 실패'));
+      reader.onerror = () => reject(new Error(t('파일 읽기 실패')));
       reader.readAsArrayBuffer(file);
     });
   }
@@ -159,7 +160,7 @@ class ShapefileLoader {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => resolve(e.target.result);
-      reader.onerror = () => reject(new Error('파일 읽기 실패'));
+      reader.onerror = () => reject(new Error(t('파일 읽기 실패')));
       reader.readAsText(file);
     });
   }
@@ -228,11 +229,11 @@ class ShapefileLoader {
             resolve(await this.createLayerFromGeoJSON(geojson, name, prjContent));
           }
         } catch (error) {
-          reject(new Error('Shapefile 파싱 실패: ' + error.message));
+          reject(new Error(t('Shapefile 파싱 실패: {msg}', { msg: error.message })));
         }
       };
 
-      reader.onerror = () => reject(new Error('파일 읽기 실패'));
+      reader.onerror = () => reject(new Error(t('파일 읽기 실패')));
       reader.readAsArrayBuffer(file);
     });
   }
@@ -269,7 +270,7 @@ class ShapefileLoader {
     });
 
     if (features.length === 0) {
-      throw new Error('Shapefile에 피처가 없습니다.');
+      throw new Error(t('Shapefile에 피처가 없습니다.'));
     }
 
     const layerId = layerManager.addLayer({
@@ -290,7 +291,7 @@ class ShapefileLoader {
   /**
    * URL로부터 Shapefile 로드
    */
-  async loadFromUrl(url, name = '새 레이어') {
+  async loadFromUrl(url, name = t('새 레이어')) {
     try {
       const geojson = await shp(url);
 
@@ -304,7 +305,7 @@ class ShapefileLoader {
       }
       return await this.createLayerFromGeoJSON(geojson, name);
     } catch (error) {
-      throw new Error('Shapefile 로드 실패: ' + error.message);
+      throw new Error(t('Shapefile 로드 실패: {msg}', { msg: error.message }));
     }
   }
 }

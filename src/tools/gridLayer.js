@@ -13,6 +13,7 @@ import Polygon from 'ol/geom/Polygon';
 import { layerManager } from '../core/LayerManager.js';
 import { choroplethTool } from './ChoroplethTool.js';
 import { aggregateToGrid, estimateCellCount } from './gridAggregate.js';
+import { t } from '../i18n/index.js';
 
 /** 이보다 칸이 많아지면 그리지 않는다. 폴리곤 수가 폭발해 지도가 멈춘다. */
 export const GRID_CELL_LIMIT = 20000;
@@ -36,14 +37,16 @@ export function createGridLayer(name, points, options = {}) {
   const { cellSize, method = 'count', field, includeEmpty = false } = options;
 
   if (!points || points.length === 0) {
-    throw new Error('지도에 표시할 수 있는 좌표가 없습니다.');
+    throw new Error(t('지도에 표시할 수 있는 좌표가 없습니다.'));
   }
 
   const estimated = estimateCellCount(points, cellSize);
   if (estimated > GRID_CELL_LIMIT) {
     throw new Error(
-      `격자가 너무 촘촘합니다 (약 ${estimated.toLocaleString()}칸). ` +
-      `${GRID_CELL_LIMIT.toLocaleString()}칸 아래가 되도록 격자 크기를 키워 주세요.`
+      t('격자가 너무 촘촘합니다 (약 {count}칸). {limit}칸 아래가 되도록 격자 크기를 키워 주세요.', {
+        count: estimated.toLocaleString(),
+        limit: GRID_CELL_LIMIT.toLocaleString()
+      })
     );
   }
 

@@ -9,6 +9,7 @@ import { layerCombineTool, MAX_SPLIT_LAYERS } from '../../tools/LayerCombineTool
 import { layerManager } from '../../core/LayerManager.js';
 import { buildLayerOptions, resolveInitialLayerId } from '../../utils/layerSelect.js';
 import { showAlert } from '../../utils/dialogs.js';
+import { t } from '../../i18n/index.js';
 
 class LayerSplitPanel {
   constructor() {
@@ -19,7 +20,7 @@ class LayerSplitPanel {
   show(layerId = null) {
     const layers = layerCombineTool.getCompatibleLayers();
     if (layers.length === 0) {
-      showAlert('나눌 수 있는 레이어가 없습니다.\n(객체가 있는 벡터 레이어가 필요합니다)');
+      showAlert(t('나눌 수 있는 레이어가 없습니다.\n(객체가 있는 벡터 레이어가 필요합니다)'));
       return;
     }
 
@@ -45,50 +46,50 @@ class LayerSplitPanel {
 
     return `<div class="choropleth-content" style="width: 420px;">
       <div class="choropleth-header">
-        <h3>레이어 나누기</h3>
+        <h3>${t('레이어 나누기')}</h3>
         <button class="choropleth-close" id="split-close">&times;</button>
       </div>
       <div class="choropleth-body">
         <div class="choropleth-form-group">
-          <label for="split-layer">나눌 레이어</label>
+          <label for="split-layer">${t('나눌 레이어')}</label>
           <select id="split-layer">${layerOptions}</select>
         </div>
 
         <div class="choropleth-form-group">
-          <label for="split-mode">나누는 기준</label>
+          <label for="split-mode">${t('나누는 기준')}</label>
           <select id="split-mode">
-            <option value="field" selected>속성값 기준 (같은 값끼리 묶기)</option>
-            <option value="feature">객체별 (하나씩 나누기)</option>
+            <option value="field" selected>${t('속성값 기준 (같은 값끼리 묶기)')}</option>
+            <option value="feature">${t('객체별 (하나씩 나누기)')}</option>
           </select>
         </div>
 
         <div class="choropleth-form-group" id="split-field-group">
-          <label for="split-field">기준 필드</label>
+          <label for="split-field">${t('기준 필드')}</label>
           <select id="split-field"></select>
-          <small class="form-hint">이 필드의 값이 그대로 레이어 이름이 됩니다 (시도로 나누면 '강원', '경기' …).</small>
+          <small class="form-hint">${t("이 필드의 값이 그대로 레이어 이름이 됩니다 (시도로 나누면 '강원', '경기' …).")}</small>
         </div>
 
         <div class="choropleth-form-group" id="split-name-group" style="display:none">
-          <label for="split-name-field">레이어 이름에 쓸 필드</label>
+          <label for="split-name-field">${t('레이어 이름에 쓸 필드')}</label>
           <select id="split-name-field"></select>
         </div>
 
         <div class="join-preview" id="split-preview">
           <div class="preview-stats">
-            <div class="stat-item"><span class="stat-label">만들어질 레이어:</span> <span id="split-count">-</span></div>
+            <div class="stat-item"><span class="stat-label">${t('만들어질 레이어:')}</span> <span id="split-count">-</span></div>
           </div>
         </div>
 
         <div class="choropleth-form-group">
           <label class="field-checkbox">
             <input type="checkbox" id="split-remove-source">
-            <span>나눈 뒤 원본 레이어 삭제</span>
+            <span>${t('나눈 뒤 원본 레이어 삭제')}</span>
           </label>
         </div>
       </div>
       <div class="choropleth-footer">
-        <button class="btn btn-secondary" id="split-cancel">취소</button>
-        <button class="btn btn-primary" id="split-apply" disabled>나누기</button>
+        <button class="btn btn-secondary" id="split-cancel">${t('취소')}</button>
+        <button class="btn btn-primary" id="split-apply" disabled>${t('나누기')}</button>
       </div>
     </div>`;
   }
@@ -121,8 +122,8 @@ class LayerSplitPanel {
     nameGroup.style.display = mode === 'feature' ? '' : 'none';
 
     if (!this.currentLayerId) {
-      fieldSelect.innerHTML = '<option value="">-- 먼저 레이어를 선택하세요 --</option>';
-      nameSelect.innerHTML = '<option value="">-- 먼저 레이어를 선택하세요 --</option>';
+      fieldSelect.innerHTML = '<option value="">' + t('-- 먼저 레이어를 선택하세요 --') + '</option>';
+      nameSelect.innerHTML = '<option value="">' + t('-- 먼저 레이어를 선택하세요 --') + '</option>';
       this.updatePreview();
       return;
     }
@@ -130,9 +131,9 @@ class LayerSplitPanel {
     const fields = layerCombineTool.getFields(this.currentLayerId);
     const options = fields.map(f => `<option value="${f}">${f}</option>`).join('');
 
-    fieldSelect.innerHTML = options || '<option value="">속성 필드가 없습니다</option>';
+    fieldSelect.innerHTML = options || '<option value="">' + t('속성 필드가 없습니다') + '</option>';
     fieldSelect.disabled = fields.length === 0;
-    nameSelect.innerHTML = '<option value="">번호 (1, 2, 3…)</option>' + options;
+    nameSelect.innerHTML = '<option value="">' + t('번호 (1, 2, 3…)') + '</option>' + options;
 
     this.updatePreview();
   }
@@ -160,7 +161,7 @@ class LayerSplitPanel {
 
     const tooMany = count > MAX_SPLIT_LAYERS;
     countEl.textContent = count > 0
-      ? `${count}개${tooMany ? ` — 너무 많습니다 (최대 ${MAX_SPLIT_LAYERS}개)` : ''}`
+      ? `${t('{n}개', { n: count })}${tooMany ? ` — ${t('너무 많습니다 (최대 {max}개)', { max: MAX_SPLIT_LAYERS })}` : ''}`
       : '-';
     countEl.style.color = tooMany ? 'var(--color-danger)' : '';
     applyBtn.disabled = count === 0 || tooMany;
@@ -168,7 +169,7 @@ class LayerSplitPanel {
 
   apply() {
     if (!this.currentLayerId) {
-      showAlert('먼저 레이어를 선택해주세요.');
+      showAlert(t('먼저 레이어를 선택해주세요.'));
       return;
     }
 
@@ -187,10 +188,10 @@ class LayerSplitPanel {
           { removeSource }
         );
 
-      showAlert(`레이어를 나눴습니다.\n- 만들어진 레이어: ${result.groupCount}개`);
+      showAlert(t('레이어를 나눴습니다.\n- 만들어진 레이어: {n}개', { n: result.groupCount }));
       this.close();
     } catch (error) {
-      showAlert('나누기 실패: ' + error.message);
+      showAlert(t('나누기 실패: {msg}', { msg: error.message }));
     }
   }
 

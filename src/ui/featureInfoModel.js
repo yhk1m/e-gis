@@ -5,6 +5,7 @@
  * DOM 과 OpenLayers 에 기대지 않는 순수 로직이라 여기서 단위 테스트한다.
  * (legendModel.js 와 같은 분리 방식)
  */
+import { t } from '../i18n/index.js';
 
 // 라벨 필드가 없을 때 제목으로 쓸 이름 후보. 앞에 있는 것부터 찾는다.
 const NAME_FIELD_CANDIDATES = [
@@ -79,7 +80,7 @@ function pickTitle(entries, labelField, index) {
   const firstText = entries.find((e) => typeof e.raw === 'string' && e.raw.trim() !== '');
   if (firstText) return firstText.raw.trim();
 
-  return `피처 ${index + 1}`;
+  return t('피처 {n}', { n: index + 1 });
 }
 
 function featureKey(feature, index) {
