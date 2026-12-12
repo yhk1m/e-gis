@@ -982,3 +982,12 @@ input[type="radio"] {
 @media (max-width: 768px) {
   #menubar .lang-menu { display: none; }
 }
+
+/* 말이 긴 언어에서 머리 줄이 넘칠 때 (AppLayout.initMenubarFit) */
+@media (min-width: 769px) {
+  #menubar.fit-1 .menu-button { padding-left: 7px !important; padding-right: 7px !important; }
+  #menubar.fit-1 .header-privacy-link { display: none; }
+  #menubar.fit-1 .btn-community-primary .btn-community-label { display: none; }
+  #menubar.fit-2 .menu-button { padding-left: 5px !important; padding-right: 5px !important; font-size: 13px !important; }
+  #menubar.fit-2 .about-label { display: none; }
+}

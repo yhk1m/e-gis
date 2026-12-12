@@ -6,6 +6,9 @@ import en from './locales/en.json';
 import ja from './locales/ja.json';
 import zhCN from './locales/zh-CN.json';
 import zhTW from './locales/zh-TW.json';
+import vi from './locales/vi.json';
+import ru from './locales/ru.json';
+import mn from './locales/mn.json';
 
 const require = createRequire(import.meta.url);
 const { collectKeys } = require('../../scripts/i18n-check.cjs');
@@ -13,7 +16,7 @@ const { collectKeys } = require('../../scripts/i18n-check.cjs');
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join(',');
 const keys = [...collectKeys().keys()];
 
-for (const [code, dict] of Object.entries({ en, ja, 'zh-CN': zhCN, 'zh-TW': zhTW })) {
+for (const [code, dict] of Object.entries({ en, ja, 'zh-CN': zhCN, 'zh-TW': zhTW, vi, ru, mn })) {
   describe(`${code} 번역`, () => {
     it('빠진 문구가 없다', () => {
       expect(keys.filter(k => !dict[k])).toEqual([]);

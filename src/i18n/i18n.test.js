@@ -23,6 +23,11 @@ describe('pickLang', () => {
     expect(pickLang(null, ['zh-Hant-TW'])).toBe('zh-TW');
   });
   it('간체', () => { expect(pickLang(null, ['zh'])).toBe('zh-CN'); expect(pickLang(null, ['zh-CN'])).toBe('zh-CN'); });
+  it('베트남어, 러시아어, 몽골어', () => {
+    expect(pickLang(null, ['vi-VN'])).toBe('vi');
+    expect(pickLang(null, ['ru'])).toBe('ru');
+    expect(pickLang(null, ['mn-MN'])).toBe('mn');
+  });
   it('맞는 게 없으면 ko', () => { expect(pickLang(null, ['fr-FR'])).toBe('ko'); expect(pickLang(null, [])).toBe('ko'); });
   it('앞쪽 언어 우선', () => { expect(pickLang(null, ['fr', 'ko-KR', 'en'])).toBe('ko'); });
 });

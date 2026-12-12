@@ -20,7 +20,7 @@ describe('langMenu', () => {
   });
   it('언어가 있는 어족만 묶음으로', () => {
     const names = [...mk().el.querySelectorAll('.lang-group-name')].map(n => n.textContent);
-    expect(names).toEqual(['중국티베트어족', '일본어족', '인도유럽어족']);
+    expect(names).toEqual(['중국티베트어족', '일본어족', '인도유럽어족', '오스트로아시아어족', '몽골어족']);
   });
   it('모든 언어가 한 번씩', () => { expect(mk().opts.map(o => o.dataset.code).sort()).toEqual([...LANGUAGES.map(l => l.code)].sort()); });
   it('지금 언어 표시', () => {

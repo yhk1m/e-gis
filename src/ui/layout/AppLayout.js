@@ -157,7 +157,7 @@ export class AppLayout {
                   <line x1="12" y1="16" x2="12" y2="12"></line>
                   <line x1="12" y1="8" x2="12.01" y2="8"></line>
                 </svg>
-                About e-GIS
+                <span class="about-label">About e-GIS</span>
               </button>
               <div class="dropdown-menu" id="menu-about">
                 <a href="/guide" class="dropdown-item dropdown-link" id="btn-guide" target="_blank" rel="noopener" title="${tr('e-GIS 사용 설명서')}">
@@ -692,6 +692,30 @@ export class AppLayout {
     this.initToolbarCollapse();
     this.setFavicon();
     this.initLangMenu();
+    this.initMenubarFit();
+  }
+
+  /**
+   * 말이 긴 언어(러시아어, 몽골어 등)에서 머리 줄이 창보다 넓어지면 두 단계로 줄인다.
+   * fit-1: 메뉴 사이 여백을 줄이고 개인정보 링크, 데이터 불러오기 글자를 뺀다.
+   * fit-2: 메뉴 글자를 조금 작게 하고 About 글자를 뺀다 (아이콘과 title 은 남음).
+   */
+  initMenubarFit() {
+    const bar = document.getElementById('menubar');
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const fit = () => {
+      bar.classList.remove('fit-1', 'fit-2');
+      if (bar.scrollWidth <= bar.clientWidth) return;
+      bar.classList.add('fit-1');
+      if (bar.scrollWidth > bar.clientWidth) bar.classList.add('fit-2');
+    };
+    let raf = 0;
+    const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+    const ro = new ResizeObserver(schedule);
+    ro.observe(bar);
+    bar.querySelectorAll('.menu-left, .menu-right').forEach(el => ro.observe(el));
+    if (document.fonts?.ready) document.fonts.ready.then(schedule);
+    schedule();
   }
 
   /**

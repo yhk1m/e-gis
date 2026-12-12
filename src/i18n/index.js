@@ -22,6 +22,9 @@ export function pickLang(saved, browserLangs = []) {
     if (l.startsWith('ko')) return 'ko';
     if (l.startsWith('en')) return 'en';
     if (l.startsWith('ja')) return 'ja';
+    if (l.startsWith('vi')) return 'vi';
+    if (l.startsWith('ru')) return 'ru';
+    if (l.startsWith('mn')) return 'mn';
     if (l.startsWith('zh')) return /hant|tw|hk|mo/.test(l) ? 'zh-TW' : 'zh-CN';
   }
   return 'ko';
