@@ -37,7 +37,7 @@ export class AppLayout {
         <div class="menu-center">
           <div class="menu-items">
             <div class="menu-item dropdown" data-menu="project">
-              <button class="menu-button" title="${tr('프로젝트')}"><span class="menu-btn-icon">📁</span><span class="menu-btn-label">${tr('프로젝트')}</span></button>
+              <button class="menu-button" title="${tr('프로젝트')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="menu-btn-label">${tr('프로젝트')}</span></button>
               <div class="dropdown-menu" id="menu-project">
                 <div class="dropdown-item" data-action="project-new">${tr('새 프로젝트')}</div>
                 <div class="dropdown-divider"></div>
@@ -53,7 +53,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="edit">
-              <button class="menu-button" title="${tr('편집')}"><span class="menu-btn-icon">✏️</span><span class="menu-btn-label">${tr('편집')}</span></button>
+              <button class="menu-button" title="${tr('편집')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="menu-btn-label">${tr('편집')}</span></button>
               <div class="dropdown-menu" id="menu-edit">
                 <div class="dropdown-item" data-action="edit-merge">${tr('피처 합치기')}</div>
                 <div class="dropdown-item" data-action="edit-split">${tr('피처 자르기')}</div>
@@ -64,7 +64,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="view">
-              <button class="menu-button" title="${tr('보기')}"><span class="menu-btn-icon">🔍</span><span class="menu-btn-label">${tr('보기')}</span></button>
+              <button class="menu-button" title="${tr('보기')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="menu-btn-label">${tr('보기')}</span></button>
               <div class="dropdown-menu" id="menu-view">
                 <div class="dropdown-item" data-action="view-zoom-in">${tr('확대')}</div>
                 <div class="dropdown-item" data-action="view-zoom-out">${tr('축소')}</div>
@@ -78,7 +78,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="layer">
-              <button class="menu-button" title="${tr('레이어')}"><span class="menu-btn-icon">📑</span><span class="menu-btn-label">${tr('레이어')}</span></button>
+              <button class="menu-button" title="${tr('레이어')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><span class="menu-btn-label">${tr('레이어')}</span></button>
               <div class="dropdown-menu" id="menu-layer">
                 <div class="dropdown-item" data-action="layer-from-coords">${tr('좌표 데이터 가져오기')}</div>
                 <div class="dropdown-item" data-action="layer-remove">${tr('레이어 삭제')}</div>
@@ -98,7 +98,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="measure">
-              <button class="menu-button" title="${tr('측정')}"><span class="menu-btn-icon">📏</span><span class="menu-btn-label">${tr('측정')}</span></button>
+              <button class="menu-button" title="${tr('측정')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3 8.7 2.7a1 1 0 0 0-1.4 0L2.7 7.3a1 1 0 0 0 0 1.4l12.6 12.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z"/><path d="m7.5 10.5 2-2"/><path d="m10.5 13.5 2-2"/><path d="m13.5 16.5 2-2"/></svg></span><span class="menu-btn-label">${tr('측정')}</span></button>
               <div class="dropdown-menu" id="menu-measure">
                 <div class="dropdown-item" data-action="analysis-measure-distance">${tr('거리 측정')}</div>
                 <div class="dropdown-item" data-action="analysis-measure-area">${tr('면적 측정')}</div>
@@ -107,7 +107,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="vector-analysis">
-              <button class="menu-button" title="${tr('벡터 분석')}"><span class="menu-btn-icon">📊</span><span class="menu-btn-label">${tr('벡터 분석')}</span></button>
+              <button class="menu-button" title="${tr('벡터 분석')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="9" cy="18" r="2"/><path d="m7.8 6.7 8.4 1"/><path d="m16.8 9.6-6.6 7"/><path d="M6.6 7.9 8.4 16"/></svg></span><span class="menu-btn-label">${tr('벡터 분석')}</span></button>
               <div class="dropdown-menu" id="menu-vector-analysis">
                 <div class="dropdown-item" data-action="analysis-grid">${tr('격자 만들기')}</div>
                 <div class="dropdown-item" data-action="analysis-buffer">${tr('버퍼 분석')}</div>
@@ -119,7 +119,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="raster-analysis">
-              <button class="menu-button" title="${tr('래스터 분석')}"><span class="menu-btn-icon">🏔</span><span class="menu-btn-label">${tr('래스터 분석')}</span></button>
+              <button class="menu-button" title="${tr('래스터 분석')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 20 6-11 4 6 2-3 6 8z"/></svg></span><span class="menu-btn-label">${tr('래스터 분석')}</span></button>
               <div class="dropdown-menu" id="menu-raster-analysis">
                 <div class="dropdown-item" data-action="analysis-terrain">${tr('해발고도 (지형음영)')}</div>
                 <div class="dropdown-item" data-action="analysis-slope">${tr('경사도 (Slope)')}</div>
@@ -132,7 +132,7 @@ export class AppLayout {
               </div>
             </div>
             <div class="menu-item dropdown" data-menu="thematic-map">
-              <button class="menu-button" title="${tr('주제도')}"><span class="menu-btn-icon">🗺️</span><span class="menu-btn-label">${tr('주제도')}</span></button>
+              <button class="menu-button" title="${tr('주제도')}"><span class="menu-btn-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg></span><span class="menu-btn-label">${tr('주제도')}</span></button>
               <div class="dropdown-menu" id="menu-thematic-map">
                 <div class="dropdown-item" data-action="analysis-choropleth">${tr('단계구분도')}</div>
                 <div class="dropdown-item" data-action="analysis-time-series" data-lab="time-series" hidden>${tr('시계열 단계구분도')}</div>
@@ -519,7 +519,7 @@ export class AppLayout {
                 <p>${tr('파일·폴더를 드래그하거나<br>클릭하여 업로드')}</p>
                 <p class="file-types">${tr('GeoJSON, Shapefile(ZIP/폴더), GPKG, DEM(TIF/IMG)')}</p>
               </div>
-              <button type="button" class="btn btn-sm" id="btn-open-folder" style="width:100%;margin-top:8px;">📁 ${tr('Shapefile 폴더 열기')}</button>
+              <button type="button" class="btn btn-sm" id="btn-open-folder" style="width:100%;margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>${tr('Shapefile 폴더 열기')}</button>
               <p class="file-types" style="margin-top:6px;opacity:0.7;font-size:11px;">${tr('Shapefile은 폴더째 드래그하거나 ZIP으로 넣으면 속성(.dbf)까지 함께 불러옵니다.')}</p>
             </div>
           </div>

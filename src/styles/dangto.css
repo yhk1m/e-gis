@@ -991,3 +991,9 @@ input[type="radio"] {
   #menubar.fit-2 .menu-button { padding-left: 5px !important; padding-right: 5px !important; font-size: 13px !important; }
   #menubar.fit-2 .about-label { display: none; }
 }
+
+/* 좁은 창 메뉴 아이콘(선 SVG) */
+.menu-btn-icon svg { display: block; }
+@media (max-width: 1100px) and (min-width: 769px) {
+  .menu-btn-icon { display: inline-flex !important; align-items: center; }
+}
