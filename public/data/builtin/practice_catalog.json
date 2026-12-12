@@ -13,7 +13,25 @@
         "file": "practice/Point Data/서울_의료복지시설현황.xlsx",
         "latColumn": "Latitude",
         "lonColumn": "Longitude",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Seoul medical and welfare facilities",
+            "description": "235 geocoded medical and welfare facilities"
+          },
+          "ja": {
+            "name": "ソウルの医療福祉施設",
+            "description": "ジオコーディング済みの医療、福祉施設 235 地点"
+          },
+          "zh-CN": {
+            "name": "首尔医疗福利设施",
+            "description": "已地理编码的医疗、福利设施 235 处"
+          },
+          "zh-TW": {
+            "name": "首爾醫療福利設施",
+            "description": "已地理編碼的醫療、福利設施 235 處"
+          }
+        }
       },
       {
         "id": "seoul-starbucks",
@@ -23,7 +41,25 @@
         "file": "practice/Point Data/서울_스타벅스_매장.xlsx",
         "latColumn": "Latitude",
         "lonColumn": "Longitude",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Starbucks stores in Seoul",
+            "description": "692 Starbucks stores in Seoul, store name, road address (2026.07.)"
+          },
+          "ja": {
+            "name": "ソウルのスターバックス店舗",
+            "description": "ソウルのスターバックス 692 店舗、店舗名、道路名住所 (2026.07.)"
+          },
+          "zh-CN": {
+            "name": "首尔星巴克门店",
+            "description": "首尔星巴克门店 692 家，门店名称、道路名地址 (2026.07.)"
+          },
+          "zh-TW": {
+            "name": "首爾星巴克門市",
+            "description": "首爾星巴克門市 692 家，門市名稱、道路名地址 (2026.07.)"
+          }
+        }
       },
       {
         "id": "korea-mcdonalds",
@@ -33,7 +69,25 @@
         "file": "practice/Point Data/전국_맥도날드_매장.xlsx",
         "latColumn": "latitude",
         "lonColumn": "longitude",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "McDonald's stores in Korea",
+            "description": "404 McDonald's stores nationwide, store name, address, province, district, phone (2026.07.)"
+          },
+          "ja": {
+            "name": "全国のマクドナルド店舗",
+            "description": "全国のマクドナルド 404 店舗、店舗名、住所、市道、区郡、電話番号 (2026.07.)"
+          },
+          "zh-CN": {
+            "name": "韩国麦当劳门店",
+            "description": "全国麦当劳门店 404 家，门店名称、地址、市道、区郡、电话 (2026.07.)"
+          },
+          "zh-TW": {
+            "name": "韓國麥當勞門市",
+            "description": "全國麥當勞門市 404 家，門市名稱、地址、市道、區郡、電話 (2026.07.)"
+          }
+        }
       },
       {
         "id": "seoul-subway-line2",
@@ -41,16 +95,70 @@
         "description": "2호선 역 51개 지점(지선 포함), 역명(sub_nm). '2호선 8~9시 승하차'와 결합해 도형표현도로",
         "type": "spatial",
         "file": "practice/Point Data/서울_지하철_2호선_역.geojson",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Seoul Subway Line 2 stations",
+            "description": "51 Line 2 stations (with branches), station name (sub_nm). Join with 'Line 2 riders, 8 to 9 a.m.' for a proportional symbol map"
+          },
+          "ja": {
+            "name": "ソウル地下鉄2号線の駅",
+            "description": "2号線の駅 51 地点（支線を含む）、駅名 (sub_nm)。「2号線 8〜9時の乗降」と結合して図形表現図に"
+          },
+          "zh-CN": {
+            "name": "首尔地铁2号线车站",
+            "description": "2号线车站 51 处（含支线），站名 (sub_nm)。与「2号线 8~9 点上下车」连接后可做比例符号图"
+          },
+          "zh-TW": {
+            "name": "首爾地鐵2號線車站",
+            "description": "2號線車站 51 處（含支線），站名 (sub_nm)。與「2號線 8~9 點上下車」連結後可做比例符號圖"
+          }
+        }
       }
-    ]
+    ],
+    "i18n": {
+      "en": {
+        "name": "Point data",
+        "description": "Practice data as points. Latitude and longitude become a point layer"
+      },
+      "ja": {
+        "name": "ポイントデータ",
+        "description": "ポイント形式の練習データ。緯度経度をポイントレイヤーとして読み込みます"
+      },
+      "zh-CN": {
+        "name": "点数据",
+        "description": "点形式的练习数据，将经纬度加载为点图层"
+      },
+      "zh-TW": {
+        "name": "點資料",
+        "description": "點形式的練習資料，將經緯度載入為點圖層"
+      }
+    }
   },
   {
     "id": "line-data",
     "name": "Line Data(선)",
     "icon": "📏",
     "description": "선(라인) 형태의 실습 데이터",
-    "datasets": []
+    "datasets": [],
+    "i18n": {
+      "en": {
+        "name": "Line data",
+        "description": "Practice data as lines"
+      },
+      "ja": {
+        "name": "ラインデータ",
+        "description": "ライン形式の練習データ"
+      },
+      "zh-CN": {
+        "name": "线数据",
+        "description": "线形式的练习数据"
+      },
+      "zh-TW": {
+        "name": "線資料",
+        "description": "線形式的練習資料"
+      }
+    }
   },
   {
     "id": "area-data",
@@ -65,7 +173,25 @@
         "type": "spatial",
         "folder": "행정경계",
         "file": "practice/Area Data/행정경계/대한민국 시군구.geojson",
-        "source": "KOSTAT (통계청)"
+        "source": "KOSTAT (통계청)",
+        "i18n": {
+          "en": {
+            "name": "South Korea cities, counties and districts",
+            "description": "252 city, county and district boundaries (2025)"
+          },
+          "ja": {
+            "name": "韓国の市郡区",
+            "description": "市郡区 252 の境界 (2025)"
+          },
+          "zh-CN": {
+            "name": "韩国市郡区",
+            "description": "252 个市郡区边界 (2025)"
+          },
+          "zh-TW": {
+            "name": "韓國市郡區",
+            "description": "252 個市郡區邊界 (2025)"
+          }
+        }
       },
       {
         "id": "korea-sido-20260701",
@@ -74,7 +200,25 @@
         "type": "spatial",
         "folder": "행정경계",
         "file": "practice/Area Data/행정경계/대한민국 시도(2026.07.01.~).geojson",
-        "source": "KOSTAT (통계청)"
+        "source": "KOSTAT (통계청)",
+        "i18n": {
+          "en": {
+            "name": "South Korea provinces (from 2026.07.01.)",
+            "description": "16 province boundaries, after Jeonnam and Gwangju merged"
+          },
+          "ja": {
+            "name": "韓国の市道（2026.07.01.〜）",
+            "description": "市道 16 の境界、全南と光州の統合後"
+          },
+          "zh-CN": {
+            "name": "韩国市道（2026.07.01.~）",
+            "description": "16 个市道边界，全南与光州合并后"
+          },
+          "zh-TW": {
+            "name": "韓國市道（2026.07.01.~）",
+            "description": "16 個市道邊界，全南與光州合併後"
+          }
+        }
       },
       {
         "id": "korea-sido-20260630",
@@ -83,7 +227,25 @@
         "type": "spatial",
         "folder": "행정경계",
         "file": "practice/Area Data/행정경계/대한민국 시도(~2026.06.30.).geojson",
-        "source": "KOSTAT (통계청)"
+        "source": "KOSTAT (통계청)",
+        "i18n": {
+          "en": {
+            "name": "South Korea provinces (until 2026.06.30.)",
+            "description": "17 province boundaries, before Jeonnam and Gwangju merged"
+          },
+          "ja": {
+            "name": "韓国の市道（〜2026.06.30.）",
+            "description": "市道 17 の境界、全南と光州の統合前"
+          },
+          "zh-CN": {
+            "name": "韩国市道（~2026.06.30.）",
+            "description": "17 个市道边界，全南与光州合并前"
+          },
+          "zh-TW": {
+            "name": "韓國市道（~2026.06.30.）",
+            "description": "17 個市道邊界，全南與光州合併前"
+          }
+        }
       },
       {
         "id": "seoul-gu",
@@ -92,7 +254,25 @@
         "type": "spatial",
         "folder": "행정경계",
         "file": "practice/Area Data/행정경계/서울 자치구.geojson",
-        "source": "KOSTAT (통계청)"
+        "source": "KOSTAT (통계청)",
+        "i18n": {
+          "en": {
+            "name": "Seoul districts",
+            "description": "25 autonomous district boundaries of Seoul (2025)"
+          },
+          "ja": {
+            "name": "ソウルの自治区",
+            "description": "ソウル特別市の自治区 25 の境界 (2025)"
+          },
+          "zh-CN": {
+            "name": "首尔自治区",
+            "description": "首尔特别市 25 个自治区边界 (2025)"
+          },
+          "zh-TW": {
+            "name": "首爾自治區",
+            "description": "首爾特別市 25 個自治區邊界 (2025)"
+          }
+        }
       },
       {
         "id": "world-countries",
@@ -101,16 +281,70 @@
         "type": "spatial",
         "folder": "행정경계",
         "file": "practice/Area Data/행정경계/세계 국가.geojson",
-        "source": "Natural Earth"
+        "source": "Natural Earth",
+        "i18n": {
+          "en": {
+            "name": "World countries",
+            "description": "177 country boundaries (with population and estimated GDP)"
+          },
+          "ja": {
+            "name": "世界の国",
+            "description": "177 か国の境界（人口、GDP 推定値つき）"
+          },
+          "zh-CN": {
+            "name": "世界国家",
+            "description": "177 个国家边界（含人口、GDP 估计值）"
+          },
+          "zh-TW": {
+            "name": "世界國家",
+            "description": "177 個國家邊界（含人口、GDP 估計值）"
+          }
+        }
       }
-    ]
+    ],
+    "i18n": {
+      "en": {
+        "name": "Area data",
+        "description": "Practice data as polygons. Administrative boundaries are the base for joining attribute data"
+      },
+      "ja": {
+        "name": "ポリゴンデータ",
+        "description": "ポリゴン形式の練習データ。行政境界は属性データを結合する土台になります"
+      },
+      "zh-CN": {
+        "name": "面数据",
+        "description": "面形式的练习数据，行政边界是连接属性数据的底图"
+      },
+      "zh-TW": {
+        "name": "面資料",
+        "description": "面形式的練習資料，行政邊界是連結屬性資料的底圖"
+      }
+    }
   },
   {
     "id": "raster-data",
     "name": "Raster Data(래스터)",
     "icon": "🏔",
     "type": "raster",
-    "description": "한반도 전체(270m)와 광역자치단체별(90m) DEM GeoTIFF, 폴더를 열어 여러 개를 골라 한꺼번에 불러옵니다"
+    "description": "한반도 전체(270m)와 광역자치단체별(90m) DEM GeoTIFF, 폴더를 열어 여러 개를 골라 한꺼번에 불러옵니다",
+    "i18n": {
+      "en": {
+        "name": "Raster data",
+        "description": "DEM GeoTIFFs for the whole Korean Peninsula (270 m) and each province (90 m). Open a folder to pick several and load them at once"
+      },
+      "ja": {
+        "name": "ラスタデータ",
+        "description": "朝鮮半島全体 (270m) と広域自治体ごと (90m) の DEM GeoTIFF。フォルダを開いて複数選び、まとめて読み込みます"
+      },
+      "zh-CN": {
+        "name": "栅格数据",
+        "description": "朝鲜半岛全境 (270m) 与各广域自治团体 (90m) 的 DEM GeoTIFF，打开文件夹可多选并一次加载"
+      },
+      "zh-TW": {
+        "name": "網格資料",
+        "description": "朝鮮半島全境 (270m) 與各廣域自治團體 (90m) 的 DEM GeoTIFF，打開資料夾可多選並一次載入"
+      }
+    }
   },
   {
     "id": "flow-data",
@@ -124,9 +358,45 @@
         "description": "16개 시도 간 이동자수 행렬, 중력 모형으로 만든 가상 값. 실제 자료는 KOSIS 국내인구이동통계로 교체 예정",
         "type": "flow",
         "file": "practice/Flow Data/시도간_인구이동_예시.xlsx",
-        "source": "예시 자료"
+        "source": "예시 자료",
+        "i18n": {
+          "en": {
+            "name": "Migration between provinces (sample, made-up numbers)",
+            "description": "Matrix of movers among 16 provinces, made-up values from a gravity model. Will be replaced with KOSIS domestic migration statistics"
+          },
+          "ja": {
+            "name": "市道間の人口移動（例示データ、架空の数値）",
+            "description": "市道 16 間の移動者数行列、重力モデルで作った架空の値。実データは KOSIS 国内人口移動統計に差し替え予定"
+          },
+          "zh-CN": {
+            "name": "市道间人口迁移（示例数据，虚构数值）",
+            "description": "16 个市道间迁移人数矩阵，用引力模型生成的虚构值。实际数据将替换为 KOSIS 国内人口迁移统计"
+          },
+          "zh-TW": {
+            "name": "市道間人口遷移（範例資料，虛構數值）",
+            "description": "16 個市道間遷移人數矩陣，用引力模型產生的虛構值。實際資料將替換為 KOSIS 國內人口遷移統計"
+          }
+        }
       }
-    ]
+    ],
+    "i18n": {
+      "en": {
+        "name": "Flow data",
+        "description": "Movement between regions (origin, destination, amount). Draw curves in Thematic map › Flow map. Use with administrative boundaries"
+      },
+      "ja": {
+        "name": "フローデータ",
+        "description": "地域間の移動量（出発、到着、量）。主題図 › 流線図で曲線として描きます。行政境界と一緒に使ってください"
+      },
+      "zh-CN": {
+        "name": "流数据",
+        "description": "地区间流动量（出发、到达、数量），在 专题地图 › 流向图 中绘制曲线，请与行政边界一起使用"
+      },
+      "zh-TW": {
+        "name": "流量資料",
+        "description": "地區間流動量（出發、抵達、數量），在 主題地圖 › 流線圖 中繪製曲線，請與行政邊界一起使用"
+      }
+    }
   },
   {
     "id": "attribute-data",
@@ -141,7 +411,25 @@
         "type": "attribute",
         "file": "practice/Attribute Data/서울_자치구별_고령인구비율.csv",
         "keyColumn": "gu_nm",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Elderly population ratio by Seoul district",
+            "description": "Elderly ratio and total population by district (2026.06). Join with Seoul districts"
+          },
+          "ja": {
+            "name": "ソウル自治区別の高齢人口比率",
+            "description": "自治区別の高齢人口比率、総人口 (2026.06)。ソウルの自治区境界と結合"
+          },
+          "zh-CN": {
+            "name": "首尔各自治区老年人口比例",
+            "description": "各自治区老年人口比例、总人口 (2026.06)，与首尔自治区边界连接"
+          },
+          "zh-TW": {
+            "name": "首爾各自治區高齡人口比例",
+            "description": "各自治區高齡人口比例、總人口 (2026.06)，與首爾自治區邊界連結"
+          }
+        }
       },
       {
         "id": "korea-sido-population",
@@ -150,7 +438,25 @@
         "type": "attribute",
         "file": "practice/Attribute Data/korea_sido_population.xlsx",
         "keyColumn": "code",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Population by province",
+            "description": "Total population, male and female, households and density for 17 provinces. Join with South Korea provinces (until 2026.06.30.)"
+          },
+          "ja": {
+            "name": "市道別人口",
+            "description": "市道 17 の総人口、男女、世帯数、人口密度。韓国の市道（〜2026.06.30.）と結合"
+          },
+          "zh-CN": {
+            "name": "各市道人口",
+            "description": "17 个市道的总人口、男女、户数、人口密度，与韩国市道（~2026.06.30.）连接"
+          },
+          "zh-TW": {
+            "name": "各市道人口",
+            "description": "17 個市道的總人口、男女、戶數、人口密度，與韓國市道（~2026.06.30.）連結"
+          }
+        }
       },
       {
         "id": "korea-sido-population-20260701",
@@ -159,7 +465,25 @@
         "type": "attribute",
         "file": "practice/Attribute Data/korea_sido_population_20260701.xlsx",
         "keyColumn": "code",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Population by province (from 2026.7.1)",
+            "description": "Total population, male and female, households and density for 16 provinces. Join with South Korea provinces (from 2026.07.01.)"
+          },
+          "ja": {
+            "name": "市道別人口（2026.7.1〜）",
+            "description": "市道 16 の総人口、男女、世帯数、人口密度。韓国の市道（2026.07.01.〜）と結合"
+          },
+          "zh-CN": {
+            "name": "各市道人口（2026.7.1~）",
+            "description": "16 个市道的总人口、男女、户数、人口密度，与韩国市道（2026.07.01.~）连接"
+          },
+          "zh-TW": {
+            "name": "各市道人口（2026.7.1~）",
+            "description": "16 個市道的總人口、男女、戶數、人口密度，與韓國市道（2026.07.01.~）連結"
+          }
+        }
       },
       {
         "id": "korea-sido-grdp",
@@ -168,7 +492,25 @@
         "type": "attribute",
         "file": "practice/Attribute Data/korea_sido_grdp.xlsx",
         "keyColumn": "code",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "GRDP by province",
+            "description": "GRDP, GRDP per person and growth rate for 17 provinces. Join with South Korea provinces (until 2026.06.30.)"
+          },
+          "ja": {
+            "name": "市道別 GRDP",
+            "description": "市道 17 の GRDP、1人あたり GRDP、成長率。韓国の市道（〜2026.06.30.）と結合"
+          },
+          "zh-CN": {
+            "name": "各市道 GRDP",
+            "description": "17 个市道的 GRDP、人均 GRDP、增长率，与韩国市道（~2026.06.30.）连接"
+          },
+          "zh-TW": {
+            "name": "各市道 GRDP",
+            "description": "17 個市道的 GRDP、人均 GRDP、成長率，與韓國市道（~2026.06.30.）連結"
+          }
+        }
       },
       {
         "id": "korea-sido-grdp-20260701",
@@ -177,7 +519,25 @@
         "type": "attribute",
         "file": "practice/Attribute Data/korea_sido_grdp_20260701.xlsx",
         "keyColumn": "code",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "GRDP by province (from 2026.7.1)",
+            "description": "GRDP, GRDP per person and growth rate for 16 provinces. Join with South Korea provinces (from 2026.07.01.)"
+          },
+          "ja": {
+            "name": "市道別 GRDP（2026.7.1〜）",
+            "description": "市道 16 の GRDP、1人あたり GRDP、成長率。韓国の市道（2026.07.01.〜）と結合"
+          },
+          "zh-CN": {
+            "name": "各市道 GRDP（2026.7.1~）",
+            "description": "16 个市道的 GRDP、人均 GRDP、增长率，与韩国市道（2026.07.01.~）连接"
+          },
+          "zh-TW": {
+            "name": "各市道 GRDP（2026.7.1~）",
+            "description": "16 個市道的 GRDP、人均 GRDP、成長率，與韓國市道（2026.07.01.~）連結"
+          }
+        }
       },
       {
         "id": "seoul-subway-line2-rush",
@@ -186,8 +546,44 @@
         "type": "attribute",
         "file": "practice/Attribute Data/서울_지하철_2호선_8-9시_승하차.csv",
         "keyColumn": "stn_nm",
-        "source": ""
+        "source": "",
+        "i18n": {
+          "en": {
+            "name": "Line 2 riders, 8 to 9 a.m.",
+            "description": "Boarding and alighting at 8 to 9 a.m. by station (49 stations). Join with 'Seoul Subway Line 2 stations' (sub_nm ↔ stn_nm)"
+          },
+          "ja": {
+            "name": "2号線 8〜9時の乗降",
+            "description": "駅別 8〜9時の乗車、降車人数（49駅）。「ソウル地下鉄2号線の駅」と結合 (sub_nm ↔ stn_nm)"
+          },
+          "zh-CN": {
+            "name": "2号线 8~9 点上下车",
+            "description": "各站 8~9 点上车、下车人数（49 站），与「首尔地铁2号线车站」连接 (sub_nm ↔ stn_nm)"
+          },
+          "zh-TW": {
+            "name": "2號線 8~9 點上下車",
+            "description": "各站 8~9 點上車、下車人數（49 站），與「首爾地鐵2號線車站」連結 (sub_nm ↔ stn_nm)"
+          }
+        }
       }
-    ]
+    ],
+    "i18n": {
+      "en": {
+        "name": "Attribute data",
+        "description": "Data attached to a layer with a table join. Use with the administrative boundaries in Area data"
+      },
+      "ja": {
+        "name": "属性データ",
+        "description": "テーブル結合でレイヤーに付ける属性データ。ポリゴンデータの行政境界と一緒に使ってください"
+      },
+      "zh-CN": {
+        "name": "属性数据",
+        "description": "通过表连接附加到图层的属性数据，请与面数据中的行政边界一起使用"
+      },
+      "zh-TW": {
+        "name": "屬性資料",
+        "description": "透過表格連結附加到圖層的屬性資料，請與面資料中的行政邊界一起使用"
+      }
+    }
   }
 ]
