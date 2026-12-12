@@ -17,7 +17,7 @@ import { tableLoader } from '../../loaders/TableLoader.js';
 import { googleSheetLoader } from '../../loaders/GoogleSheetLoader.js';
 import { publicDataTab } from './publicDataTab.js';
 import { flowPanel } from '../panels/FlowPanel.js';
-import { t } from '../../i18n/index.js';
+import { t, pickLocalized } from '../../i18n/index.js';
 
 const TAB_FOOTER_TEXT = {
   basic: t('점, 선, 면, 흐름, 속성 자료는 눌러서 바로, 래스터는 여러 개 골라 한꺼번에 불러와요'),
@@ -191,7 +191,7 @@ class BuiltinDataDialog {
   _renderSectionHeader(group, count) {
     return `
       <div class="builtin-category-header" data-toggle="${group.id}">
-        <span class="bd-group-name">${groupIcon(group)}${group.name}</span>
+        <span class="bd-group-name">${groupIcon(group)}${pickLocalized(group, 'name')}</span>
         <span class="builtin-badge" style="margin-left:auto; margin-right:8px;">${t('{n}개', { n: count })}</span>
         <svg class="builtin-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
@@ -231,7 +231,7 @@ class BuiltinDataDialog {
       <div class="builtin-category" data-category="${g.id}">
         ${this._renderSectionHeader(g, datasets.length)}
         <div class="builtin-category-body">
-          ${g.description ? `<div class="bd-group-desc">${g.description}</div>` : ''}
+          ${g.description ? `<div class="bd-group-desc">${pickLocalized(g, 'description')}</div>` : ''}
           ${datasets.length === 0 ? '<div style="padding: 14px 16px; font-size: 12px; color: var(--text-muted); text-align: center;">' + t('아직 등록된 데이터가 없습니다.') + '</div>' : ''}
           ${folderHTML}
           ${loose.map(d => this._renderPracticeCard(g, d)).join('')}
@@ -245,8 +245,8 @@ class BuiltinDataDialog {
     return `
       <div class="builtin-dataset-card" data-practice-type="${g.id}" data-id="${d.id}">
         <div class="builtin-dataset-main">
-          <div class="builtin-dataset-name">${svg(ICON[meta.icon] || ICON.file)}${d.name}</div>
-          <div class="builtin-dataset-desc">${d.description || ''}</div>
+          <div class="builtin-dataset-name">${svg(ICON[meta.icon] || ICON.file)}${pickLocalized(d, 'name')}</div>
+          <div class="builtin-dataset-desc">${pickLocalized(d, 'description')}</div>
         </div>
         <div class="builtin-dataset-meta">
           <span class="builtin-badge">${meta.label}</span>
@@ -298,7 +298,7 @@ class BuiltinDataDialog {
       <div class="builtin-category" data-category="raster">
         ${this._renderSectionHeader(group, totalCount)}
         <div class="builtin-category-body">
-          ${group.description ? `<div class="bd-group-desc">${group.description}</div>` : ''}
+          ${group.description ? `<div class="bd-group-desc">${pickLocalized(group, 'description')}</div>` : ''}
           ${emptyMsg}
           ${totalCount > 0 ? `
             <div class="raster-toolbar">
@@ -948,7 +948,9 @@ class BuiltinDataDialog {
     const matchedIds = new Set(matched.map(d => d.id));
 
     cards.forEach(card => {
-      card.style.display = matchedIds.has(card.dataset.id) ? '' : 'none';
+      // 한국어 이름 검색에 더해, 화면 언어로 보이는 이름과 설명으로도 찾는다
+      const shown = matchedIds.has(card.dataset.id) || card.textContent.toLowerCase().includes(kw);
+      card.style.display = shown ? '' : 'none';
     });
 
     // 폴더(래스터 광역자치단체·실습 하위 폴더): 안에 매치된 카드가 있으면 펼치고 보이게
