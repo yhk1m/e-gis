@@ -186,7 +186,7 @@ class MyPagePanel {
                   </div>
                   <div class="officer-item">
                     <span class="officer-label">${tr('이메일')}</span>
-                    <a href="mailto:bgnlkim@gmail.com" class="officer-value">bgnlkim@gmail.com</a>
+                    <a href="mailto:yhk1m@muse.ai" class="officer-value">yhk1m@muse.ai</a>
                   </div>
                 </div>
                 <p class="privacy-help-text">

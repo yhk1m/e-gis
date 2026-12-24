@@ -50,7 +50,7 @@ export function privacyPageHTML(baseUrl = '/') {
       </main>
       <footer class="privacy-page-footer">
         <p>e-GIS - 교육용 GIS 웹 애플리케이션</p>
-        <p>개인정보 보호책임자: 김용현 (bgnlkim@gmail.com)</p>
+        <p>개인정보 보호책임자: 김용현 (yhk1m@muse.ai)</p>
       </footer>
     </div>
   `;

@@ -477,7 +477,7 @@ export class AppLayout {
               <path d="M15.41 9.17A4 4 0 1 0 15.41 14.83"/>
             </svg>
           </button>
-          <span class="toolbar-copyright" id="toolbar-copyright-text" role="note">ⓒ 2025 양정고등학교 김용현T | bgnlkim@gmail.com</span>
+          <span class="toolbar-copyright" id="toolbar-copyright-text" role="note">© 2025 Yonghyun Kim | yhk1m@muse.ai</span>
         </div>
 
         <!-- 위치 검색 -->

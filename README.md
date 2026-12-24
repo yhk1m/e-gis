@@ -155,7 +155,7 @@ MIT License. 자세한 내용은 [LICENSE](LICENSE)에 있습니다.
 
 ## 만든 사람
 
-양정고등학교 지리교사 김용현  
-문의: bgnlkim@gmail.com
+© 2025 Yonghyun Kim  
+문의: yhk1m@muse.ai
 
 유튜브 [비그늘](https://youtube.com/@rainshadow21), 커뮤니티 [네이버 카페](https://cafe.naver.com/egiskr)
