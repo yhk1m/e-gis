@@ -80,6 +80,7 @@ import { geopackageLoader } from './loaders/GeoPackageLoader.js';
 import { demLoader } from './loaders/DEMLoader.js';
 import { isShapefileComponent } from './utils/fileCollector.js';
 import { visitorTracker } from './core/VisitorTracker.js';
+import { showNoticePopup } from './ui/dialogs/NoticePopup.js';
 import { builtinDataDialog } from './ui/dialogs/BuiltinDataDialog.js';
 import { setCrsPrompt } from './core/crsResolver.js';
 import { crsConfirmDialog } from './ui/dialogs/CrsConfirmDialog.js';
@@ -205,7 +206,8 @@ function initApp() {
   });
 
   // 4.5 자동 저장 관리자 초기화 (지도 초기화 후)
-  autoSaveManager.init();
+  // 공지 창은 "이전 작업 복원" 창에 답한 뒤에 띄운다 (두 창이 겹치지 않게)
+  autoSaveManager.init().finally(() => showNoticePopup());
 
   // 4.6 Supabase 클라우드 관리자 초기화
   supabaseManager.init().then(() => {

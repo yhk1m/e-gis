@@ -7186,3 +7186,16 @@ body.exporting .flow-tooltip { display: none; }
   padding: 6px 8px;
   font: inherit;
 }
+
+/* ===== 기간 공지 창 (ui/dialogs/NoticePopup.js) ===== */
+.notice-overlay { z-index: 9999; }
+.notice-popup { width: min(460px, calc(100vw - 32px)); }
+.notice-popup .modal-body p { margin: 0; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.notice-popup .modal-body p + p { margin-top: var(--spacing-md); color: var(--text-secondary); }
+.notice-popup .modal-footer { flex-wrap: wrap; }
+.notice-popup .notice-hide { margin-right: auto; }
+.notice-popup .notice-link { text-decoration: none; }
+@media (max-width: 480px) {
+  .notice-popup .modal-footer .btn { flex: 1 1 auto; margin: 0; }
+  .notice-popup .notice-link { order: -1; flex-basis: 100% !important; }
+}
