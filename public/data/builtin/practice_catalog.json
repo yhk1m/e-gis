@@ -278,6 +278,84 @@
         }
       },
       {
+        "id": "korea-emd-hjd",
+        "name": "대한민국 읍면동(행정동)",
+        "description": "3,559개 행정동 경계 (2026.10.1. 기준)",
+        "type": "spatial",
+        "folder": "행정경계",
+        "file": "practice/Area Data/행정경계/대한민국 읍면동(행정동).geojson",
+        "source": "통계청 SGIS, vuski/admdongkor (CC BY 4.0)",
+        "i18n": {
+          "en": {
+            "name": "South Korea eup, myeon and dong (administrative dong)",
+            "description": "3,559 administrative dong boundaries (as of 2026.10.1.)"
+          },
+          "ja": {
+            "name": "韓国の邑面洞（行政洞）",
+            "description": "行政洞 3,559 の境界（2026.10.1. 基準）"
+          },
+          "zh-CN": {
+            "name": "韩国邑面洞（行政洞）",
+            "description": "3,559 个行政洞边界（截至 2026.10.1.）"
+          },
+          "zh-TW": {
+            "name": "韓國邑面洞（行政洞）",
+            "description": "3,559 個行政洞邊界（截至 2026.10.1.）"
+          },
+          "vi": {
+            "name": "Eup, myeon, dong của Hàn Quốc (dong hành chính)",
+            "description": "Ranh giới 3.559 dong hành chính (tính đến 2026.10.1.)"
+          },
+          "ru": {
+            "name": "Ып, мён и тон Республики Корея (административные тоны)",
+            "description": "Границы 3 559 административных тонов (на 2026.10.1.)"
+          },
+          "mn": {
+            "name": "Өмнөд Солонгосын ып, мён, дун (захиргааны дун)",
+            "description": "3,559 захиргааны дунгийн хил (2026.10.1.-ний байдлаар)"
+          }
+        }
+      },
+      {
+        "id": "korea-emd-bjd",
+        "name": "대한민국 읍면동(법정동)",
+        "description": "5,067개 법정 읍면동 경계 (2027.1. 기준, 리 제외)",
+        "type": "spatial",
+        "folder": "행정경계",
+        "file": "practice/Area Data/행정경계/대한민국 읍면동(법정동).geojson",
+        "source": "국토교통부 (브이월드)",
+        "i18n": {
+          "en": {
+            "name": "South Korea eup, myeon and dong (legal dong)",
+            "description": "5,067 legal eup, myeon and dong boundaries (as of 2027.1., ri not included)"
+          },
+          "ja": {
+            "name": "韓国の邑面洞（法定洞）",
+            "description": "法定の邑面洞 5,067 の境界（2027.1. 基準、里を除く）"
+          },
+          "zh-CN": {
+            "name": "韩国邑面洞（法定洞）",
+            "description": "5,067 个法定邑面洞边界（截至 2027.1.，不含里）"
+          },
+          "zh-TW": {
+            "name": "韓國邑面洞（法定洞）",
+            "description": "5,067 個法定邑面洞邊界（截至 2027.1.，不含里）"
+          },
+          "vi": {
+            "name": "Eup, myeon, dong của Hàn Quốc (dong pháp định)",
+            "description": "Ranh giới 5.067 eup, myeon, dong pháp định (tính đến 2027.1., không gồm ri)"
+          },
+          "ru": {
+            "name": "Ып, мён и тон Республики Корея (законодательные тоны)",
+            "description": "Границы 5 067 законодательных ыпов, мёнов и тонов (на 2027.1., без ри)"
+          },
+          "mn": {
+            "name": "Өмнөд Солонгосын ып, мён, дун (хуулийн дун)",
+            "description": "5,067 хуулийн ып, мён, дунгийн хил (2027.1.-ний байдлаар, ри ороогүй)"
+          }
+        }
+      },
+      {
         "id": "korea-sido-20260701",
         "name": "대한민국 시도(2026.07.01.~)",
         "description": "16개 시도 경계, 전남, 광주 통합 이후",
